@@ -4,7 +4,7 @@ import html
 from collections import defaultdict
 import os
 
-# --- Conditional Telegram Import ---
+# Conditional Telegram Import
 # Telegram is optional due to regional bans (e.g., India)
 # Set ENABLE_TELEGRAM=true to enable the Telegram bot
 _TELEGRAM_AVAILABLE = False
@@ -44,37 +44,35 @@ import concurrent.futures
 import cgi
 from typing import Union, Optional, Any, Dict, Callable, Awaitable
 import requests
-import jwt # New import for JWT
-import datetime # New import for JWT expiry
-import socket # Added: Import the socket module for socket.timeout
-import base64  # For encoding preview images
-import uuid  # For generating unique session IDs
-import shutil  # For moving cached preview files
+import jwt
+import datetime
+import socket  # Import the socket module for socket.timeout
+import base64
+import uuid
+import shutil
 import mimetypes
 import atexit
 from urllib.parse import urlparse, parse_qs, unquote
 from env_config import get_env
 
-# Import the gh.py script
 from gh import update_github_pages_with_video, delete_video_from_drive_and_github, get_commit_details
 from production_benchmark import run_production_benchmark, BENCHMARKING_ENABLED, _save_json_and_csv
 from recon_integration import update_recon_index_scores
 
-# Import admin_auth.py for authentication and session management
 from admin_auth import authenticate_admin, get_session_expiry_time, update_admin_credential_in_file, verify_password, ADMIN_CREDENTIALS, SESSION_TIMEOUT_ENABLED, SESSION_DURATION_DAYS
 
-# --- Configuration ---
+# Configuration
 TELEGRAM_BOT_TOKEN = get_env("TELEGRAM_BOT_TOKEN")
 TELEGRAM_BOT_API_BASE_URL = get_env("TELEGRAM_BOT_API_BASE_URL", "").strip()
 TELEGRAM_BOT_API_BASE_FILE_URL = get_env("TELEGRAM_BOT_API_BASE_FILE_URL", "").strip()
 TELEGRAM_BOT_API_LOCAL_MODE = get_env("TELEGRAM_BOT_API_LOCAL_MODE", "false").strip().lower() in {"1", "true", "yes", "on"}
 ENABLE_TELEGRAM = get_env("ENABLE_TELEGRAM", "false").strip().lower() in {"1", "true", "yes", "on"}
-USE_GITHUB_PAGES = True  # Switch to enable/disable GitHub Pages integration (set to True to use gh.py)
+USE_GITHUB_PAGES = True
 PUBLIC_WEBSITE_URL = get_env("PUBLIC_WEBSITE_URL", "https://projectglyphmotion.github.io/")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_SUBDIRECTORY = os.path.join(BASE_DIR, "output")
 INPUT_SUBDIRECTORY = os.path.join(BASE_DIR, "input")
-WEB_SERVER_PORT = 5000 # Port for the local web server
+WEB_SERVER_PORT = 5000
 TRACKING_SUBDIRECTORY = os.path.join(BASE_DIR, "tracking")
 LEGACY_TRACKING_DATA_FILE = os.path.join(BASE_DIR, 'tracking_data.json')
 TRACKING_DATA_FILE = os.path.join(TRACKING_SUBDIRECTORY, 'tracking_data.json')
@@ -87,38 +85,23 @@ UPTIME_EVENT_DEDUPE_TOLERANCE_SECONDS = 2.0
 UPTIME_SHUTDOWN_BROADCAST_GRACE_SECONDS = 0.75
 POWER_TELEMETRY_MAX_SAMPLES = 20000
 
-# Frame Restriction Configuration
-FRAME_RESTRICTION_ENABLED = True # Set to True to enable frame count restriction
-FRAME_RESTRICTION_VALUE = 200000 # Max allowed frames for video processing
-FFPROBE_TIMEOUT_SECONDS = 10 # Timeout for ffprobe command in seconds
+FRAME_RESTRICTION_ENABLED = True
+FRAME_RESTRICTION_VALUE = 200000
+FFPROBE_TIMEOUT_SECONDS = 10
 
-# JWT Secret Key (VERY IMPORTANT: Replace with a strong, random key in production!)
 JWT_SECRET_KEY = get_env("JWT_SECRET_KEY", "")
 
-# Master Admin Usernames (only these users can trigger global logout and other master actions)
-# These users must also exist in ADMIN_CREDENTIALS in admin_auth.py
-# FIX: Changed this to a set of individual strings for each master admin.
-MASTER_ADMIN_USERNAMES = {"SHITIJ.dev", "sayann70"} # Add more usernames to this set if you have multiple master admins, e.g., {"ExampleAdmin1", "another_master_admin"}
+# Master admin accounts must also exist in ADMIN_CREDENTIALS in admin_auth.py.
+MASTER_ADMIN_USERNAMES = {"SHITIJ.dev", "sayann70"}
 MASTER_ADMIN_USER_IDS = {188357894, 1883578947, 915418821}
 
-# --- AdSense Configuration (New) ---
-# Global flag to enable/disable ads for all users (including non-admins)
-_ADS_ENABLED_GLOBALLY = False # Default to False, can be changed by master admin
-
-# Flag to determine if ads should be shown to admins when _ADS_ENABLED_GLOBALLY is True
-_SHOW_ADS_TO_ADMINS = False # Default to False, can be changed by master admin
-
-# File to persist ad settings
+_ADS_ENABLED_GLOBALLY = False
+_SHOW_ADS_TO_ADMINS = False
 AD_SETTINGS_FILE = os.path.join(BASE_DIR, 'ad_settings.json')
 
-# --- ROI Preview Configuration ---
-# Directory to store temporary preview files
 PREVIEW_SUBDIRECTORY = os.path.join(BASE_DIR, "preview_temp")
-# Directory for chunked upload session files
 CHUNK_UPLOAD_SUBDIRECTORY = os.path.join(BASE_DIR, "chunk_uploads")
-# Time in seconds before an abandoned preview is cleaned up (5 minutes)
 PREVIEW_CLEANUP_TIMEOUT_SECONDS = 300
-# Interval for preview cleanup check (60 seconds)
 PREVIEW_CLEANUP_INTERVAL_SECONDS = 60
 
 
@@ -134,10 +117,8 @@ def ensure_runtime_directories():
         os.makedirs(directory, exist_ok=True)
 
 
-# Ensure input, output, preview, chunk, and tracking directories exist
 ensure_runtime_directories()
 
-# --- Logging ---
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -194,11 +175,11 @@ if _TELEGRAM_AVAILABLE:
 
     logging.getLogger("telegram.ext.Updater").addFilter(TelegramNetworkFilter())
 
-# --- Global variable for web server status and tracking data ---
-_current_processing_status: Union[str, None] = None # Start with None, so frontend hides initially
-_status_lock = threading.Lock() # To protect _current_processing_status from race conditions
-_tracking_data: list = [] # List to hold processed video tracking data
-_tracking_data_lock = threading.RLock() # Re-entrant lock to avoid deadlocks in nested save paths
+# Global variable for web server status and tracking data
+_current_processing_status: Union[str, None] = None
+_status_lock = threading.Lock()  # To protect _current_processing_status from race conditions
+_tracking_data: list = []  # List to hold processed video tracking data
+_tracking_data_lock = threading.RLock()  # Re-entrant lock to avoid deadlocks in nested save paths
 _uptime_data: dict = {}
 _uptime_data_lock = threading.Lock()
 _uptime_monitor_stop_event = threading.Event()
@@ -208,7 +189,6 @@ _admin_tracker_landing_sessions_lock = threading.Lock()
 _telegram_chat_log_lock = threading.Lock()
 
 # List to keep track of invalidated JWTs (for immediate logout)
-# In a real-world app, this would be a persistent store like a database or Redis.
 _invalidated_tokens = set()
 _token_invalidation_lock = threading.Lock()
 
@@ -234,7 +214,7 @@ def _record_admin_tracker_landing_once(session_id: str, admin_username: str, sou
     logger.info(f"Admin landed on tracker page: {admin_username} ({source_ip})")
     return True
 
-# --- Preview Session Management ---
+# Preview Session Management
 # Stores preview sessions: {session_id: {'video_path': str, 'created_at': float, 'used': bool}}
 _preview_sessions = {}
 _preview_sessions_lock = threading.Lock()
@@ -610,7 +590,7 @@ def _cancel_processing_job(job_id: Optional[str]) -> Dict[str, Any]:
 
         _active_processing_job["cancelRequested"] = True
 
-    # Important: call cancel outside the lock to avoid deadlock from done-callback lock reentry.
+    # call cancel outside the lock to avoid deadlock from done-callback lock reentry.
     cancelled = active_future.cancel()
 
     if not cancelled:
@@ -1089,7 +1069,6 @@ def extract_video_frame(video_path: str, output_image_path: str, seek_time: floa
         bool: True if successful, False otherwise
     """
     try:
-        # Get video duration first to determine a good seek time
         duration_cmd = [
             "ffprobe", "-v", "error",
             "-show_entries", "format=duration",
@@ -1103,17 +1082,16 @@ def extract_video_frame(video_path: str, output_image_path: str, seek_time: floa
                 duration = float(result.stdout.strip())
                 # Seek to 10% of duration or 1 second, whichever is smaller
                 seek_time = min(seek_time, duration * 0.1, duration - 0.1)
-                seek_time = max(0, seek_time)  # Ensure non-negative
+                seek_time = max(0, seek_time)
             except ValueError:
-                seek_time = 0  # Fallback to first frame
+                seek_time = 0
         
-        # Extract frame using FFmpeg
         extract_cmd = [
             "ffmpeg", "-y",
             "-ss", str(seek_time),
             "-i", video_path,
             "-vframes", "1",
-            "-q:v", "2",  # High quality JPEG
+            "-q:v", "2",
             output_image_path
         ]
         
@@ -1228,13 +1206,6 @@ def clear_all_sessions():
     For now, we'll just log and let session timeout handle cleanup.
     """
     logger.warning("MASTER ADMIN COMMAND: All admin sessions are being invalidated!")
-    # In a real system, you might rotate the JWT_SECRET_KEY or use a shared blacklist in a DB.
-    # For this simple implementation, we'll log, but rely on token expiry for long-term invalidation.
-    # A more robust solution might involve:
-    # 1. Storing active JWTs in a database.
-    # 2. Deleting all JWTs from that database.
-    # 3. Requiring re-login for all users.
-    # For now, we'll just log this critical event.
     global JWT_SECRET_KEY
     # Rotate the key to invalidate all existing tokens that were signed with the old key
     JWT_SECRET_KEY = os.urandom(32).hex() 
@@ -1378,7 +1349,7 @@ def reset_status_after_delay(delay_seconds: int = 5):
                 logger.info("Global Status Reset cancelled: new status was set in the meantime.")
 
     timer = threading.Timer(delay_seconds, delayed_reset)
-    timer.daemon = True  # Ensure timer runs even if main thread state changes
+    timer.daemon = True
     timer.start()
 
 
@@ -2062,7 +2033,7 @@ def load_ad_settings():
             logger.error(f"Error loading {AD_SETTINGS_FILE}: {e}. Using default ad settings.")
     else:
         logger.info(f"{AD_SETTINGS_FILE} not found. Using default ad settings.")
-        save_ad_settings() # Create the file with default settings
+        save_ad_settings()
 
 def save_ad_settings():
     """Saves ad settings to the JSON file."""
@@ -2089,7 +2060,6 @@ def get_client_ip(handler):
         logger.debug(f"Client IP (X-Forwarded-For): {ip}")
         return ip
     
-    # Fallback to direct client address
     ip = handler.client_address[0]
     logger.debug(f"Client IP (Direct Connection): {ip}")
     return ip
@@ -2113,7 +2083,7 @@ def get_geolocation_data(ip_address: str) -> dict:
 
     if ip_address == '127.0.0.1':
         return {
-            **default_geo_data, # Start with all default keys
+            **default_geo_data,
             "query": "127.0.0.1",
             "country": "Localhost", "countryCode": "LO", "regionName": "N/A",
             "city": "N/A", "status": "success", "message": "Localhost IP"
@@ -2121,7 +2091,7 @@ def get_geolocation_data(ip_address: str) -> dict:
     
     try:
         response = requests.get(f"http://ip-api.com/json/{ip_address}", timeout=(2.5, 4.0))
-        response.raise_for_status() # Raise HTTPError for bad responses (4xx or 5xx)
+        response.raise_for_status()  # Raise HTTPError for bad responses (4xx or 5xx)
         data = response.json()
 
         if data.get('status') == 'success':
@@ -2192,7 +2162,7 @@ async def get_video_frame_count(video_path: str) -> Union[int, None]:
         return process.returncode, stdout.decode('utf-8', errors='ignore').strip(), stderr.decode('utf-8', errors='ignore').strip()
 
     try:
-        # --- Step 1: Try reading nb_frames from container metadata (near-instant) ---
+        # Try reading nb_frames from container metadata (near-instant)
         cmd_metadata = [
             "ffprobe", "-v", "error",
             "-select_streams", "v:0",
@@ -2211,11 +2181,11 @@ async def get_video_frame_count(video_path: str) -> Union[int, None]:
             except ValueError:
                 logger.warning(f"Could not parse nb_frames from metadata output: '{stdout}', falling back to duration×fps.")
         elif rc == -1:
-            return None  # Timed out
+            return None
         else:
             logger.warning(f"nb_frames not available in metadata (output: '{stdout}'), falling back to duration×fps.")
 
-        # --- Step 2: Fallback — calculate from duration and avg_frame_rate (also near-instant) ---
+        # Fallback — calculate from duration and avg_frame_rate (also near-instant)
         cmd_duration = [
             "ffprobe", "-v", "error",
             "-select_streams", "v:0",
@@ -2230,7 +2200,6 @@ async def get_video_frame_count(video_path: str) -> Union[int, None]:
             lines = [l.strip() for l in stdout.splitlines() if l.strip() and l.strip() not in ('N/A', 'n/a')]
             try:
                 # ffprobe outputs avg_frame_rate first, then duration (order depends on show_entries)
-                # Parse both: one will be a fraction (fps), one a float (duration)
                 duration = None
                 fps = None
                 for token in lines:
@@ -2254,7 +2223,7 @@ async def get_video_frame_count(video_path: str) -> Union[int, None]:
                 logger.error(f"Error parsing duration/fps from ffprobe output '{stdout}': {parse_err}")
                 return None
         elif rc == -1:
-            return None  # Timed out
+            return None
         else:
             logger.error(f"FFprobe (duration+fps) failed with exit code {rc}: {stderr}")
             return None
@@ -2267,7 +2236,7 @@ async def get_video_frame_count(video_path: str) -> Union[int, None]:
         return None
 
 
-# --- Codec Compatibility Check and Transcode ---
+# Codec Compatibility Check and Transcode
 
 async def _terminate_async_process(process: asyncio.subprocess.Process, label: str) -> None:
     """Best-effort graceful shutdown for subprocesses used by processing jobs."""
@@ -2341,7 +2310,6 @@ async def ensure_h264_codec(video_path: str, progress_message_obj=None) -> tuple
     INCOMPATIBLE_CODECS = {'av1', 'av01', 'vp9', 'vp09', 'vp8', 'hevc', 'h265'}
     ff_env = _ffmpeg_subprocess_env()
     try:
-        # Detect video codec, pixel format, and total duration using ffprobe
         cmd = [
             "ffprobe", "-v", "error",
             "-select_streams", "v:0",
@@ -2569,14 +2537,14 @@ async def ensure_h264_codec(video_path: str, progress_message_obj=None) -> tuple
         return False, video_path
 
 
-# --- Helper Functions for Streaming Subprocess Output ---
+# Helper Functions for Streaming Subprocess Output
 
 async def _stream_output_and_update_message(
     stream: asyncio.StreamReader,
-    progress_message_obj, # Can be Update.message or WebProgressReporter
+    progress_message_obj,  # Can be Update.message or WebProgressReporter
     context: ContextTypes.DEFAULT_TYPE,
     stream_name: str,
-    progress_type: str, # 'wget', 'tqdm', 'ffmpeg', 'general', 'yt-dlp'
+    progress_type: str,  # 'wget', 'tqdm', 'ffmpeg', 'general', 'yt-dlp'
     tracking_state: Optional[dict] = None,
 ):
     """
@@ -2683,7 +2651,7 @@ async def _stream_output_and_update_message(
                     else:
                         logger.info(f"[{stream_name} full line] {full_line}")
                 if "ERROR" in full_line:
-                    if progress_message_obj and context: # Only send new Telegram message if context is available
+                    if progress_message_obj and context:  # Only send new Telegram message if context is available
                         try:
                             with _status_lock:
                                 status_text = (_current_processing_status or "").lower()
@@ -2713,7 +2681,7 @@ async def _stream_output_and_update_message(
                 except Exception as e:
                     logger.warning(f"Could not edit progress message (partial {progress_type} progress): {e}")
 
-# MODIFIED: Use yt-dlp for video downloads instead of wget for robustness
+# Use yt-dlp for video downloads instead of wget for robustness
 # Prioritize true highest resolution (4K/2160p VP9/AV1 > 1440p > 1080p) and highest FPS;
 # ensure_h264_codec() automatically converts VP9/AV1/10-bit streams to OpenCV-safe H.264.
 YTDLP_BEST_4K_FORMAT = "bestvideo+bestaudio/best"
@@ -3039,7 +3007,7 @@ async def run_tracking_script_and_stream_output(
             # DO NOT strip .mp4 here: titles like 'R.D._Burman' have dots that os.path.splitext
             # mistakes for an extension, silently dropping the last segment from the output filename.
             "--output_video", output_path,
-            "--input_video", input_path # Pass input video path as an argument
+            "--input_video", input_path  # Pass input video path as an argument
         ]
         
         # Pass custom allowed classes if provided, otherwise pass tg.py defaults (including sheep)
@@ -3049,12 +3017,10 @@ async def run_tracking_script_and_stream_output(
         if allowed_classes:
             logger.info(f"Custom allowed classes: {allowed_classes}")
             
-        # Add confidence threshold if provided
         if confidence_threshold is not None:
             command.extend(["--confidence_threshold", str(confidence_threshold)])
             logger.info(f"Custom confidence threshold: {confidence_threshold}")
         
-        # Add ROI parameters if provided
         if roi_params and roi_params.get('roi_enabled') == 'true':
             command.extend([
                 "--roi_enabled", "true",
@@ -3119,7 +3085,7 @@ async def run_tracking_script_and_stream_output(
         return False
 
 
-# --- Unified Video Processing Function ---
+# Unified Video Processing Function
 async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_file_upload: bool, progress_message_obj=None, telegram_context=None, client_ip: str = "N/A", geolocation_info: dict = None, roi_params: dict = None, original_filename: str = None, allowed_classes: list = None, confidence_threshold: float = None, on_tracking_complete: Optional[Callable[[str, str], Awaitable[None]]] = None, on_publish_complete: Optional[Callable[[Dict[str, Any]], Awaitable[None]]] = None):
     """
     Unified function to process video, upload to GDrive, and update GitHub Pages.
@@ -3132,7 +3098,6 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
     allowed_classes is a list of strings specifying which objects to track.
     confidence_threshold is a float specifying the minimum confidence for detection.
     """
-    # Ensure geolocation_info has all expected keys, even if N/A
     default_geolocation_data = {
         "query": "N/A", "country": "N/A", "countryCode": "N/A", "region": "N/A",
         "regionName": "N/A", "city": "N/A", "district": "N/A", "zip": "N/A",
@@ -3144,24 +3109,22 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
     if geolocation_info is None:
         geolocation_info = default_geolocation_data
     else:
-        # Merge provided info with defaults to ensure all keys are present
         geolocation_info = {**default_geolocation_data, **geolocation_info}
 
 
-    # Ensure runtime directories exist even if cleaned up while server is running
     ensure_runtime_directories()
 
     # Reset status immediately when a new processing task starts
     set_processing_status("Initializing video processing...")
 
-    input_filename = "" # Initialize input_filename
-    local_input_path = "" # Initialize local_input_path
+    input_filename = ""
+    local_input_path = ""
     source_already_in_input_dir = False
 
     if not is_file_upload:
         # For URL, yt-dlp will determine the filename
         # We'll get the actual filename from the download_video_async return
-        input_filename = "downloaded_video" # Placeholder, will be updated
+        input_filename = "downloaded_video"
         local_input_path = os.path.join(INPUT_SUBDIRECTORY, input_filename)
     else:
         # Check if video_source is an already-saved path (cached preview or persisted web upload)
@@ -3179,7 +3142,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                 else:
                     cached_basename = os.path.basename(video_source)
                     parts = cached_basename.split('_', 1)
-                    if len(parts) > 1 and len(parts[0]) == 36:  # UUID is 36 chars
+                    if len(parts) > 1 and len(parts[0]) == 36:
                         input_filename = parts[1]
                     else:
                         input_filename = cached_basename
@@ -3190,14 +3153,14 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
             input_filename = resolve_uploaded_filename(video_source)
             local_input_path = build_unique_input_path(input_filename)
 
-    output_filename = f"{os.path.splitext(input_filename)[0]}.mp4" # Keep original filename base for output
+    output_filename = f"{os.path.splitext(input_filename)[0]}.mp4"  # Keep original filename base for output
     local_output_path = os.path.join(OUTPUT_SUBDIRECTORY, output_filename)
 
 
     if progress_message_obj:
         await asyncio.sleep(0.5)
         await progress_message_obj.edit_text("Starting video processing...")
-        set_processing_status("Starting video processing...") # Update global status
+        set_processing_status("Starting video processing...")
 
     download_success = True
     actual_download_path = ""
@@ -3206,8 +3169,8 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
         # Pass INPUT_SUBDIRECTORY to yt-dlp, it will create file with title and extension
         download_success, actual_download_path = await download_video_async(video_source, INPUT_SUBDIRECTORY, progress_message_obj, telegram_context)
         if download_success:
-            local_input_path = actual_download_path # Update local_input_path to the actual downloaded file
-            input_filename = os.path.basename(local_input_path) # Update input_filename as well
+            local_input_path = actual_download_path
+            input_filename = os.path.basename(local_input_path)
             output_filename = f"{os.path.splitext(input_filename)[0]}.mp4"
             local_output_path = os.path.join(OUTPUT_SUBDIRECTORY, output_filename)
     else:
@@ -3241,16 +3204,16 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                 logger.error(f"Error saving uploaded file: {e}")
                 if progress_message_obj:
                     await progress_message_obj.edit_text(f"Failed to save uploaded file: {e}")
-                set_processing_status(f"Failed to save uploaded file: {e}") # Update global status
-                reset_status_after_delay() # Reset status after failure
+                set_processing_status(f"Failed to save uploaded file: {e}")
+                reset_status_after_delay()  # Reset status after failure
                 return False
 
     if not download_success:
-        set_processing_status("Video download failed.") # Update global status
-        reset_status_after_delay() # Reset status after failure
+        set_processing_status("Video download failed.")
+        reset_status_after_delay()  # Reset status after failure
         return False
 
-    # --- Codec Compatibility Check (must run before frame count and tracking) ---
+    # Codec Compatibility Check (must run before frame count and tracking)
     # OpenCV cannot decode AV1 or VP9. Transcode to H.264 if needed.
     codec_ok, local_input_path = await ensure_h264_codec(local_input_path, progress_message_obj)
     if not codec_ok:
@@ -3266,12 +3229,11 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
             except OSError:
                 pass
         return False
-    # Update dependent paths in case filename changed (it shouldn't, but be safe)
     input_filename = os.path.basename(local_input_path)
     output_filename = f"{os.path.splitext(input_filename)[0]}.mp4"
     local_output_path = os.path.join(OUTPUT_SUBDIRECTORY, output_filename)
 
-    # --- Frame Restriction Check ---
+    # Frame Restriction Check
     if FRAME_RESTRICTION_ENABLED:
         if progress_message_obj:
             await progress_message_obj.edit_text("Checking video frame count...")
@@ -3283,16 +3245,15 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
             logger.warning(message)
             if progress_message_obj:
                 await progress_message_obj.edit_text(message)
-            set_processing_status(message) # Update status for frontend
+            set_processing_status(message)
             reset_status_after_delay()
-            # Clean up the downloaded/uploaded file if ffprobe failed or timed out
             if os.path.exists(local_input_path):
                 try:
                     os.remove(local_input_path)
                     logger.info(f"Cleaned up problematic video file: {local_input_path}")
                 except OSError as e:
                     logger.warning(f"Error deleting problematic video file '{local_input_path}': {e}")
-            return False # Stop processing due to ffprobe failure/timeout
+            return False  # Stop processing due to ffprobe failure/timeout
         elif frame_count > FRAME_RESTRICTION_VALUE:
             message = f"Video rejected: The video has {frame_count} frames, which exceeds the limit of {FRAME_RESTRICTION_VALUE} frames. Please try a shorter video."
             logger.warning(message)
@@ -3300,24 +3261,22 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                 await progress_message_obj.edit_text(message)
             set_processing_status(message)
             reset_status_after_delay()
-            # Clean up the downloaded/uploaded file if rejected
             if os.path.exists(local_input_path):
                 try:
                     os.remove(local_input_path)
                     logger.info(f"Cleaned up rejected video file: {local_input_path}")
                 except OSError as e:
                     logger.warning(f"Error deleting rejected video file '{local_input_path}': {e}")
-            return False # Stop processing
+            return False
         else:
             message = f"Video has {frame_count} frames (within limit of {FRAME_RESTRICTION_VALUE}). Proceeding with processing."
             logger.info(message)
             if progress_message_obj:
                 await progress_message_obj.edit_text(message)
-    # --- End Frame Restriction Check ---
 
     if progress_message_obj:
         await progress_message_obj.edit_text("Video downloaded/saved. Starting object tracking...")
-        set_processing_status("Video downloaded/saved. Starting object tracking...") # Update global status
+        set_processing_status("Video downloaded/saved. Starting object tracking...")
     
     # Pass the correctly determined local_input_path for processing, along with ROI params, classes, and confidence
     tracking_success = await run_tracking_script_and_stream_output(
@@ -3334,7 +3293,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
             reset_status_after_delay(4)
             return False
         set_processing_status("Object tracking failed. Check the server terminal for details.")
-        reset_status_after_delay() # Reset status after failure
+        reset_status_after_delay()  # Reset status after failure
         return False
 
     if on_tracking_complete:
@@ -3351,12 +3310,12 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
     video_title_for_gh = os.path.splitext(os.path.basename(source_name_for_gh))[0]
     video_description_for_gh = f"Object tracking results for {input_filename}"
     
-    commit_sha = None # Initialize commit_sha here
+    commit_sha = None
 
     if USE_GITHUB_PAGES:
         if progress_message_obj:
             await progress_message_obj.edit_text("Object tracking complete! Uploading to Google Drive and updating GitHub Pages...")
-            set_processing_status("Object tracking complete! Uploading to Google Drive and updating GitHub Pages...") # Update global status
+            set_processing_status("Object tracking complete! Uploading to Google Drive and updating GitHub Pages...")
 
         # Progress callback that relays Google Drive upload progress to the frontend
         def _upload_progress_callback(percent, uploaded_mb, total_mb):
@@ -3376,7 +3335,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
         if gh_update_success:
             if progress_message_obj:
                 await progress_message_obj.edit_text("🎉 Object tracking and GitHub Pages update complete!")
-            set_processing_status("🎉 Object tracking and GitHub Pages update complete!") # Update global status
+            set_processing_status("🎉 Object tracking and GitHub Pages update complete!")
             logger.info("GitHub Pages update successful.")
 
             if is_benchmarking_enabled():
@@ -3497,8 +3456,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                 benchmark_task = asyncio.get_running_loop().create_task(_run_benchmark_background())
                 _set_active_benchmark_task(benchmark_task)
             
-            # --- Add tracking entry after successful GitHub update ---
-            if commit_sha: # Only add if commit_sha is available
+            if commit_sha:  # Only add if commit_sha is available
                 owner_snapshot = _snapshot_active_processing_job()
                 owner_source = str(owner_snapshot.get("ownerSource") or "").strip().lower()
                 owner_client_id = str(owner_snapshot.get("ownerClientId") or "").strip()
@@ -3523,7 +3481,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                     "ownerTelegramId": owner_telegram_id,
                     "googleDriveFileId": None,
                     "driveDownloadUrl": drive_download_url or "",
-                    "geolocation": { # Nested geolocation details
+                    "geolocation": {  # Nested geolocation details
                         "country": geolocation_info.get('country', 'N/A'),
                         "countryCode": geolocation_info.get('countryCode', 'N/A'),
                         "region": geolocation_info.get('region', 'N/A'),
@@ -3547,20 +3505,14 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                         "message": geolocation_info.get('message', 'N/A')
                     }
                 }
-                # To get googleDriveFileId for tracking_entry, we need to fetch videos.json again
-                # or modify gh.py to return it. For now, we'll keep it as None here
-                # or fetch it from the latest videos.json in gh.py if that's easier.
-                # Since gh.py update_github_pages_with_video returns (success, commit_sha)
-                # it does not return the file_id directly. If you modify gh.py later
-                # to return the file_id, you can update tracking_entry["googleDriveFileId"] here.
                 
                 with _tracking_data_lock:
-                    _tracking_data.insert(0, tracking_entry) # Add to the beginning (most recent first)
+                    _tracking_data.insert(0, tracking_entry)
                 save_tracking_data()
                 logger.info(f"Added tracking entry for video '{video_title_for_gh}' from IP {client_ip}")
 
             if not is_benchmarking_enabled():
-                reset_status_after_delay() # Reset status after success only when benchmark mode is off
+                reset_status_after_delay()  # Reset status after success only when benchmark mode is off
 
             if on_publish_complete:
                 try:
@@ -3576,28 +3528,20 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
         else:
             if progress_message_obj:
                 await progress_message_obj.edit_text("⚠️ Object tracking complete, but GitHub Pages update failed. Check bot logs.")
-            set_processing_status("⚠️ Object tracking complete, but GitHub Pages update failed.") # Update global status
+            set_processing_status("⚠️ Object tracking complete, but GitHub Pages update failed.")
             logger.error("GitHub Pages update failed.")
-            reset_status_after_delay() # Reset status after failure
+            reset_status_after_delay()  # Reset status after failure
             return False
     else:
         if progress_message_obj:
             await progress_message_obj.edit_text(f"🎉 Object tracking complete! Output saved locally: {local_output_path}")
-        set_processing_status(f"🎉 Object tracking complete! Output saved locally: {local_output_path}") # Update global status
+        set_processing_status(f"🎉 Object tracking complete! Output saved locally: {local_output_path}")
         logger.info(f"Object tracking complete. Output: {local_output_path}")
-        reset_status_after_delay() # Reset status after success
+        reset_status_after_delay()  # Reset status after success
         return True
     
-    # Optional: Clean up local processed video file after upload/commit
-    # if os.path.exists(local_output_path):
-    #     try:
-    #         os.remove(local_output_path)
-    #         logger.info(f"Cleaned up local processed video: {local_output_path}")
-    #     except OSError as e:
-    #         logger.warning(f"Error deleting local processed video file '{local_output_path}': {e}")
 
-
-# --- Telegram Command Handlers ---
+# Telegram Command Handlers
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handles the /start command."""
     _log_telegram_incoming_message(update, handler_name="start")
@@ -5261,9 +5205,9 @@ async def handle_non_command_message(update: Update, context: ContextTypes.DEFAU
     )
 
 
-# --- Local Web Server ---
+# Local Web Server
 
-# --- Security: Allowed API routes whitelist ---
+# Security: Allowed API routes whitelist
 # Only these exact paths (and their expected methods) are served.
 # EVERYTHING else is rejected with 403. No file serving AT ALL.
 _ALLOWED_API_ROUTES: set[str] = {
@@ -5403,22 +5347,18 @@ def _is_request_blocked(request_path: str) -> bool:
         clean_path = '/'
     lower_path = clean_path.lower()
 
-    # 1. Block path traversal attempts
     if '..' in request_path or '\\' in request_path:
         logger.warning(f"SECURITY BLOCK: Path traversal attempt: {request_path}")
         return True
 
-    # 2. Block null bytes (injection attempt)
     if '\x00' in request_path or '%00' in request_path.lower():
         logger.warning(f"SECURITY BLOCK: Null byte injection attempt: {request_path}")
         return True
 
-    # 3. Block explicitly known dangerous paths
     if lower_path in {p.lower() for p in _BLOCKED_PATHS}:
         logger.warning(f"SECURITY BLOCK: Blocked path accessed: {request_path}")
         return True
 
-    # 4. Block any dotfile/dotfolder access (/.anything)
     path_parts = clean_path.split('/')
     for part in path_parts:
         if part.startswith('.') and part not in ('', '.'):
@@ -5452,7 +5392,7 @@ def _is_request_blocked(request_path: str) -> bool:
 class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
     """Pure API handler. Inherits BaseHTTPRequestHandler — NO file serving capability whatsoever."""
 
-    # NOTE: We intentionally use the default HTTP/1.0 protocol_version (inherited from BaseHTTPRequestHandler).
+    # We intentionally use the default HTTP/1.0 protocol_version (inherited from BaseHTTPRequestHandler).
     # The original tg_original.py also used HTTP/1.0 (via SimpleHTTPRequestHandler).
     # HTTP/1.0 is critical for SSE: the proxy knows the streaming response ends when the
     # connection closes, preventing buffering issues that freeze progress updates.
@@ -5518,7 +5458,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 return
             method = getattr(self, mname)
             method()
-            self.wfile.flush() #actually send the response if not already done.
+            self.wfile.flush()  # actually send the response if not already done.
         except socket.timeout as e:
             self.log_error("Request timed out: %r", e)
             self.close_connection = True
@@ -5535,7 +5475,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
     def _set_cors_headers(self):
         origin = self._get_request_origin()
         
-        # Detect all forms of local/file access:
         # 1. "null" = file:// protocol from browser
         # 2. Empty string = no Origin header
         # 3. http://localhost:* or http://127.0.0.1:* = any localhost port
@@ -5625,7 +5564,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             self.send_header('Pragma', 'no-cache')
             self.send_header('Expires', '0')
-            self._set_cors_headers() # Set CORS headers for all responses
+            self._set_cors_headers()  # Set CORS headers for all responses
             # Security headers on every response
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('X-Frame-Options', 'DENY')
@@ -5911,12 +5850,12 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             if SESSION_TIMEOUT_ENABLED and decoded_token.get('exp'):
                 if datetime.datetime.fromtimestamp(decoded_token['exp']) < datetime.datetime.now():
                     logger.warning(f"Expired token used for user: {decoded_token.get('username')}")
-                    invalidate_token(token) # Add to blacklist immediately
+                    invalidate_token(token)
                     return None
             return decoded_token
         except jwt.ExpiredSignatureError:
             logger.warning("Expired JWT.")
-            invalidate_token(token) # Add to blacklist
+            invalidate_token(token)
             return None
         except jwt.InvalidTokenError as e:
             logger.debug(f"Invalid JWT: {e}")
@@ -5991,7 +5930,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         global _ADS_ENABLED_GLOBALLY, _SHOW_ADS_TO_ADMINS
 
-        # ========== SECURITY GATE ==========
+        # Security gate
         request_path = urlparse(self.path).path
         if not self._validate_request_security(request_path):
             return
@@ -6354,7 +6293,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         })
                         return
 
-                # Get client IP and geolocation data immediately
                 client_ip = get_client_ip(self)
                 geolocation_info = get_geolocation_data(client_ip)
                 requester = self._get_request_actor()
@@ -6384,7 +6322,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                     session = get_preview_session(preview_session_id)
                     if session and os.path.exists(session['video_path']):
                         cached_video_path = session['video_path']
-                        cached_original_filename = session.get('original_filename')  # Get original filename
+                        cached_original_filename = session.get('original_filename')
                         mark_preview_session_used(preview_session_id)
                         logger.info(f"Using cached preview video: {cached_video_path} (original: {cached_original_filename})")
                     else:
@@ -6412,7 +6350,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                             self.send_api_response(400, {"message": "No video URL or file provided."})
                         return
                 else:
-                    # For cached videos, check if fallback URL/file is provided (optional)
+                    # For cached videos, check if fallback URL/file is provided
                     if 'video_url' in form:
                         video_url = form['video_url'].value
                         logger.info(f"Received fallback video URL (not used, using cached): {video_url}")
@@ -6420,7 +6358,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         video_file = form['video_file']
                         logger.info(f"Received fallback video file (not used, using cached): {getattr(video_file, 'filename', 'unknown')}")
 
-                # Extract ROI (Region of Interest) parameters from form data
                 roi_params = None
                 if 'roi_enabled' in form and form['roi_enabled'].value.lower() == 'true':
                     roi_params = {
@@ -6435,7 +6372,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                     logger.info(f"ROI enabled: x={roi_params['roi_x']}, y={roi_params['roi_y']}, "
                                f"w={roi_params['roi_width']}, h={roi_params['roi_height']}")
 
-                # Extract allowed_classes and confidence_threshold
                 allowed_classes = None
                 if 'allowed_classes' in form:
                     # Expecting comma-separated string e.g. "person,car,dog"
@@ -6458,7 +6394,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 class WebProgressReporter:
                     """A dummy reporter for web progress that updates the global status."""
                     async def edit_text(self, message):
-                        set_processing_status(message) # Update the global status variable
+                        set_processing_status(message)
 
                 web_progress_reporter_instance = WebProgressReporter()
 
@@ -6470,7 +6406,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 
                 if cached_video_path:
                     # Use the cached video from preview session
-                    # Create a file-like object for the cached video
                     video_source = cached_video_path
                     is_file_upload = True  # Treat cached file as a file upload
                     logger.info(f"Processing with cached video: {cached_video_path}")
@@ -6493,8 +6428,8 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         is_file_upload=is_file_upload,
                         progress_message_obj=web_progress_reporter_instance,
                         telegram_context=None,
-                        client_ip=client_ip, # Pass client IP
-                        geolocation_info=geolocation_info, # Pass geolocation info
+                        client_ip=client_ip,  # Pass client IP
+                        geolocation_info=geolocation_info,  # Pass geolocation info
                         roi_params=roi_params,  # Pass ROI parameters
                         original_filename=original_upload_filename,
                         allowed_classes=allowed_classes,
@@ -6558,7 +6493,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 video_file = None
                 preview_session_id = None
                 
-                # Check if using an existing preview session
                 if 'preview_session_id' in form:
                     preview_session_id = form['preview_session_id'].value
                     session = get_preview_session(preview_session_id)
@@ -6570,7 +6504,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         if extract_video_frame(video_path, frame_path):
                             with open(frame_path, 'rb') as f:
                                 frame_data = base64.b64encode(f.read()).decode('utf-8')
-                            # Clean up frame file
                             os.remove(frame_path)
                             
                             self.send_api_response(200, {
@@ -6586,7 +6519,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         # Session expired or invalid, need new upload/download
                         pass
                 
-                # Handle new video upload or URL. Prefer file if both fields are present.
                 if 'video_file' in form:
                     video_file = form['video_file']
                     if getattr(video_file, 'file', None) is not None:
@@ -6608,7 +6540,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 video_title = None  # Will store the video title from yt-dlp (only for URLs)
                 
                 if video_file is not None and getattr(video_file, 'file', None) is not None:
-                    # Handle file upload
                     input_filename = resolve_uploaded_filename(video_file, fallback_prefix="preview_upload")
                     # Use session ID in filename to make it unique
                     safe_filename = f"{new_session_id}_{input_filename}"
@@ -6626,7 +6557,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         self.send_api_response(500, {"success": False, "message": f"Failed to save uploaded file: {e}"})
                         return
                 else:
-                    # Handle URL - download video using yt-dlp
                     local_video_path = os.path.join(PREVIEW_SUBDIRECTORY, f"{new_session_id}_downloaded")
                     
                     try:
@@ -6700,8 +6630,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         self.send_api_response(500, {"success": False, "message": f"Failed to download video: {e}"})
                         return
                 
-                # Create preview session with original filename
-                # Extract original filename based on source type
                 original_fn = None
                 if video_file is not None:
                     # File upload - preserve original name when present; fallback if multipart filename is missing.
@@ -6723,13 +6651,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         youtube_video_id = None
                         hostname = parsed_url.netloc.lower()
                         
-                        # Handle different YouTube URL formats:
-                        # 1. youtube.com/watch?v=VIDEO_ID
-                        # 2. youtu.be/VIDEO_ID
-                        # 3. youtube.com/embed/VIDEO_ID
-                        # 4. youtube.com/v/VIDEO_ID
-                        # 5. youtube.com/shorts/VIDEO_ID
-                        # 6. m.youtube.com/watch?v=VIDEO_ID
                         if 'youtube.com' in hostname or 'youtu.be' in hostname:
                             if 'youtu.be' in hostname:
                                 # Short URL format: youtu.be/VIDEO_ID
@@ -6746,7 +6667,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                                 youtube_video_id = url_path.split('/shorts/')[-1].split('?')[0]
                             
                             if youtube_video_id:
-                                # Remove any query parameters from the video ID
                                 youtube_video_id = youtube_video_id.split('?')[0].split('&')[0]
                                 original_fn = f"youtube_{youtube_video_id}.mp4"
                                 logger.info(f"Extracted YouTube video ID: {youtube_video_id}")
@@ -6761,13 +6681,11 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         logger.info(f"Extracted original filename from URL: {original_fn}")
                 session_id = create_preview_session(local_video_path, original_fn)
                 
-                # Extract a frame from the video
                 frame_path = os.path.join(PREVIEW_SUBDIRECTORY, f"{session_id}_frame.jpg")
                 
                 if extract_video_frame(local_video_path, frame_path):
                     with open(frame_path, 'rb') as f:
                         frame_data = base64.b64encode(f.read()).decode('utf-8')
-                    # Clean up frame file (keep the video for later processing)
                     os.remove(frame_path)
                     
                     self.send_api_response(200, {
@@ -6777,7 +6695,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                         "message": "Preview frame extracted successfully"
                     })
                 else:
-                    # Clean up failed preview
                     if os.path.exists(local_video_path):
                         os.remove(local_video_path)
                     remove_preview_session(session_id)
@@ -6911,9 +6828,9 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 logger.error(f"Error cancelling active processing: {e}", exc_info=True)
                 self.send_api_response(500, {"success": False, "message": f"Server error: {e}"})
         
-        elif self.path == '/delete_video': # New endpoint for video deletion (protected)
+        elif self.path == '/delete_video':  # New endpoint for video deletion (protected)
             admin_payload = self._authenticate_request()
-            if not admin_payload: return # _authenticate_request already sent response
+            if not admin_payload: return  # _authenticate_request already sent response
 
             try:
                 content_length = int(self.headers['Content-Length'])
@@ -7083,9 +7000,9 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 logger.error(f"Error updating benchmark settings: {e}", exc_info=True)
                 self.send_api_response(500, {"message": f"Server error updating benchmark settings: {e}"})
-        elif self.path == '/get_github_commit_info': # New endpoint for GitHub commit info (protected)
+        elif self.path == '/get_github_commit_info':  # New endpoint for GitHub commit info (protected)
             admin_payload = self._authenticate_request()
-            if not admin_payload: return # _authenticate_request already sent response
+            if not admin_payload: return  # _authenticate_request already sent response
 
             try:
                 content_length = int(self.headers.get('Content-Length', 0))
@@ -7111,7 +7028,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 logger.error(f"Error handling GitHub commit info request: {e}", exc_info=True)
                 self.send_api_response(500, {"message": f"Server error fetching commit info: {e}"})
-        elif self.path == '/login': # New endpoint for admin login
+        elif self.path == '/login':  # New endpoint for admin login
             try:
                 content_length = int(self.headers['Content-Length'])
                 post_body = self.rfile.read(content_length)
@@ -7125,15 +7042,15 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
 
                 if authenticate_admin(username, password):
                     is_master_admin = username in MASTER_ADMIN_USERNAMES
-                    expiry = get_session_expiry_time() # Get expiry based on config
+                    expiry = get_session_expiry_time()
                     payload = {
                         'username': username,
                         'isMasterAdmin': is_master_admin,
-                        'exp': expiry if expiry > 0 else None, # Set exp only if timeout is enabled
+                        'exp': expiry if expiry > 0 else None,  # Set exp only if timeout is enabled
                         'iat': datetime.datetime.now(datetime.timezone.utc)
                     }
                     if not SESSION_TIMEOUT_ENABLED:
-                         del payload['exp'] # Remove exp if session timeout is disabled
+                         del payload['exp']  # Remove exp if session timeout is disabled
 
                     token = jwt.encode(payload, JWT_SECRET_KEY, algorithm="HS256")
                     logger.info(f"Admin '{username}' logged in successfully.")
@@ -7153,7 +7070,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 logger.error(f"Error during login: {e}", exc_info=True)
                 self.send_api_response(500, {"message": f"Server error during login: {e}"})
-        elif self.path == '/logout': # New endpoint for logout
+        elif self.path == '/logout':  # New endpoint for logout
             token = self._get_auth_token()
             if token:
                 invalidate_token(token)
@@ -7179,13 +7096,12 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 self.send_api_response(200, {"message": "Logged out successfully."})
             else:
                 self.send_api_response(400, {"message": "No token provided for logout."})
-        elif self.path == '/logout_all_admins': # New endpoint for master admin to logout all
+        elif self.path == '/logout_all_admins':  # New endpoint for master admin to logout all
             admin_payload = self._authenticate_request()
             if not admin_payload: return
 
-            # Check if the authenticated user is one of the master admins
             if self._authorize_master_admin(admin_payload):
-                clear_all_sessions() # Invalidate all sessions
+                clear_all_sessions()  # Invalidate all sessions
                 logger.info(f"Master admin '{admin_payload.get('username')}' triggered logout of all sessions.")
                 
                 # Notify the Vault server to revoke all sessions immediately
@@ -7200,9 +7116,9 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                     logger.debug(f"Vault server notification failed on global revocation: {ex}")
 
                 self.send_api_response(200, {"message": "All admin sessions have been invalidated."})
-        elif self.path == '/update_credentials': # New endpoint for admin password update (protected)
+        elif self.path == '/update_credentials':  # New endpoint for admin password update (protected)
             admin_payload = self._authenticate_request()
-            if not admin_payload: return # _authenticate_request already sent response
+            if not admin_payload: return  # _authenticate_request already sent response
 
             try:
                 content_length = int(self.headers['Content-Length'])
@@ -7212,7 +7128,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 current_password = data.get('current_password')
                 new_password = data.get('new_password')
                 
-                username = admin_payload.get('username') # Get username from validated token
+                username = admin_payload.get('username')
 
                 if not current_password or not new_password:
                     self.send_api_response(400, {"message": "Current password and new password are required."})
@@ -7225,11 +7141,10 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                     self.send_api_response(401, {"message": "Invalid current password."})
                     return
 
-                # Update the password in admin_auth.py file
                 # The comment will now reflect the new plaintext password
                 comment_text = f"bcrypt hash for '{new_password}'"
                 self.server.main_asyncio_loop.run_in_executor(
-                    None, # Use default thread pool
+                    None,  # Use default thread pool
                     update_admin_credential_in_file,
                     username, new_password, comment_text
                 )
@@ -7247,7 +7162,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 logger.error(f"Error handling password update: {e}", exc_info=True)
                 self.send_api_response(500, {"message": f"Server error during password update: {e}"})
-        elif self.path == '/update_ad_settings': # New endpoint for updating ad settings (master admin only)
+        elif self.path == '/update_ad_settings':  # New endpoint for updating ad settings (master admin only)
             admin_payload = self._authenticate_request()
             if not admin_payload: return
 
@@ -7267,7 +7182,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 
                 _ADS_ENABLED_GLOBALLY = bool(new_ads_enabled_globally)
                 _SHOW_ADS_TO_ADMINS = bool(new_show_ads_to_admins)
-                save_ad_settings() # Persist changes to file
+                save_ad_settings()  # Persist changes to file
 
                 logger.info(f"Ad settings updated by master admin '{admin_payload.get('username')}': Globally Enabled={_ADS_ENABLED_GLOBALLY}, Show to Admins={_SHOW_ADS_TO_ADMINS}")
                 self.send_api_response(200, {"message": "Ad settings updated successfully.", "ads_enabled_globally": _ADS_ENABLED_GLOBALLY, "show_ads_to_admins": _SHOW_ADS_TO_ADMINS})
@@ -7292,7 +7207,6 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             status_ref = file_id or commit_sha or video_title or "unknown"
             if success:
                 await progress_reporter.edit_text(f"Successfully deleted video with reference: {status_ref}.")
-                # Remove from tracking data as well
                 with _tracking_data_lock:
                     global _tracking_data
                     def _is_match(entry):
@@ -7371,7 +7285,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         request_path = urlparse(self.path).path
 
-        # ========== SECURITY GATE ==========
+        # Security gate
         # Block ALL unauthorized paths before any processing.
         if not self._validate_request_security(request_path):
             return
@@ -7394,9 +7308,9 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 return
 
             self._stream_admin_uptime_events(admin_payload.get('username', 'unknown'))
-        elif request_path == '/admin_tracker_data': # New endpoint for admin tracker data (protected)
+        elif request_path == '/admin_tracker_data':  # New endpoint for admin tracker data (protected)
             admin_payload = self._authenticate_request()
-            if not admin_payload: return # _authenticate_request already sent response
+            if not admin_payload: return  # _authenticate_request already sent response
 
             with _tracking_data_lock:
                 tracking_snapshot = json.loads(json.dumps(_tracking_data, ensure_ascii=False))
@@ -7500,7 +7414,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             except Exception as benchmark_json_error:
                 logger.error(f"Failed serving benchmark JSON: {benchmark_json_error}", exc_info=True)
                 self.send_api_response(500, {"message": "Failed to load benchmark JSON."})
-        elif request_path == '/get_ad_settings': # New endpoint for getting ad settings
+        elif request_path == '/get_ad_settings':  # New endpoint for getting ad settings
             # This endpoint is public, no authentication needed
             self.send_api_response(200, {
                 "ads_enabled_globally": _ADS_ENABLED_GLOBALLY,
@@ -7518,7 +7432,7 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     """
     A threaded HTTP server that also stores a reference to the main asyncio loop.
     """
-    daemon_threads = True  # CRITICAL: threads die when main process exits, prevents memory leak from SSE keep-alive threads
+    daemon_threads = True  # threads die when main process exits, prevents memory leak from SSE keep-alive threads
     block_on_close = False  # Don't block shutdown waiting for threads
 
     def __init__(self, server_address, RequestHandlerClass, main_asyncio_loop):
@@ -7533,7 +7447,7 @@ def run_web_server(port, main_loop):
         httpd.serve_forever()
 
 
-# --- Telegram Bot Network Resilience Helpers & Runner ---
+# Telegram Bot Network Resilience Helpers & Runner
 _dns_refresh_lock = threading.Lock()
 _dns_last_refreshed_at = 0.0
 _libc_res_init_fn = None
@@ -7943,7 +7857,6 @@ def _run_telegram_bot_loop(web_asyncio_loop):
                                 await asyncio.wait_for(app.updater.stop(), timeout=8.0)
                             except Exception as stop_err:
                                 logger.debug(f"Updater stop during fast recycle raised: {stop_err}")
-                            # Ensure cleanup completed cleanly even if stop timed out on a dead socket.
                             await polling_request.recycle_client(reason=f"{reason}-poststop")
                         if not app.updater.running:
                             await app.updater.start_polling(
@@ -8210,7 +8123,6 @@ def _run_startup_system_check(status_callback: Optional[Callable[[str, str, str]
         except Exception as exc:
             return False, str(exc)
 
-    # Run all heavy I/O & subprocess probes concurrently
     with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
         fut_gpu = pool.submit(_probe_gpu)
         fut_mediainfo = pool.submit(_probe_mediainfo)
@@ -8544,32 +8456,28 @@ def _play_startup_intro_and_system_check() -> tuple[bool, list[str]]:
     return ok, warnings_list
 
 
-# --- Main Function ---
+# Main Function
 def main():
     _play_startup_intro_and_system_check()
 
-    # Load tracking data and ad settings at startup
     load_tracking_data()
     load_uptime_data()
     start_uptime_monitor()
     atexit.register(mark_uptime_shutdown, "atexit")
     load_ad_settings()
     
-    # Start the preview cleanup scheduler (removes abandoned preview files)
     start_preview_cleanup_scheduler()
 
-    # Ensure JWT_SECRET_KEY is available
     global JWT_SECRET_KEY
     if not JWT_SECRET_KEY:
         logger.warning("JWT_SECRET_KEY is not configured. Generating a temporary key for this process.")
         JWT_SECRET_KEY = os.urandom(32).hex()
         logger.warning("Set JWT_SECRET_KEY in .env for stable and secure auth across restarts.")
 
-    # --- Warn about old Telegram setup ---
+    # Warn about old Telegram setup
     if TELEGRAM_BOT_TOKEN and not ENABLE_TELEGRAM:
         logger.warning("Telegram token found but ENABLE_TELEGRAM=false (disabled by default due to regional bans). Set ENABLE_TELEGRAM=true to enable.")
 
-    # --- Start Web Server (ALWAYS) ---
     web_asyncio_loop = asyncio.new_event_loop()
     web_asyncio_thread = threading.Thread(target=run_async_loop, args=(web_asyncio_loop,), daemon=True)
     web_asyncio_thread.start()
@@ -8579,7 +8487,6 @@ def main():
     web_server_thread.start()
     logger.info(f"Web server started on port {WEB_SERVER_PORT}")
 
-    # --- Start Vault Server (Standalone Subprocess) ---
     vault_server_process = None
     try:
         logger.info("Starting Vault server on port 5100...")
@@ -8594,7 +8501,6 @@ def main():
     except Exception as e:
         logger.error(f"Failed to start Vault server: {e}")
 
-    # --- Start Telegram Bot (OPTIONAL) ---
     if ENABLE_TELEGRAM and _TELEGRAM_AVAILABLE and TELEGRAM_BOT_TOKEN:
         telegram_thread = threading.Thread(target=_run_telegram_bot_loop, args=(web_asyncio_loop,), daemon=False)
         telegram_thread.start()

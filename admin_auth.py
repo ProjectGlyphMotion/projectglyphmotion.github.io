@@ -1,23 +1,14 @@
-# admin_auth.py
 import bcrypt
 import time
 import json
 import os
-import re # For regex-based file parsing/editing
+import re
 import logging
 
-# --- Logging Setup ---
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# --- Admin Credentials Storage (SECURITY NOTE: This file itself must be protected on the server) ---
-# IMPORTANT: This dictionary stores usernames and their bcrypt hashes.
-# The plaintext password is included as a comment for easy reference during *manual* editing
-# by the project owner. In a production environment, you would NOT even include this comment.
-# However, for this project's defined workflow, it's explicitly requested.
-# New admins or password updates should primarily be done via the admin_hash_gen.py script.
-# Update the admin credentials using the script, which will modify this file directly.
-# Ensure this file is not publicly accessible and is secured on the server.
+# Admin Credentials Storage (SECURITY NOTE: This file itself must be protected on the server)
 ADMIN_CREDENTIALS = {
     # Placeholder for the admin credentials.
     # Format: "username": "bcrypt_hash"
@@ -25,20 +16,15 @@ ADMIN_CREDENTIALS = {
     "ExampleAdmin2": "$2b$12$/Um7zQcy9.MFEtC8QTUWfefxbm/yCbtsp1s4DwPdue7B4A09ldIY2", # bcrypt hash for 'examplepassword2'
 }
 
-# --- Session Management Configuration ---
+# Session Management Configuration
 # Enable/Disable session timeout for admin logins.
-# If True, sessions will expire after `SESSION_DURATION_DAYS`.
-# If False, sessions will not expire based on time (though they can still be manually logged out).
-SESSION_TIMEOUT_ENABLED = True # Set to True or False
+SESSION_TIMEOUT_ENABLED = True
 
-# Duration of an admin session in days, if SESSION_TIMEOUT_ENABLED is True.
-SESSION_DURATION_DAYS = 7 # Example: 7 days
+SESSION_DURATION_DAYS = 7
 
-# The path to this file, used by admin_hash_gen.py to update credentials directly.
-# This ensures that the script updates the correct file.
 THIS_FILE_PATH = os.path.abspath(__file__)
 
-# --- Authentication and Authorization Functions ---
+# Authentication and Authorization Functions
 
 def verify_password(stored_hash: str, provided_password: str) -> bool:
     """
@@ -74,9 +60,9 @@ def get_session_expiry_time() -> int:
     """
     if SESSION_TIMEOUT_ENABLED:
         return int(time.time() + (SESSION_DURATION_DAYS * 24 * 60 * 60))
-    return 0 # 0 indicates no specific expiry time (handled by the client or indefinite)
+    return 0  # 0 indicates no specific expiry time (handled by the client or indefinite)
 
-# --- Admin Management (For admin_hash_gen.py to modify this file) ---
+# Admin Management (For admin_hash_gen.py to modify this file)
 
 def update_admin_credential_in_file(username: str, new_password_plaintext: str, comment_text: str):
     """
@@ -86,14 +72,12 @@ def update_admin_credential_in_file(username: str, new_password_plaintext: str, 
     """
     new_hash = bcrypt.hashpw(new_password_plaintext.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
     
-    # Line to be added/updated in the file
     new_entry_line = f'    "{username}": "{new_hash}", # {comment_text}'
 
     try:
         with open(THIS_FILE_PATH, 'r') as f:
             lines = f.readlines()
 
-        # Find the start and end of the ADMIN_CREDENTIALS dictionary
         start_index = -1
         end_index = -1
         for i, line in enumerate(lines):
@@ -109,7 +93,7 @@ def update_admin_credential_in_file(username: str, new_password_plaintext: str, 
 
         # Check if username already exists and update it, otherwise add new entry
         found_existing = False
-        new_lines = lines[:start_index + 1] # Keep lines up to the opening brace
+        new_lines = lines[:start_index + 1]
         for i in range(start_index + 1, end_index):
             line = lines[i]
             if f'"{username}":' in line:
@@ -120,16 +104,13 @@ def update_admin_credential_in_file(username: str, new_password_plaintext: str, 
                 new_lines.append(line)
         
         if not found_existing:
-            # Add the new entry just before the closing brace
-            # Ensure proper indentation for a new entry
             if len(new_lines) > start_index + 1 and not new_lines[-1].strip().endswith('{'):
-                # Add a comma to the previous line if it's not the opening brace and doesn't end with a comma
                 if new_lines[-1].strip() and not new_lines[-1].strip().endswith(','):
                     new_lines[-1] = new_lines[-1].rstrip('\n') + ',\n'
             new_lines.append(new_entry_line + '\n')
             logger.info(f"Added new admin: {username}")
 
-        new_lines.extend(lines[end_index:]) # Add lines from closing brace onwards
+        new_lines.extend(lines[end_index:])
 
         with open(THIS_FILE_PATH, 'w') as f:
             f.writelines(new_lines)
@@ -143,15 +124,9 @@ def update_admin_credential_in_file(username: str, new_password_plaintext: str, 
         raise
 
 if __name__ == "__main__":
-    # This block is primarily for demonstration or initial testing purposes.
-    # In a real scenario, this file is imported by tg.py.
-    # The actual update of ADMIN_CREDENTIALS via script will be handled by admin_hash_gen.py
     logger.info("admin_auth.py loaded.")
     logger.info(f"Current admins: {list(ADMIN_CREDENTIALS.keys())}")
     logger.info(f"Session Timeout Enabled: {SESSION_TIMEOUT_ENABLED}")
     if SESSION_TIMEOUT_ENABLED:
         logger.info(f"Session Duration: {SESSION_DURATION_DAYS} days")
 
-    # Example of how you'd verify a password (this won't work without actual hashes)
-    # print(f"Verifying 'SHITIJ.dev' with 'wrongpassword': {authenticate_admin('SHITIJ.dev', 'wrongpassword')}")
-    # print(f"Verifying 'SHITIJ.dev' with 'onlyforherforever': {authenticate_admin('SHITIJ.dev', 'onlyforherforever')}")

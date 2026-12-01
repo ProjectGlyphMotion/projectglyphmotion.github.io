@@ -9,7 +9,6 @@ from datetime import datetime
 from typing import Tuple, Optional, Callable
 from env_config import get_env
 
-# Google Drive API imports
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
@@ -17,15 +16,13 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from googleapiclient.errors import HttpError
 
-# GitHub API imports
 from github import Github, InputGitTreeElement
 from github.GithubException import GithubException
 
-# --- Logging Setup ---
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# --- Configuration (loaded from .env/environment) ---
+# Configuration (loaded from .env/environment)
 
 # Google Drive API
 GOOGLE_DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive.file']
@@ -48,7 +45,7 @@ GITHUB_BRANCH = get_env('GITHUB_BRANCH', 'main')
 GITHUB_VIDEOS_JSON_PATH = 'videos.json'
 
 
-# --- Google Drive Functions ---
+# Google Drive Functions
 
 def authenticate_google_drive():
     """Authenticates with Google Drive API, handles token refresh."""
@@ -79,7 +76,6 @@ def authenticate_google_drive():
             except Exception as e:
                 logger.error(f"Error during Google Drive local server authentication flow: {e}")
                 return None
-        # Save the credentials for the next run
         if creds:
             with open(GOOGLE_DRIVE_TOKEN_FILE, 'w') as token:
                 token.write(creds.to_json())
@@ -130,9 +126,9 @@ def get_or_create_google_drive_folder(service, folder_path, parent_id=None):
                 logger.info(f"Created Google Drive folder: '{folder_name}' (ID: {current_parent_id})")
         except Exception as e:
             logger.error(f"Error getting or creating Google Drive folder '{folder_name}': {e}")
-            return None # Return None if any step fails
+            return None
             
-    return current_parent_id # Return the ID of the innermost folder
+    return current_parent_id
 
 # Fallback chunk size for googleapiclient MediaFileUpload (32 MB instead of 5 MB)
 _GDRIVE_UPLOAD_CHUNK_SIZE = 32 * 1024 * 1024
@@ -453,14 +449,14 @@ def upload_to_google_drive(service, file_path, folder_id, progress_callback: Cal
                 while True:
                     try:
                         status, response = request.next_chunk()
-                        break  # Chunk succeeded
+                        break
                     except Exception as chunk_err:
                         chunk_retries += 1
                         if chunk_retries > _GDRIVE_CHUNK_MAX_RETRIES:
                             logger.error(
                                 f"Google Drive upload chunk failed after {_GDRIVE_CHUNK_MAX_RETRIES} retries: {chunk_err}"
                             )
-                            raise  # Re-raise to be caught by outer handler
+                            raise
                         backoff = 2 ** chunk_retries
                         logger.warning(
                             f"Google Drive chunk upload error (retry {chunk_retries}/{_GDRIVE_CHUNK_MAX_RETRIES}, "
@@ -526,7 +522,7 @@ def upload_to_google_drive(service, file_path, folder_id, progress_callback: Cal
 def get_google_drive_embed_url(file_id):
     """Generates a Google Drive embed URL from a file ID using the /preview format."""
     if file_id:
-        return f"https://drive.google.com/file/d/{file_id}/preview" # Changed to /preview
+        return f"https://drive.google.com/file/d/{file_id}/preview"
     return None
 
 def delete_from_google_drive(service, file_id: str) -> bool:
@@ -550,11 +546,11 @@ def delete_from_google_drive(service, file_id: str) -> bool:
         logger.error(f"Error deleting file with ID: {file_id} from Google Drive: {e}", exc_info=True)
         return False
 
-# --- GitHub Functions ---
+# GitHub Functions
 
 def authenticate_github():
     """Authenticates with GitHub API using a Personal Access Token."""
-    if not GITHUB_ACCESS_TOKEN or len(GITHUB_ACCESS_TOKEN) < 30: # Basic check for placeholder/empty token
+    if not GITHUB_ACCESS_TOKEN or len(GITHUB_ACCESS_TOKEN) < 30:  # Basic check for placeholder/empty token
         logger.error("GITHUB_ACCESS_TOKEN is not set or is invalid. Cannot authenticate with GitHub.")
         return None
     try:
@@ -591,14 +587,12 @@ def update_and_commit_github_file(repo, file_path, new_content, commit_message, 
     """
     for attempt in range(1, max_retries + 1):
         try:
-            # Get the current file SHA to update it
             sha = None
             try:
                 contents = repo.get_contents(file_path, ref=branch)
                 sha = contents.sha
                 logger.info(f"Found existing file '{file_path}' with SHA: {sha}")
             except Exception:
-                # File does not exist, so we'll create it (no SHA needed)
                 logger.info(f"File '{file_path}' does not exist, will create it.")
 
             if sha:
@@ -608,7 +602,7 @@ def update_and_commit_github_file(repo, file_path, new_content, commit_message, 
                 commit = repo.create_file(file_path, commit_message, new_content, branch=branch)
                 logger.info(f"Successfully created and committed '{file_path}' to '{branch}' branch. Commit SHA: {commit['commit'].sha}")
 
-            return commit['commit'].sha # Return the commit SHA
+            return commit['commit'].sha
         except GithubException as e:
             status = getattr(e, "status", None)
             is_conflict = status == 409 or "does not match" in str(e).lower()
@@ -829,7 +823,7 @@ def get_commit_details(commit_sha: str):
         logger.error(f"Error fetching commit details for SHA {commit_sha}: {e}")
         return None
 
-# --- Main Integration Functions ---
+# Main Integration Functions
 
 async def update_github_pages_with_video(processed_video_path: str, original_video_title: str, description: str = "", progress_callback: Callable = None) -> Tuple[bool, Optional[str], Optional[str]]:
     """
@@ -847,7 +841,6 @@ async def update_github_pages_with_video(processed_video_path: str, original_vid
     def _run_update_flow() -> Tuple[bool, Optional[str], Optional[str]]:
         logger.info(f"Starting GitHub Pages update process for: {processed_video_path}")
 
-        # 1. Authenticate Google Drive
         drive_service = authenticate_google_drive()
         if not drive_service:
             logger.error("Google Drive authentication failed. Aborting GitHub Pages update.")
@@ -859,7 +852,6 @@ async def update_github_pages_with_video(processed_video_path: str, original_vid
             logger.error("Could not get or create Google Drive output folder. Aborting GitHub Pages update.")
             return False, None, None
 
-        # 3. Upload Video to Google Drive
         if not os.path.exists(processed_video_path):
             logger.error(f"Processed video file not found on disk: '{processed_video_path}'. "
                          f"Check that ot.py saved it at exactly this path (watch for dot-in-title truncation bugs).")
@@ -881,7 +873,6 @@ async def update_github_pages_with_video(processed_video_path: str, original_vid
         logger.info(f"Google Drive Embed URL: {embed_url}")
         logger.info(f"Google Drive Web View Link: {web_view_link}")
 
-        # 4. Authenticate GitHub
         g = authenticate_github()
         if not g:
             logger.error("GitHub authentication failed. Aborting GitHub Pages update.")
@@ -892,15 +883,14 @@ async def update_github_pages_with_video(processed_video_path: str, original_vid
             logger.error("Could not access GitHub repository. Aborting GitHub Pages update.")
             return False, None, None
 
-        # 5. Prepare new video entry
         new_video_entry = {
             "title": original_video_title,
             "description": description,
             "embedUrl": embed_url,
-            "downloadUrl": web_view_link, # Provide webViewLink for direct download/view
-            "timestamp": int(time.time()), # Unix timestamp for sorting
-            "googleDriveFileId": file_id, # Store for potential future management
-            "commitSha": "" # Kept empty to avoid mandatory second commit backfill.
+            "downloadUrl": web_view_link,  # Provide webViewLink for direct download/view
+            "timestamp": int(time.time()),  # Unix timestamp for sorting
+            "googleDriveFileId": file_id,  # Store for potential future management
+            "commitSha": ""  # Kept empty to avoid mandatory second commit backfill.
         }
         commit_message = f"Add processed video: {original_video_title}"
 
@@ -1012,7 +1002,6 @@ async def delete_video_from_drive_and_github(
             else:
                 logger.info("No direct Drive file ID provided; Drive deletion will use matched videos.json entries.")
 
-        # 2. Authenticate GitHub
         g = authenticate_github()
         if not g:
             logger.error("GitHub authentication failed. Cannot clean up videos.json.")
@@ -1023,7 +1012,6 @@ async def delete_video_from_drive_and_github(
             logger.error("Could not access GitHub repository. Cannot clean up videos.json.")
             return False
 
-        # 3. Fetch existing videos.json content
         existing_content = get_github_file_content(repo, GITHUB_VIDEOS_JSON_PATH, GITHUB_BRANCH)
         videos_data = []
         if existing_content:
@@ -1040,7 +1028,6 @@ async def delete_video_from_drive_and_github(
             # Idempotent success: Drive was attempted above; frontend state is already effectively clean.
             return True
 
-        # 4. Filter out the video entry
         original_video_title = video_title or "Unknown Video"
         initial_count = len(videos_data)
         matched_entries = []
@@ -1098,7 +1085,6 @@ async def delete_video_from_drive_and_github(
             else:
                 commit_message = f"Delete processed video: {original_video_title} (ref: {identifier_hint})"
 
-            # 5. Commit updated videos.json to GitHub
             github_commit_success = update_and_commit_github_file(repo, GITHUB_VIDEOS_JSON_PATH, new_json_content, commit_message, GITHUB_BRANCH)
             
             if github_commit_success:
@@ -1131,7 +1117,6 @@ async def test_github_pages_updater():
     # export GITHUB_USERNAME="YOUR_USERNAME"
     # export GITHUB_REPO_NAME="YOUR_REPO_NAME"
 
-    # Ensure you have client_secret.json and token.json for Google Drive API
     # The first run will open a browser for Google authentication.
 
     success, commit_sha, download_url = await update_github_pages_with_video(

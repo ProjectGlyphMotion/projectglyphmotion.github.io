@@ -1,7 +1,7 @@
 import os
 import sys
 try:
-    import env_config  # Ensure ~/.local/bin and ~/.local/lib (libvmaf) are in PATH/LD_LIBRARY_PATH
+    import env_config
 except ImportError:
     pass
 import cv2
@@ -16,7 +16,7 @@ import queue
 import json
 import math
 import signal
-import re # Added for ffprobe output parsing
+import re
 import numpy as np
 from collections import Counter, deque
 from recon_integration import (
@@ -58,7 +58,6 @@ except (ImportError, Exception):
     GPUTIL_AVAILABLE = False
 
 
-# --- FFMPEG Check ---
 FFMPEG_AVAILABLE = False
 
 def check_ffmpeg():
@@ -135,11 +134,10 @@ def get_video_rotation(video_path: str) -> int:
         return 0
 
 
-# --- Configuration & Setup ---
 DEFAULT_MODEL_PATH = "yolov8m.pt"
 DEFAULT_OUTPUT_VIDEO_PATH_MARKER = "auto"
 DEFAULT_ALLOWED_CLASSES = [
-    "person", "car", "truck", "bus", "motorcycle", "bicycle", "airplane", "bird", "cat", "dog",
+    "person", "car", "truck", "bus", "motorcycle", "bicycle", "airplane", "bird", "cat", "dog", "sheep",
     "train", "boat", "bench", "backpack", "umbrella", "handbag", "suitcase", "sports ball",
     "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl",
     "chair", "couch", "potted plant", "bed", "dining table",
@@ -151,81 +149,41 @@ DEFAULT_TRACKER_CONFIG = os.getenv("OT_TRACKER", "tracktrack_fast")
 INFER_BATCH_SIZE = max(1, int(os.getenv("OT_BATCH_SIZE", "8")))
 PIPE_PIX_FMT = (os.getenv("OT_PIPE_PIX_FMT", "bgr24") or "bgr24").strip().lower()
 NVENC_PRESET = (os.getenv("OT_NVENC_PRESET", "p4") or "p4").strip()
-TEMP_VIDEO_BASENAME = "temp_video_processed_silent.mp4" # Fallback temp filename if two-pass audio merge is used
+TEMP_VIDEO_BASENAME = "temp_video_processed_silent.mp4"  # Fallback temp filename if two-pass audio merge is used
 OUTPUT_SUBDIRECTORY = "output"
 FRAME_QUEUE_SIZE = max(16, INFER_BATCH_SIZE * 2)
 RENDER_QUEUE_SIZE = max(16, INFER_BATCH_SIZE * 2)
 OUTPUT_QUEUE_SIZE = 12
 ENCODER_STALL_TIMEOUT = 120.0  # Seconds without a completed frame write when the queue is full.
-UTILIZATION_UPDATE_INTERVAL = 1.0 # Interval for updating CPU/Mem/GPU stats in progress bar
-# Increased MAX_RAM_USAGE_PERCENT slightly to reduce frequent pausing, use with caution.
-MAX_RAM_USAGE_PERCENT = 100 # Percentage of total RAM to trigger pause in frame reading
+UTILIZATION_UPDATE_INTERVAL = 1.0
+MAX_RAM_USAGE_PERCENT = 100
 
-# +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-# +++ User Configuration +++
-ENABLE_PREVIEW_IN_SCRIPT = False # Set to True to show a live preview window during processing
-USE_GPU_IN_SCRIPT = True # Set to True to attempt using GPU (CUDA) for processing if available
+ENABLE_PREVIEW_IN_SCRIPT = False
+USE_GPU_IN_SCRIPT = True
 
-# TARGET_PROCESSING_WIDTH: This is the width used for INTERNAL object tracking.
-# Set to a lower resolution (e.g., 1920 for 1080p equivalent) to reduce RAM usage and speed up tracking.
-# The final output video will be upscaled back to its original resolution.
-# Set to None to perform tracking at the original video resolution (higher RAM/slower).
+# Max longer-edge width used for internal tracking (None uses raw resolution; final output stays full-res).
 TARGET_PROCESSING_WIDTH = 1920
 
-# FFmpeg Quality Settings (Crucial for High Quality and Reasonable File Size)
-# CRF (Constant Rate Factor):
-#   0 = truly lossless (pixel-perfect, but results in very large files)
-#   16-23 = visually lossless for H.264 (recommended for excellent quality with good compression)
-#   Lower CRF means higher quality and larger file size.
-FFMPEG_CRF_VALUE = 24 # Production default aligned with Adaptive_Temporal benchmark profile.
-FFMPEG_VIDEO_CODEC = "libx264" # Recommended for wide compatibility. Use "libx265" for HEVC (smaller files, requires x265 encoder).
-FFMPEG_PRESET = "ultrafast" # Production default aligned with Adaptive_Temporal benchmark profile.
+# Software fallback encoding defaults (production path uses hevc_nvenc when available).
+FFMPEG_CRF_VALUE = 24
+FFMPEG_VIDEO_CODEC = "libx264"
+FFMPEG_PRESET = "ultrafast"
 
-# --- NVENC H.265 Hardware Encoding ---
-# When True, pipeline will use NVIDIA NVENC hevc_nvenc if available for 40-50% smaller files.
-# Falls back silently to libx264 if NVENC is unavailable.
 USE_NVENC = True
-NVENC_AVAILABLE = False  # Runtime flag, set by detect_nvenc() at startup
+NVENC_AVAILABLE = False  # Set at startup by detect_nvenc()
 
-# --- Watermark Configuration ---
-# ENABLE_WATERMARK: Master switch to turn watermark on/off
-# Set to True to add "Processed by projectglyphmotion.studio" watermark to output videos
-# Set to False to disable watermark completely
-ENABLE_WATERMARK = False # ON by default - change to False to disable
-
-# Watermark text - displayed in bottom-right corner
+ENABLE_WATERMARK = False
 WATERMARK_TEXT = "Processed by projectglyphmotion.studio"
-
-# Watermark appearance settings (dynamic - scales with video resolution)
-# Font size is calculated as: video_height / WATERMARK_FONT_DIVISOR
-# Higher divisor = smaller text, Lower divisor = larger text
-WATERMARK_FONT_DIVISOR = 40  # Results in ~27px for 1080p, ~54px for 4K, ~18px for 720p
-
-# Watermark opacity (0.0 = invisible, 1.0 = fully opaque)
-# Recommended: 0.6-0.8 for visible but non-distracting
+WATERMARK_FONT_DIVISOR = 40  # Scales font size dynamically (~27px at 1080p, ~54px at 4K)
 WATERMARK_OPACITY = 0.7
-
-# Margin from edge (as fraction of video height)
-# 0.02 = 2% margin from bottom-right corner
 WATERMARK_MARGIN_FRACTION = 0.02
 
-# --- ROI (Region of Interest) Configuration ---
-# ROI allows users to select a specific area of the video for object tracking
-# Objects outside the ROI will be ignored (not drawn/tracked)
-
-# Default ROI settings (can be overridden by command-line arguments)
-# When ENABLE_ROI is False, the entire frame is used for tracking
 DEFAULT_ROI_ENABLED = False
-
-# ROI overlay settings
-# When enabled, draws a semi-transparent overlay outside the ROI area
 DEFAULT_ROI_SHOW_OVERLAY = True
-DEFAULT_ROI_OVERLAY_OPACITY = 30  # Percentage (0-100)
+DEFAULT_ROI_OVERLAY_OPACITY = 30
+ROI_OVERLAY_COLOR = (20, 20, 30)  # Dark gray-blue BGR
 
-# ROI overlay color (BGR format for OpenCV)
-ROI_OVERLAY_COLOR = (20, 20, 30)  # Dark gray-blue, matches the website theme
-
-# --- Adaptive HFDR Production Defaults (always-on by design) ---
+# Adaptive HFDR Production Defaults
 ADAPTIVE_HFDR_ENABLED = True
 ADAPTIVE_TARGET_FPS = 20.0
 ADAPTIVE_INITIAL_ALPHA = 0.30
@@ -233,7 +191,7 @@ ADAPTIVE_HFDR_SIGMA = 2.0
 ADAPTIVE_HFDR_CACHE_INTERVAL = 3
 ADAPTIVE_TEMPORAL_THRESHOLD = 0.003
 ADAPTIVE_TEMPORAL_KEYFRAME_INTERVAL = 30
-ADAPTIVE_TEMPORAL_BLEND_ALPHA = 0.85  # Blend ratio (0=prev, 1=current) — keep mostly current
+ADAPTIVE_TEMPORAL_BLEND_ALPHA = 0.85  # Blend ratio (0=prev, 1=current)
 ADAPTIVE_MOTION_GATE_THRESHOLD = 0.025
 ADAPTIVE_ROI_MARGIN_PX = 24
 ADAPTIVE_UNIFIED_MOTION_THRESHOLD = 0.02
@@ -248,21 +206,20 @@ ADAPTIVE_FFMPEG_UNSHARP_AMOUNT = 1.5
 ADAPTIVE_FFMPEG_UNSHARP_MSIZE = 5
 ADAPTIVE_PROFILE_NAME = "Adaptive_Temporal"
 
-# --- Motion-Aware Adaptive FFmpeg Filtering Tiers ---
+# Motion-Aware Adaptive FFmpeg Filtering Tiers
 ADAPTIVE_FILTER_TIERS = {
     "low":    {"threshold": 0.008, "la": 1.0, "label": "Static"},
     "medium": {"threshold": 0.025, "la": 1.5, "label": "Medium"},
     "high":   {"threshold": 999.0, "la": 2.0, "label": "Dynamic"},
 }
 
-# --- Semantic Class-Based Priority ---
+# Semantic Class-Based Priority
 ADAPTIVE_SEMANTIC_MAP = {
     "person": 3, "car": 3, "truck": 3, "bus": 3,
-    "motorcycle": 2, "bicycle": 2, "dog": 2, "cat": 2, "bird": 2,
+    "motorcycle": 2, "bicycle": 2, "dog": 2, "cat": 2, "bird": 2, "sheep": 2,
     "backpack": 1, "umbrella": 1, "handbag": 1, "suitcase": 1,
 }
 ADAPTIVE_SEMANTIC_ALPHA_MAP = {3: 1.0, 2: 0.7, 1: 0.4, 0: 0.15}
-# +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 _termination_signal_received = False
 
@@ -335,9 +292,8 @@ def get_watermark_filter():
     # Font size scales with video dimensions for consistent appearance across resolutions
     # Portrait videos use smaller text (1.5x larger divisor) to be less intrusive
     
-    # Calculate divisors for portrait vs landscape
     portrait_divisor = WATERMARK_FONT_DIVISOR * 1.5  # Smaller text for portrait
-    landscape_divisor = WATERMARK_FONT_DIVISOR       # Normal text for landscape
+    landscape_divisor = WATERMARK_FONT_DIVISOR  # Normal text for landscape
     
     # For portrait: use width as reference (since it's smaller dimension)
     # For landscape: use height as reference
@@ -506,7 +462,7 @@ def frame_reader_thread_func(cap, frame_input_queue, stop_event, original_width,
             ram_check_loops = 0
             # Pause frame reading if RAM usage is too high
             while current_ram_usage > MAX_RAM_USAGE_PERCENT and not stop_event.is_set():
-                if ram_check_loops % 5 == 0: # Print warning every 5 seconds of pause
+                if ram_check_loops % 5 == 0:  # Print warning every 5 seconds of pause
                     print(f"⚠️ [WARNING] [FRAME_READER] High RAM usage: {current_ram_usage:.1f}%. Pausing frame reading for 1s...")
                 time.sleep(1.0)
                 current_ram_usage = psutil.virtual_memory().percent
@@ -517,7 +473,7 @@ def frame_reader_thread_func(cap, frame_input_queue, stop_event, original_width,
                     return
 
         ret, frame = cap.read()
-        if not ret: # End of video or error reading frame
+        if not ret:
             print(f"[INFO] Frame reader: End of video or cannot read frame after {count} frames.")
             enqueue((False, None, None))
             break
@@ -528,7 +484,7 @@ def frame_reader_thread_func(cap, frame_input_queue, stop_event, original_width,
                 processed_frame = cv2.resize(frame, (processing_width, processing_height), interpolation=cv2.INTER_LINEAR)
             except Exception as e:
                 print(f"❌ [ERROR] [FRAME_READER] Failed to resize frame for processing: {e}. Using original frame.")
-                processed_frame = frame # Fallback to original if resize fails
+                processed_frame = frame  # Fallback to original if resize fails
         else:
             processed_frame = frame
 
@@ -538,7 +494,6 @@ def frame_reader_thread_func(cap, frame_input_queue, stop_event, original_width,
             break
         count += 1
 
-    # Ensure stop signal is sent if loop finishes naturally
     if not stop_event.is_set() and not frame_input_queue.full():
         frame_input_queue.put((False, None, None))
     print(f"[INFO] Frame reader thread finished after reading {count} frames.")
@@ -559,10 +514,10 @@ def frame_writer_thread_func(ffmpeg_stdin_pipe, frame_output_queue, stop_event, 
             try:
                 # Get frame from queue with a timeout to allow checking stop_event
                 ret, frame_to_write = frame_output_queue.get(timeout=0.1)
-                if not ret: # End signal received
+                if not ret:
                     frame_output_queue.task_done()
                     print(f"[INFO] Frame writer: End signal received after writing {count} frames.")
-                    break # Exit loop
+                    break  # Exit loop
 
                 if frame_to_write is not None:
                     out_buf = cv2.cvtColor(frame_to_write, cv2.COLOR_BGR2YUV_I420) if convert_i420 else frame_to_write
@@ -577,7 +532,7 @@ def frame_writer_thread_func(ffmpeg_stdin_pipe, frame_output_queue, stop_event, 
                 if stop_event.is_set() and frame_output_queue.empty():
                     print("[INFO] Frame writer: Stop event set and queue empty.")
                     break
-                continue # Keep waiting for frames
+                continue  # Keep waiting for frames
             except BrokenPipeError:
                 writer_state["error"] = "FFmpeg closed its input pipe unexpectedly"
                 stop_event.set()
@@ -603,7 +558,7 @@ def frame_writer_thread_func(ffmpeg_stdin_pipe, frame_output_queue, stop_event, 
                 frame_output_queue.get_nowait()
                 frame_output_queue.task_done()
             except queue.Empty:
-                break # Queue is now truly empty
+                break  # Queue is now truly empty
 
     print(f"[INFO] Frame writer thread finished. Total frames written to FFmpeg: {count}")
 
@@ -664,17 +619,14 @@ def is_box_in_roi(box_coords, roi_coords, frame_width, frame_height):
     
     x1, y1, x2, y2 = box_coords
     
-    # Calculate box center
     box_center_x = (x1 + x2) / 2
     box_center_y = (y1 + y2) / 2
     
-    # Convert ROI from normalized to pixel coordinates
     roi_x1 = roi_coords['x'] * frame_width
     roi_y1 = roi_coords['y'] * frame_height
     roi_x2 = (roi_coords['x'] + roi_coords['width']) * frame_width
     roi_y2 = (roi_coords['y'] + roi_coords['height']) * frame_height
     
-    # Check if box center is within ROI
     return (roi_x1 <= box_center_x <= roi_x2) and (roi_y1 <= box_center_y <= roi_y2)
 
 
@@ -695,7 +647,6 @@ def draw_roi_overlay(frame, roi_coords, opacity):
     
     h, w = frame.shape[:2]
     
-    # Convert normalized ROI to pixel coordinates
     roi_x1 = int(roi_coords['x'] * w)
     roi_y1 = int(roi_coords['y'] * h)
     roi_x2 = int((roi_coords['x'] + roi_coords['width']) * w)
@@ -707,7 +658,6 @@ def draw_roi_overlay(frame, roi_coords, opacity):
     roi_x2 = max(0, min(roi_x2, w))
     roi_y2 = max(0, min(roi_y2, h))
     
-    # Create overlay
     overlay = frame.copy()
     alpha = opacity / 100.0
     
@@ -1040,24 +990,17 @@ def process_audio_ffmpeg(video_source_path, temp_silent_video_path, final_output
     if os.path.exists(final_output_video_path):
         print(f"⚠️ [WARNING] Output file {final_output_video_path} exists. Overwriting for audio merge.")
 
-    # Use a temporary name for the audio-merged file
     final_output_video_temp = final_output_video_path + ".temp_audio_merged.mp4"
 
-    # Command to copy video stream and audio stream (if present)
-    # -map 0:v:0 ensures only the video stream from the first input (temp_silent_video_path) is used
-    # -map 1:a:0? tries to use the first audio stream from the second input (video_source_path), '?' makes it optional
-    # -shortest ensures output duration is limited by the shortest input stream
-    # -c:v copy copies the video stream without re-encoding (since it was just encoded by FFmpeg pipe)
-    # -c:a aac re-encodes audio to AAC for wide compatibility
-    # No -vf filter needed here as the temp_silent_video_path is already correctly oriented.
+    # Video is already oriented, so stream-copy video while re-encoding/padding audio to AAC.
     ffmpeg_audio_merge_cmd = [
         "ffmpeg", "-y", "-i", temp_silent_video_path, "-i", video_source_path,
-        "-map", "0:v:0", "-map", "1:a:0?", # Map video from first input, audio from second
+        "-map", "0:v:0", "-map", "1:a:0?",
         "-c:v", "copy",
         "-c:a", "aac",
-        "-af", "apad", # Keep a short audio track from truncating the processed video.
-        "-strict", "experimental", # Needed for some AAC encoders
-        "-b:a", "192k", # Audio bitrate, adjust as needed
+        "-af", "apad",  # Keep short audio streams from truncating processed video via -shortest.
+        "-strict", "experimental",
+        "-b:a", "192k",
         "-metadata", "major_brand=mp42",
         "-metadata", "compatible_brands=isomiso2avc1mp41",
         "-shortest",
@@ -1066,13 +1009,9 @@ def process_audio_ffmpeg(video_source_path, temp_silent_video_path, final_output
 
     try:
         print(f"[AUDIO_MERGE] Executing audio merge: {' '.join(ffmpeg_audio_merge_cmd)}")
-        # Capture output but don't print unless there's an error
         result = subprocess.run(ffmpeg_audio_merge_cmd, check=True, capture_output=True, text=True)
-        # If check=True, CalledProcessError is raised for non-zero exit codes.
-        # So, if we reach here, it was successful, no need to print stdout/stderr.
 
         if os.path.exists(final_output_video_temp):
-            # If the temporary file was created, move it to the final destination
             if os.path.exists(final_output_video_path):
                 os.remove(final_output_video_path)
             os.rename(final_output_video_temp, final_output_video_path)
@@ -1102,18 +1041,17 @@ def main():
     fallback_mode_used = False
     recon_normalized_temp_path = None
 
-    # Define the absolute path for the temporary silent video output
     temp_silent_video_abs_path = os.path.abspath(os.path.join(OUTPUT_SUBDIRECTORY, TEMP_VIDEO_BASENAME))
 
     # Initialize all critical variables at the top to prevent UnboundLocalError
     processing_loop_active = True
     frame_count = 0
-    last_printed_percentage = -1 # Not used with tqdm
+    last_printed_percentage = -1
     original_width = 0
     original_height = 0
     fps = 0.0
     total_frames = 0
-    model = None # Initialize model to None, assigned later in try/except
+    model = None
     telemetry = {
         "mode_a_frames": 0,
         "mode_b_frames": 0,
@@ -1122,7 +1060,7 @@ def main():
         "hfdr_gated_count": 0,
         "ffmpeg_unsharp_amount": ADAPTIVE_FFMPEG_UNSHARP_AMOUNT if ADAPTIVE_FFMPEG_UNSHARP_ENABLED else 0.0,
     }
-    # --- Stats tracking for .stats.json (matches ot_benchmark.py format) ---
+    # Stats tracking for .stats.json (matches ot_benchmark.py format)
     tracking_stats = {
         "total_detections": 0,
         "sum_confidence": 0.0,
@@ -1140,12 +1078,12 @@ def main():
     peak_vram_mb = 0.0
 
 
-    # --- PyTorch CPU Threading Configuration ---
+    # PyTorch CPU Threading Configuration
     # Attempts to optimize PyTorch's CPU operations by setting the number of threads.
     try:
         cpu_cores = os.cpu_count()
         if cpu_cores:
-            num_threads_to_set = max(1, cpu_cores // 2) # Use half of logical cores for balance
+            num_threads_to_set = max(1, cpu_cores // 2)  # Use half of logical cores for balance
             torch.set_num_threads(num_threads_to_set)
             print(f"[INFO] Suggested {num_threads_to_set} threads for PyTorch CPU operations.")
         else:
@@ -1174,7 +1112,6 @@ def main():
 
     current_input_video = args.input_video
 
-    # --- Parse ROI (Region of Interest) arguments ---
     roi_enabled = args.roi_enabled.lower() == 'true'
     roi_coords = None
     roi_show_overlay = args.roi_show_overlay.lower() == 'true'
@@ -1187,7 +1124,6 @@ def main():
             'width': max(0.0, min(1.0, args.roi_width)),
             'height': max(0.0, min(1.0, args.roi_height))
         }
-        # Validate ROI makes sense
         if roi_coords['width'] <= 0 or roi_coords['height'] <= 0:
             print("⚠️ [WARNING] Invalid ROI dimensions. Disabling ROI.")
             roi_enabled = False
@@ -1212,13 +1148,12 @@ def main():
             current_input_video = potential_input_path
             print(f"[INFO] Input path adjusted to: {current_input_video}")
 
-    # Validate input video file
     if not current_input_video:
         print("❌ [ERROR] No input video path provided. Exiting."); return False
     if not os.path.exists(current_input_video) or not os.path.isfile(current_input_video):
         print(f"❌ [ERROR] Input video file not found or is not a file: {current_input_video}"); return False
 
-    # --- Recon intake + normalization gate (before model/capture/threads) ---
+    # Recon intake + normalization gate (before model/capture/threads)
     try:
         ensure_recon_log_structure(project_root)
         recon_report = run_recon(current_input_video, project_root)
@@ -1270,7 +1205,6 @@ def main():
     show_preview = ENABLE_PREVIEW_IN_SCRIPT
     use_gpu = USE_GPU_IN_SCRIPT
 
-    # Create output directory if it doesn't exist
     os.makedirs(OUTPUT_SUBDIRECTORY, exist_ok=True)
 
     # Determine the final output video path and name
@@ -1304,7 +1238,6 @@ def main():
     else:
         print("ℹ️ [INFO] Using CPU.")
 
-    # Load YOLO model
     print(f"[INFO] Loading model: {args.model} on {device_to_use}")
     try:
         model = YOLO(args.model)
@@ -1317,24 +1250,22 @@ def main():
 
     print(f"[INFO] Tracking classes: {args.allowed_classes}")
 
-    # Open video capture
     cap = cv2.VideoCapture(current_input_video)
     if not cap.isOpened():
         print(f"❌ [ERROR] Failed to open input video file: {current_input_video}")
         cleanup_temp_file(recon_normalized_temp_path)
         return False
 
-    # Get original video properties and assign to initialized variables
     original_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     original_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = cap.get(cv2.CAP_PROP_FPS)
-    if fps == 0.0 or fps is None: # Fallback for unreadable FPS
+    if fps == 0.0 or fps is None:  # Fallback for unreadable FPS
         fps = 30.0; print(f"⚠️ [WARNING] FPS not readable, defaulting to {fps} FPS.")
-    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) # Assign total_frames here
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
-    # --- Determine Rotation and Final Output Dimensions ---
+    # Determine Rotation and Final Output Dimensions
     rotation_angle = get_video_rotation(current_input_video)
-    vf_filter = "" # FFmpeg video filter for rotation correction
+    vf_filter = ""  # FFmpeg video filter for rotation correction
 
     # These are the dimensions that FFmpeg will output *after* applying the rotation filter.
     # So, if original is 1920x1080 (landscape) but needs to be 1080x1920 (portrait),
@@ -1344,21 +1275,20 @@ def main():
     ffmpeg_output_height = original_height
 
     if rotation_angle == 90:
-        vf_filter = "transpose=1" # Rotate 90 degrees clockwise (for portrait videos encoded landscape with rotate 90)
-        ffmpeg_output_width = original_height # Swap for display dimensions
+        vf_filter = "transpose=1"  # Rotate 90 degrees clockwise (for portrait videos encoded landscape with rotate 90)
+        ffmpeg_output_width = original_height  # Swap for display dimensions
         ffmpeg_output_height = original_width
         print(f"[INFO] Applying FFmpeg rotation filter: {vf_filter}. Output dimensions will be {ffmpeg_output_width}x{ffmpeg_output_height}.")
     elif rotation_angle == 270:
-        vf_filter = "transpose=2" # Rotate 90 degrees counter-clockwise
-        ffmpeg_output_width = original_height # Swap for display dimensions
+        vf_filter = "transpose=2"  # Rotate 90 degrees counter-clockwise
+        ffmpeg_output_width = original_height  # Swap for display dimensions
         ffmpeg_output_height = original_width
         print(f"[INFO] Applying FFmpeg rotation filter: {vf_filter}. Output dimensions will be {ffmpeg_output_width}x{ffmpeg_output_height}.")
     elif rotation_angle == 180:
-        vf_filter = "transpose=2,transpose=2" # Rotate 180 degrees
+        vf_filter = "transpose=2,transpose=2"  # Rotate 180 degrees
         # Dimensions remain the same as 180 degree rotation doesn't swap width/height
         print(f"[INFO] Applying FFmpeg rotation filter: {vf_filter}. Output dimensions will remain {ffmpeg_output_width}x{ffmpeg_output_height}.")
 
-    # --- Add Watermark Filter ---
     # Watermark is applied AFTER rotation so it appears correctly positioned in final video
     watermark_filter = get_watermark_filter()
     if watermark_filter:
@@ -1376,7 +1306,6 @@ def main():
         vf_filter = f"{vf_filter},{unsharp_filter}" if vf_filter else unsharp_filter
         print(f"[INFO] Adaptive FFmpeg hybrid unsharp enabled: {ADAPTIVE_FFMPEG_UNSHARP_AMOUNT}")
 
-    # Ensure FFmpeg output dimensions are even for codec compatibility.
     if ffmpeg_output_width % 2 != 0:
         ffmpeg_output_width -= 1
         print(f"⚠️ [WARNING] Adjusted final output width to {ffmpeg_output_width} for FFmpeg codec compatibility (even dimension).")
@@ -1384,7 +1313,7 @@ def main():
         ffmpeg_output_height -= 1
         print(f"⚠️ [WARNING] Adjusted final output height to {ffmpeg_output_height} for FFmpeg codec compatibility (even dimension).")
 
-    # --- Internal Tracking Resolution (for YOLO model processing) ---
+    # Internal Tracking Resolution (for YOLO model processing)
     # This is what the frame_reader_thread_func will resize frames to.
     # These internal dimensions are derived from original_width/height as reported by OpenCV,
     # because the actual frames read by OpenCV are still in their raw encoded orientation.
@@ -1444,7 +1373,6 @@ def main():
     render_state = {"rendered": 0, "error": None}
     tracker_state = {"tracked": 0, "error": None}
 
-    # Start frame reader thread (reads and resizes to tracking resolution)
     reader_thread = threading.Thread(
         target=frame_reader_thread_func,
         args=(cap, frame_input_queue, stop_event, original_width, original_height, target_width_for_reader, True)
@@ -1460,7 +1388,6 @@ def main():
     writer_thread.daemon = True
     writer_thread.start()
 
-    # Setup tqdm progress bar for main processing loop
     pbar_desc = f"Processing Frames ({device_to_use.upper()})"
     pbar = tqdm(total=total_frames, unit="frame",
                 desc=pbar_desc,
@@ -1931,14 +1858,12 @@ def main():
         if processing_error is not None:
             stop_event.set()
 
-        # Ensure reader thread finishes
         if reader_thread is not None and reader_thread.is_alive():
             print("[INFO] Waiting for frame reader thread...")
             reader_thread.join(timeout=5.0)
             if reader_thread.is_alive():
                 print("⚠️ [WARNING] Frame reader didn't finish in time.")
 
-        # Flush tracker -> render -> writer cleanly on normal completion
         if processing_error is None and tracker_thread.is_alive():
             try:
                 enqueue_track((False, None))
@@ -1973,7 +1898,6 @@ def main():
             stop_event.set()
             ffmpeg_process.terminate()
 
-        # Ensure writer thread finishes
         if writer_thread is not None and writer_thread.is_alive():
             print("[INFO] Waiting for frame writer thread...")
             while writer_thread.is_alive():
@@ -2042,7 +1966,6 @@ def main():
         # If FFmpeg is not available, the temporary silent video is the final output
         if os.path.exists(temp_silent_video_abs_path):
             try:
-                # Ensure the target final output path exists before renaming (remove if it does)
                 if os.path.exists(final_output_video_path):
                     os.remove(final_output_video_path)
                 os.rename(temp_silent_video_abs_path, final_output_video_path)
@@ -2079,7 +2002,7 @@ def main():
     avg_fps = sum(frame_fps_samples) / max(1, len(frame_fps_samples)) if 'frame_fps_samples' in locals() else 0.0
     avg_conf = (sum_confidence / max(1, total_detections)) if 'total_detections' in locals() and total_detections > 0 else 0.0
 
-    # --- Write .stats.json (matches ot_benchmark.py format for production_benchmark.py) ---
+    # Write .stats.json (matches ot_benchmark.py format for production_benchmark.py)
     stats_file_path = f"{final_output_video_path}.stats.json"
     try:
         avg_stats_conf = tracking_stats["sum_confidence"] / max(1, tracking_stats["total_detections"])
@@ -2117,7 +2040,6 @@ def main():
             "peak_vram_mb": round(peak_vram_mb, 2),
             "ffmpeg_encoder": "hevc_nvenc" if NVENC_AVAILABLE else FFMPEG_VIDEO_CODEC,
         }
-        # Add adaptive pipeline stats (matches ot_benchmark.py output)
         if 'adaptive_controller' in locals() and adaptive_controller is not None:
             final_stats["adaptive_controller_adjustments"] = adaptive_controller.adjustment_count
             final_stats["adaptive_controller_final_la"] = round(adaptive_controller.filter_strength, 2)
@@ -2133,7 +2055,6 @@ def main():
     except Exception as stats_err:
         print(f"⚠️ [WARNING] Failed to write stats JSON: {stats_err}")
 
-    # --- Write enriched telemetry JSON ---
     telemetry_payload = {
         "adaptive_profile": ADAPTIVE_PROFILE_NAME,
         "mode_a_frames": telemetry.get("mode_a_frames", 0),
