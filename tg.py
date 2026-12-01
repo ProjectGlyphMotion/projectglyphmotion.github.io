@@ -9,11 +9,15 @@ import os
 # Set ENABLE_TELEGRAM=true to enable the Telegram bot
 _TELEGRAM_AVAILABLE = False
 try:
+    import httpx
     from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
     from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters
+    from telegram.request import HTTPXRequest
+    from telegram.error import NetworkError, TimedOut
     _TELEGRAM_AVAILABLE = True
 except ImportError:
     # Telegram library not installed - will use web server only
+    httpx = None
     Update = None
     InlineKeyboardButton = None
     InlineKeyboardMarkup = None
@@ -23,6 +27,10 @@ except ImportError:
     CallbackQueryHandler = None
     ContextTypes = None
     filters = None
+    HTTPXRequest = None
+    NetworkError = None
+    TimedOut = None
+import ctypes
 import subprocess
 import asyncio
 import re
@@ -140,14 +148,48 @@ if _TELEGRAM_AVAILABLE:
     logging.getLogger("telegram").setLevel(logging.WARNING)
     
     class TelegramNetworkFilter(logging.Filter):
+        """Suppress noisy tracebacks & rapid duplicate bursts for transient Telegram polling network errors."""
+        _lock = threading.Lock()
+        _last_logged_at = 0.0
+        _suppressed = 0
+
         def filter(self, record):
+            exc_str = ""
             if record.exc_info:
                 exc_type, exc_val, _ = record.exc_info
                 exc_str = f"{exc_type.__name__}: {exc_val}"
-                if any(k in exc_str for k in ("ReadError", "ConnectError", "TimedOut", "NetworkError", "httpcore", "httpx")):
-                    record.msg = f"Telegram polling transient network issue (auto-reconnecting): {exc_val or exc_type.__name__}"
-                    record.exc_info = None
-                    record.exc_text = None
+            else:
+                exc_str = str(record.getMessage() or "")
+
+            transient_markers = (
+                "ReadError",
+                "ConnectError",
+                "ConnectTimeout",
+                "ReadTimeout",
+                "TimedOut",
+                "NetworkError",
+                "RemoteProtocolError",
+                "Temporary failure in name resolution",
+                "httpcore",
+                "httpx",
+            )
+            if any(k in exc_str for k in transient_markers):
+                now = time.monotonic()
+                with self._lock:
+                    if now - self._last_logged_at < 30.0:
+                        self._suppressed += 1
+                        return False
+                    suppressed = self._suppressed
+                    self._suppressed = 0
+                    self._last_logged_at = now
+                suffix = f" ({suppressed} suppressed)" if suppressed > 0 else ""
+                summary = str(record.exc_info[1] or record.exc_info[0].__name__) if record.exc_info else exc_str
+                record.levelno = logging.WARNING
+                record.levelname = "WARNING"
+                record.msg = f"Telegram polling transient network issue (auto-reconnecting): {summary}{suffix}"
+                record.args = ()
+                record.exc_info = None
+                record.exc_text = None
             return True
 
     logging.getLogger("telegram.ext.Updater").addFilter(TelegramNetworkFilter())
@@ -2078,7 +2120,7 @@ def get_geolocation_data(ip_address: str) -> dict:
         }
     
     try:
-        response = requests.get(f"http://ip-api.com/json/{ip_address}")
+        response = requests.get(f"http://ip-api.com/json/{ip_address}", timeout=(2.5, 4.0))
         response.raise_for_status() # Raise HTTPError for bad responses (4xx or 5xx)
         data = response.json()
 
@@ -2962,6 +3004,16 @@ async def download_video_async(url: str, output_dir: str, progress_message_obj=N
         return False, ""
 
 
+DEFAULT_ALLOWED_CLASSES = [
+    "person", "car", "truck", "bus", "motorcycle", "bicycle", "airplane", "bird", "cat", "dog", "sheep",
+    "train", "boat", "bench", "backpack", "umbrella", "handbag", "suitcase", "sports ball",
+    "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl",
+    "chair", "couch", "potted plant", "bed", "dining table",
+    "tv", "laptop", "mouse", "remote", "keyboard", "cell phone",
+    "microwave", "refrigerator", "book", "clock", "vase", "scissors"
+]
+
+
 async def run_tracking_script_and_stream_output(
     input_path: str, output_path: str, progress_message_obj=None, context=None,
     roi_params: dict = None, allowed_classes: list = None, confidence_threshold: float = None
@@ -2990,10 +3042,11 @@ async def run_tracking_script_and_stream_output(
             "--input_video", input_path # Pass input video path as an argument
         ]
         
-        # Add allowed classes if provided
+        # Pass custom allowed classes if provided, otherwise pass tg.py defaults (including sheep)
+        effective_allowed_classes = allowed_classes if allowed_classes else DEFAULT_ALLOWED_CLASSES
+        command.append("--allowed_classes")
+        command.extend(effective_allowed_classes)
         if allowed_classes:
-            command.append("--allowed_classes")
-            command.extend(allowed_classes)
             logger.info(f"Custom allowed classes: {allowed_classes}")
             
         # Add confidence threshold if provided
@@ -7480,12 +7533,235 @@ def run_web_server(port, main_loop):
         httpd.serve_forever()
 
 
-# --- Telegram Bot Runner (Optional) ---
+# --- Telegram Bot Network Resilience Helpers & Runner ---
+_dns_refresh_lock = threading.Lock()
+_dns_last_refreshed_at = 0.0
+_libc_res_init_fn = None
+_libc_res_init_probed = False
+
+
+def _refresh_linux_dns_resolver(min_interval_seconds: float = 0.5) -> bool:
+    """Force glibc inside this long-lived process to reload /etc/resolv.conf after DNS/interface changes."""
+    global _dns_last_refreshed_at, _libc_res_init_fn, _libc_res_init_probed
+    now = time.monotonic()
+    with _dns_refresh_lock:
+        if now - _dns_last_refreshed_at < min_interval_seconds:
+            return False
+        _dns_last_refreshed_at = now
+        if not _libc_res_init_probed:
+            _libc_res_init_probed = True
+            if os.name == "posix":
+                try:
+                    libc = ctypes.CDLL("libc.so.6")
+                    _libc_res_init_fn = getattr(libc, "__res_init", None) or getattr(libc, "res_init", None)
+                except Exception:
+                    _libc_res_init_fn = None
+        if _libc_res_init_fn is None:
+            return False
+        try:
+            _libc_res_init_fn()
+            return True
+        except Exception:
+            return False
+
+
+def _get_outbound_ipv4() -> Optional[str]:
+    """Return local source IPv4 used by the kernel routing table (zero packets sent), or None when offline."""
+    sock = None
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(0.2)
+        sock.connect(("1.1.1.1", 53))
+        ip = sock.getsockname()[0]
+        return ip if ip and not ip.startswith("127.") else None
+    except OSError:
+        return None
+    finally:
+        if sock is not None:
+            try:
+                sock.close()
+            except Exception:
+                pass
+
+
+def _probe_telegram_endpoint(host: str, port: int, timeout: float = 2.0) -> bool:
+    """Check whether DNS resolution + TCP handshake to Telegram API endpoint succeed cleanly."""
+    _refresh_linux_dns_resolver(min_interval_seconds=0.5)
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _resolve_telegram_probe_target() -> tuple[str, int]:
+    """Resolve host/port from TELEGRAM_BOT_API_BASE_URL or default Telegram Bot API."""
+    base_url = TELEGRAM_BOT_API_BASE_URL or "https://api.telegram.org"
+    parsed = urlparse(base_url if "://" in base_url else f"https://{base_url}")
+    host = parsed.hostname or "api.telegram.org"
+    port = parsed.port or (80 if parsed.scheme == "http" else 443)
+    return host, port
+
+
+def _telegram_keepalive_socket_options() -> list[tuple[int, int, int]]:
+    """Build aggressive TCP keepalive + user timeout socket options so switched-interface sockets fail fast."""
+    opts: list[tuple[int, int, int]] = []
+    if hasattr(socket, "SOL_SOCKET") and hasattr(socket, "SO_KEEPALIVE"):
+        opts.append((socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1))
+    if hasattr(socket, "IPPROTO_TCP"):
+        if hasattr(socket, "TCP_KEEPIDLE"):
+            opts.append((socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 5))
+        if hasattr(socket, "TCP_KEEPINTVL"):
+            opts.append((socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 3))
+        if hasattr(socket, "TCP_KEEPCNT"):
+            opts.append((socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 3))
+        if hasattr(socket, "TCP_USER_TIMEOUT"):
+            opts.append((socket.IPPROTO_TCP, socket.TCP_USER_TIMEOUT, 12000))
+    return opts
+
+
+if _TELEGRAM_AVAILABLE and HTTPXRequest is not None and httpx is not None:
+    class ResilientHTTPXRequest(HTTPXRequest):
+        """HTTPXRequest that drops stale/dead keepalive pools across WiFi/Eth changes and refreshes glibc DNS."""
+
+        def __init__(
+            self,
+            *args,
+            retry_connect_once: bool = True,
+            on_success: Optional[Callable[[], None]] = None,
+            on_network_error: Optional[Callable[[Exception], None]] = None,
+            **kwargs,
+        ):
+            super().__init__(*args, **kwargs)
+            self._retry_connect_once = retry_connect_once
+            self._on_success = on_success
+            self._on_network_error = on_network_error
+            self._recycle_lock: Optional[asyncio.Lock] = None
+            self._inflight_tasks: set = set()
+            self._client_generation: int = 0
+
+        @staticmethod
+        def _consume_aborted_task_exception(task: asyncio.Task) -> None:
+            """Retrieve transport exceptions on tasks aborted during client recycle/shutdown so asyncio never logs 'Task exception was never retrieved'."""
+            try:
+                if not task.cancelled():
+                    exc = task.exception()
+                    if exc is not None:
+                        logger.debug(f"Consumed expected aborted polling task exception: {type(exc).__name__}: {exc}")
+            except (asyncio.CancelledError, Exception):
+                pass
+
+        def prepare_for_recycle(self) -> None:
+            """Attach cleanup callbacks to currently in-flight request tasks before closing/stopping them."""
+            for task in list(self._inflight_tasks):
+                if task is not None and not task.done():
+                    task.add_done_callback(self._consume_aborted_task_exception)
+
+        async def recycle_client(self, reason: str = "") -> None:
+            """Atomically swap out the httpx AsyncClient so dead sockets bound to old interfaces are evicted."""
+            if self._recycle_lock is None:
+                self._recycle_lock = asyncio.Lock()
+            async with self._recycle_lock:
+                self.prepare_for_recycle()
+                self._client_generation += 1
+                old_client = self._client
+                self._client = self._build_client()
+            if old_client is not None and not old_client.is_closed:
+                try:
+                    await asyncio.wait_for(old_client.aclose(), timeout=1.5)
+                except Exception:
+                    pass
+            if reason:
+                logger.debug(f"Recycled Telegram HTTPX client pool ({reason}).")
+
+        async def do_request(
+            self,
+            url: str,
+            method: str,
+            request_data=None,
+            read_timeout=HTTPXRequest.DEFAULT_NONE,
+            write_timeout=HTTPXRequest.DEFAULT_NONE,
+            connect_timeout=HTTPXRequest.DEFAULT_NONE,
+            pool_timeout=HTTPXRequest.DEFAULT_NONE,
+        ) -> tuple[int, bytes]:
+            current_task = None
+            try:
+                current_task = asyncio.current_task()
+            except RuntimeError:
+                current_task = None
+            if current_task is not None:
+                self._inflight_tasks.add(current_task)
+
+            max_attempts = 2 if self._retry_connect_once else 1
+            try:
+                for attempt in range(max_attempts):
+                    call_generation = self._client_generation
+                    try:
+                        result = await super().do_request(
+                            url=url,
+                            method=method,
+                            request_data=request_data,
+                            read_timeout=read_timeout,
+                            write_timeout=write_timeout,
+                            connect_timeout=connect_timeout,
+                            pool_timeout=pool_timeout,
+                        )
+                        if self._on_success is not None and call_generation == self._client_generation:
+                            try:
+                                self._on_success()
+                            except Exception:
+                                pass
+                        return result
+                    except (NetworkError, TimedOut, RuntimeError) as err:
+                        # If this request failed because recycle_client() intentionally closed the old client,
+                        # do NOT re-recycle the newly created client or emit another outage callback.
+                        if call_generation != self._client_generation:
+                            if isinstance(err, RuntimeError):
+                                raise NetworkError(f"HTTPX client reset during transition: {err}") from err
+                            raise
+
+                        err_text = str(err or "")
+                        cause = err.__cause__
+                        is_dns_error = (
+                            "name resolution" in err_text.lower()
+                            or "getaddrinfo" in err_text.lower()
+                            or isinstance(cause, httpx.ConnectError)
+                        )
+                        if is_dns_error:
+                            _refresh_linux_dns_resolver(min_interval_seconds=0.5)
+
+                        # Recycle stale/dead sockets whenever a transport error happens.
+                        if not isinstance(err, TimedOut) or isinstance(cause, httpx.ConnectTimeout):
+                            await self.recycle_client(reason=type(cause or err).__name__)
+
+                        # Only pre-connect ConnectError can safely retry once on a fresh interface/socket.
+                        can_retry = (
+                            attempt == 0
+                            and self._retry_connect_once
+                            and isinstance(cause, httpx.ConnectError)
+                        )
+                        if can_retry:
+                            await asyncio.sleep(0.25)
+                            continue
+
+                        if self._on_network_error is not None:
+                            try:
+                                self._on_network_error(err)
+                            except Exception:
+                                pass
+                        if isinstance(err, RuntimeError):
+                            raise NetworkError(f"HTTPX client reset during transition: {err}") from err
+                        raise
+            finally:
+                if current_task is not None:
+                    self._inflight_tasks.discard(current_task)
+
+
 def _run_telegram_bot_loop(web_asyncio_loop):
     """
     Runs the Telegram bot in polling mode.
     This function runs in a separate thread and is only called if Telegram is enabled.
-    Uses a blocking approach with the asyncio event loop.
+    Recovers rapidly from DNS blips, internet outages, and WiFi/Ethernet switches without hanging.
     """
     if not _TELEGRAM_AVAILABLE:
         logger.error("Telegram library not installed. Install with: pip install python-telegram-bot")
@@ -7499,14 +7775,41 @@ def _run_telegram_bot_loop(web_asyncio_loop):
         logger.warning("TELEGRAM_BOT_TOKEN not configured. Telegram bot will not start.")
         return
 
-    def _build_telegram_application() -> Application:
-        # Build app with longer timeouts (60s to tolerate transient network delays)
+    probe_host, probe_port = _resolve_telegram_probe_target()
+    keepalive_opts = _telegram_keepalive_socket_options()
+
+    def _build_telegram_application(on_poll_ok, on_poll_err):
+        api_limits = httpx.Limits(max_connections=64, max_keepalive_connections=16, keepalive_expiry=15.0)
+        poll_limits = httpx.Limits(max_connections=1, max_keepalive_connections=1, keepalive_expiry=12.0)
+
+        api_request = ResilientHTTPXRequest(
+            connection_pool_size=64,
+            connect_timeout=8.0,
+            read_timeout=30.0,
+            write_timeout=45.0,
+            media_write_timeout=180.0,
+            pool_timeout=10.0,
+            socket_options=keepalive_opts or None,
+            httpx_kwargs={"limits": api_limits},
+            retry_connect_once=True,
+        )
+        polling_request = ResilientHTTPXRequest(
+            connection_pool_size=1,
+            connect_timeout=5.0,
+            read_timeout=18.0,
+            write_timeout=10.0,
+            pool_timeout=5.0,
+            socket_options=keepalive_opts or None,
+            httpx_kwargs={"limits": poll_limits},
+            retry_connect_once=False,
+            on_success=on_poll_ok,
+            on_network_error=on_poll_err,
+        )
+
         app_builder = (Application.builder()
                        .token(TELEGRAM_BOT_TOKEN)
-                       .read_timeout(60)
-                       .write_timeout(60)
-                       .connect_timeout(60)
-                       .pool_timeout(60))
+                       .request(api_request)
+                       .get_updates_request(polling_request))
 
         if TELEGRAM_BOT_API_BASE_URL:
             app_builder = app_builder.base_url(TELEGRAM_BOT_API_BASE_URL)
@@ -7521,14 +7824,12 @@ def _run_telegram_bot_loop(web_asyncio_loop):
         app = app_builder.build()
 
         async def telegram_error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
-            """Catches Telegram polling/network errors gracefully instead of logging raw tracebacks."""
-            from telegram.error import NetworkError, TimedOut
+            """Catches handler-level Telegram errors gracefully instead of logging raw tracebacks."""
             global _telegram_network_error_last_logged_at, _telegram_network_error_suppressed_count
             err = context.error
             if isinstance(err, (NetworkError, TimedOut)):
                 now = time.time()
                 err_text = str(err or "").strip()
-                # Avoid warning spam on transient empty connect errors.
                 if now - _telegram_network_error_last_logged_at < 30:
                     _telegram_network_error_suppressed_count += 1
                     logger.debug(f"Telegram transient network error suppressed: {type(err).__name__}: {err_text}")
@@ -7540,7 +7841,7 @@ def _run_telegram_bot_loop(web_asyncio_loop):
 
                 suffix = f" (suppressed {suppressed} similar events)" if suppressed > 0 else ""
                 logger.warning(
-                    f"Telegram polling network error (auto-recovering): {type(err).__name__}: {err_text or 'transient connect issue'}{suffix}"
+                    f"Telegram API transient network error (auto-recovering): {type(err).__name__}: {err_text or 'transient connect issue'}{suffix}"
                 )
             else:
                 logger.error(f"Unhandled Telegram error: {err}", exc_info=context.error)
@@ -7564,32 +7865,167 @@ def _run_telegram_bot_loop(web_asyncio_loop):
         app.add_handler(CallbackQueryHandler(processed_by_callback, pattern=r"^processedby:"))
         app.add_handler(MessageHandler(~filters.COMMAND, handle_non_command_message))
         app.add_handler(MessageHandler(filters.COMMAND, unknown_command))
-        return app
+        return app, api_request, polling_request
 
-    # Use a single event loop for the entire lifetime (avoid creating multiple loops)
     telegram_loop = asyncio.new_event_loop()
     asyncio.set_event_loop(telegram_loop)
-    
+
     async def run_bot_async():
-        """Async function to run the bot using async methods"""
+        """Async function running the bot with interface-switch & zero-lag polling reconnect."""
         first_start = True
-        retry_delay_seconds = 5
-        
+        retry_delay_seconds = 3
+
         while True:
-            app = _build_telegram_application()
-            logger.info("Telegram Bot started. Listening for updates...")
+            state = {
+                "degraded": False,
+                "outage_started_at": 0.0,
+                "last_log_at": 0.0,
+                "suppressed": 0,
+                "restarting": False,
+            }
+            restart_lock = asyncio.Lock()
+
+            def _mark_degraded(exc: Exception) -> None:
+                now = time.monotonic()
+                _refresh_linux_dns_resolver(min_interval_seconds=0.5)
+                was_degraded = state["degraded"]
+                state["degraded"] = True
+                if not was_degraded:
+                    state["outage_started_at"] = now
+                    state["last_log_at"] = now
+                    state["suppressed"] = 0
+                    logger.warning(
+                        f"Telegram polling connection interrupted ({exc}); switching to fast recovery probe."
+                    )
+                elif now - state["last_log_at"] >= 30.0:
+                    suppressed = state["suppressed"]
+                    state["suppressed"] = 0
+                    state["last_log_at"] = now
+                    extra = f" ({suppressed} suppressed)" if suppressed > 0 else ""
+                    logger.warning(f"Telegram polling still awaiting network ({exc}){extra}")
+                else:
+                    state["suppressed"] += 1
+
+            def _mark_recovered() -> None:
+                if state["degraded"]:
+                    downtime = max(0.0, time.monotonic() - state["outage_started_at"])
+                    suppressed = state["suppressed"]
+                    state["degraded"] = False
+                    state["suppressed"] = 0
+                    extra = f", {suppressed} retries skipped" if suppressed > 0 else ""
+                    logger.info(
+                        f"Telegram polling connection restored ({downtime:.1f}s outage{extra})."
+                    )
+
+            def polling_error_callback(exc) -> None:
+                _mark_degraded(exc)
+
+            app, api_request, polling_request = _build_telegram_application(
+                on_poll_ok=_mark_recovered,
+                on_poll_err=_mark_degraded,
+            )
+
+            async def _recycle_and_restart_polling(reason: str) -> None:
+                if restart_lock.locked():
+                    return
+                async with restart_lock:
+                    state["restarting"] = True
+                    try:
+                        _refresh_linux_dns_resolver(min_interval_seconds=0.2)
+                        await asyncio.gather(
+                            api_request.recycle_client(reason=reason),
+                            polling_request.recycle_client(reason=reason),
+                            return_exceptions=True,
+                        )
+                        if app.updater.running:
+                            polling_request.prepare_for_recycle()
+                            try:
+                                await asyncio.wait_for(app.updater.stop(), timeout=8.0)
+                            except Exception as stop_err:
+                                logger.debug(f"Updater stop during fast recycle raised: {stop_err}")
+                            # Ensure cleanup completed cleanly even if stop timed out on a dead socket.
+                            await polling_request.recycle_client(reason=f"{reason}-poststop")
+                        if not app.updater.running:
+                            await app.updater.start_polling(
+                                poll_interval=0.0,
+                                timeout=10,
+                                drop_pending_updates=False,
+                                bootstrap_retries=2,
+                                error_callback=polling_error_callback,
+                            )
+                            logger.info(f"Telegram polling cleanly reconnected ({reason}).")
+                            state["degraded"] = False
+                            state["suppressed"] = 0
+                        else:
+                            # If stop timed out, keep degraded=True so watchdog can retry cleanly.
+                            state["degraded"] = True
+                    except Exception as rec_err:
+                        logger.debug(f"Fast polling recycle deferred ({rec_err})")
+                    finally:
+                        state["restarting"] = False
+
+            async def _network_watchdog(stop_event: asyncio.Event) -> None:
+                last_ip = _get_outbound_ipv4()
+                loop = asyncio.get_running_loop()
+                while not stop_event.is_set():
+                    await asyncio.sleep(1.0 if state["degraded"] else 1.5)
+                    if stop_event.is_set() or state["restarting"]:
+                        continue
+
+                    current_ip = _get_outbound_ipv4()
+                    if current_ip is not None and last_ip is not None and current_ip != last_ip:
+                        old_ip = last_ip
+                        last_ip = current_ip
+                        logger.info(f"Network interface changed ({old_ip} -> {current_ip}); refreshing Telegram connection pools.")
+                        await _recycle_and_restart_polling(reason=f"interface {old_ip} -> {current_ip}")
+                        continue
+                    if current_ip is not None and last_ip is None:
+                        last_ip = current_ip
+                        # Interface just came back online after link down.
+                        if state["degraded"]:
+                            ready = await loop.run_in_executor(None, _probe_telegram_endpoint, probe_host, probe_port, 2.0)
+                            if ready:
+                                await _recycle_and_restart_polling(reason=f"link restored on {current_ip}")
+                        continue
+                    if current_ip is None and last_ip is not None:
+                        last_ip = None
+
+                    if state["degraded"]:
+                        ready = await loop.run_in_executor(None, _probe_telegram_endpoint, probe_host, probe_port, 2.0)
+                        if ready:
+                            await _recycle_and_restart_polling(reason="connectivity probe succeeded")
+
+            watchdog_task = None
+            stop_event = asyncio.Event()
+            logger.info("Telegram Bot starting. Initializing resilient polling...")
             try:
-                # Initialize and start the bot application
                 await app.initialize()
                 await app.start()
+                loop = asyncio.get_running_loop()
+                warned_offline_boot = False
+                while not await loop.run_in_executor(None, _probe_telegram_endpoint, probe_host, probe_port, 2.0):
+                    if not warned_offline_boot:
+                        warned_offline_boot = True
+                        logger.warning("Telegram endpoint unreachable at startup; waiting for DNS/internet...")
+                    await asyncio.sleep(1.0)
+                if warned_offline_boot:
+                    await asyncio.gather(
+                        api_request.recycle_client(reason="startup-online"),
+                        polling_request.recycle_client(reason="startup-online"),
+                        return_exceptions=True,
+                    )
+                    logger.info("Telegram connectivity detected at startup; starting polling.")
                 logger.info("Bot initialized and started, beginning to poll for updates...")
                 await app.updater.start_polling(
+                    poll_interval=0.0,
+                    timeout=10,
                     drop_pending_updates=first_start,
                     bootstrap_retries=-1,
+                    error_callback=polling_error_callback,
                 )
+                retry_delay_seconds = 3
                 logger.info("Polling started successfully")
-                # Keep the bot running until stopped
-                stop_event = asyncio.Event()
+                watchdog_task = asyncio.create_task(_network_watchdog(stop_event))
                 await stop_event.wait()
                 logger.info("Telegram polling exited normally.")
                 break
@@ -7602,10 +8038,20 @@ def _run_telegram_bot_loop(web_asyncio_loop):
                     f"Retrying in {retry_delay_seconds}s..."
                 )
                 await asyncio.sleep(retry_delay_seconds)
-                retry_delay_seconds = min(retry_delay_seconds * 2, 60)
+                retry_delay_seconds = min(retry_delay_seconds * 2, 30)
             finally:
+                stop_event.set()
+                api_request.prepare_for_recycle()
+                polling_request.prepare_for_recycle()
+                if watchdog_task is not None and not watchdog_task.done():
+                    watchdog_task.cancel()
+                    try:
+                        await watchdog_task
+                    except asyncio.CancelledError:
+                        pass
                 try:
-                    await app.updater.stop()
+                    if app.updater.running:
+                        await asyncio.wait_for(app.updater.stop(), timeout=4.0)
                 except Exception:
                     pass
                 try:
@@ -7614,7 +8060,7 @@ def _run_telegram_bot_loop(web_asyncio_loop):
                 except Exception:
                     pass
                 first_start = False
-    
+
     try:
         telegram_loop.run_until_complete(run_bot_async())
     finally:
@@ -7628,12 +8074,20 @@ def _run_telegram_bot_loop(web_asyncio_loop):
         time.sleep(UPTIME_SHUTDOWN_BROADCAST_GRACE_SECONDS)
 
 
-def _run_startup_system_check() -> tuple[bool, list[str]]:
-    """Verify required packages, CUDA GPU, FFmpeg/libvmaf/NVENC, and runtime assets at startup."""
+def _run_startup_system_check(status_callback: Optional[Callable[[str, str, str], None]] = None, emit_logs: bool = True) -> tuple[bool, list[str]]:
+    """Verify required packages, CUDA GPU, FFmpeg/libvmaf/NVENC, and runtime assets in parallel."""
     import importlib
+    import importlib.util
 
     warnings_list: list[str] = []
     project_root = os.path.dirname(os.path.abspath(__file__))
+
+    def _notify(stage: str, state: str, detail: str):
+        if status_callback is not None:
+            try:
+                status_callback(stage, state, detail)
+            except Exception:
+                pass
 
     required_modules = [
         ("torch", "torch"),
@@ -7659,120 +8113,440 @@ def _run_startup_system_check() -> tuple[bool, list[str]]:
     if ENABLE_TELEGRAM:
         required_modules.append(("telegram", "python-telegram-bot"))
 
+    # Fast package presence check via find_spec (~1ms, avoids multi-second cold C-extension imports in main process)
+    pkg_t0 = time.perf_counter()
     missing_pkgs = []
     for mod_name, pkg_name in required_modules:
         try:
-            importlib.import_module(mod_name)
+            if importlib.util.find_spec(mod_name) is None:
+                missing_pkgs.append(f"{pkg_name} (not installed)")
         except Exception as exc:
             missing_pkgs.append(f"{pkg_name} ({exc.__class__.__name__})")
+    pkg_ms = (time.perf_counter() - pkg_t0) * 1000.0
+    total_pkgs = len(required_modules)
     if missing_pkgs:
         warnings_list.append(f"Missing/broken Python packages: {', '.join(missing_pkgs)}")
+        _notify("packages", "warn", f"{total_pkgs - len(missing_pkgs)}/{total_pkgs} pkgs ({pkg_ms:.0f}ms)")
+    else:
+        _notify("packages", "ok", f"{total_pkgs}/{total_pkgs} pkgs verified ({pkg_ms:.1f}ms)")
 
-    # Check libmediainfo shared library backing pymediainfo
-    try:
-        from pymediainfo import MediaInfo
-        if not MediaInfo.can_parse():
-            warnings_list.append("libmediainfo shared library unavailable (pymediainfo.MediaInfo.can_parse() is False)")
-    except Exception:
-        pass
-
-    # Check GPU monitoring (pynvml or GPUtil)
-    gpu_monitor_ok = False
-    for mon_mod in ("pynvml", "GPUtil"):
-        try:
-            importlib.import_module(mon_mod)
-            gpu_monitor_ok = True
-            break
-        except Exception:
-            continue
-    if not gpu_monitor_ok:
-        warnings_list.append("Neither pynvml nor GPUtil available; GPU telemetry will use basic PyTorch fallback")
-
-    # Check CUDA GPU availability and tensor execution
-    gpu_name = None
-    try:
-        import torch
-        if torch.cuda.is_available():
-            gpu_name = torch.cuda.get_device_name(0)
-            _ = torch.zeros(1, device="cuda")
-        else:
-            warnings_list.append("PyTorch CUDA is unavailable; object tracking will run slowly on CPU")
-    except Exception as exc:
-        warnings_list.append(f"CUDA GPU check failed ({exc}); tracking may fall back to CPU")
-
-    # Check FFmpeg, ffprobe, libvmaf, and NVENC (hevc_nvenc + h264_nvenc)
-    ffmpeg_ok = False
-    ffprobe_ok = False
-    vmaf_ok = False
-    nvenc_ok = False
-    try:
-        subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True, check=True, timeout=5)
-        ffmpeg_ok = True
-    except Exception as exc:
-        warnings_list.append(f"ffmpeg unavailable or broken ({exc})")
-
-    try:
-        subprocess.run(["ffprobe", "-version"], capture_output=True, text=True, check=True, timeout=5)
-        ffprobe_ok = True
-    except Exception as exc:
-        warnings_list.append(f"ffprobe unavailable or broken ({exc})")
-
-    if ffmpeg_ok:
-        vmaf_bin = os.path.join(project_root, "ffmpeg_local", "bin", "ffmpeg")
-        if not os.path.isfile(vmaf_bin):
-            vmaf_bin = "ffmpeg"
-        try:
-            subprocess.run([vmaf_bin, "-hide_banner", "-h", "filter=libvmaf"], capture_output=True, text=True, check=True, timeout=5)
-            vmaf_ok = True
-        except Exception:
-            warnings_list.append("FFmpeg libvmaf filter unavailable (quality benchmarks VMAF/PSNR/SSIM will be skipped)")
-
-        nvenc_failures = []
-        for codec in ("hevc_nvenc", "h264_nvenc"):
-            try:
-                res = subprocess.run(
-                    [
-                        "ffmpeg", "-hide_banner", "-loglevel", "error",
-                        "-f", "lavfi", "-i", "color=size=256x256:rate=1",
-                        "-frames:v", "1", "-c:v", codec, "-f", "null", "-",
-                    ],
-                    capture_output=True, text=True, timeout=10,
-                )
-                if res.returncode != 0:
-                    reason = next((ln.strip() for ln in res.stderr.splitlines() if ln.strip()), f"exit {res.returncode}")
-                    nvenc_failures.append(f"{codec}: {reason}")
-            except Exception as exc:
-                nvenc_failures.append(f"{codec}: {exc}")
-        if nvenc_failures:
-            warnings_list.append(f"NVENC hardware encoding degraded ({'; '.join(nvenc_failures)}) — will fall back to CPU libx264")
-        else:
-            nvenc_ok = True
-
-    # Check essential local files
+    # Essential local files check
     missing_files = [
         rel for rel in ("ot.py", "vault_server.py", "yolov8m.pt")
         if not os.path.isfile(os.path.join(project_root, rel))
     ]
     if missing_files:
         warnings_list.append(f"Missing required project files: {', '.join(missing_files)}")
+        _notify("assets", "warn", f"Missing: {', '.join(missing_files)}")
 
-    if not warnings_list:
-        logger.info(
-            "✅ System check passed: CUDA (%s), NVENC (H.264/HEVC), FFmpeg%s, and all required packages ready.",
-            gpu_name or "active",
-            "+libvmaf" if vmaf_ok else "",
+    vmaf_bin = os.path.join(project_root, "ffmpeg_local", "bin", "ffmpeg")
+    if not os.path.isfile(vmaf_bin):
+        vmaf_bin = "ffmpeg"
+
+    def _probe_gpu():
+        gpu_name_local = None
+        warn_msgs = []
+        monitor_ok = False
+        for mon_mod in ("pynvml", "GPUtil"):
+            try:
+                if importlib.util.find_spec(mon_mod) is not None:
+                    monitor_ok = True
+                    break
+            except Exception:
+                continue
+        if not monitor_ok:
+            warn_msgs.append("Neither pynvml nor GPUtil available; GPU telemetry will use basic PyTorch fallback")
+
+        # Fast path 1: pynvml (~25ms, no PyTorch RAM overhead)
+        try:
+            import pynvml  # type: ignore
+            pynvml.nvmlInit()
+            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            raw_name = pynvml.nvmlDeviceGetName(handle)
+            gpu_name_local = raw_name.decode("utf-8", errors="ignore") if isinstance(raw_name, bytes) else str(raw_name)
+        except Exception:
+            gpu_name_local = None
+
+        # Fast path 2: nvidia-smi (~40ms)
+        if not gpu_name_local:
+            try:
+                res = subprocess.run(
+                    ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                    capture_output=True, text=True, timeout=3,
+                )
+                if res.returncode == 0 and res.stdout.strip():
+                    gpu_name_local = res.stdout.strip().splitlines()[0].strip()
+            except Exception:
+                pass
+
+        # Fallback path 3: torch CUDA tensor probe only if fast probes failed
+        if not gpu_name_local:
+            try:
+                import torch
+                if torch.cuda.is_available():
+                    gpu_name_local = torch.cuda.get_device_name(0)
+                    _ = torch.zeros(1, device="cuda")
+                else:
+                    warn_msgs.append("PyTorch CUDA is unavailable; object tracking will run slowly on CPU")
+            except Exception as exc:
+                warn_msgs.append(f"CUDA GPU check failed ({exc}); tracking may fall back to CPU")
+
+        return gpu_name_local, warn_msgs
+
+    def _probe_mediainfo():
+        try:
+            from pymediainfo import MediaInfo
+            return bool(MediaInfo.can_parse())
+        except Exception:
+            return None
+
+    def _probe_cmd(cmd: list[str], timeout_s: int = 8) -> tuple[bool, str]:
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
+            if res.returncode == 0:
+                return True, ""
+            reason = next((ln.strip() for ln in (res.stderr or res.stdout or "").splitlines() if ln.strip()), f"exit {res.returncode}")
+            return False, reason
+        except Exception as exc:
+            return False, str(exc)
+
+    # Run all heavy I/O & subprocess probes concurrently
+    with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
+        fut_gpu = pool.submit(_probe_gpu)
+        fut_mediainfo = pool.submit(_probe_mediainfo)
+        fut_ffmpeg = pool.submit(_probe_cmd, ["ffmpeg", "-version"], 5)
+        fut_ffprobe = pool.submit(_probe_cmd, ["ffprobe", "-version"], 5)
+        fut_vmaf = pool.submit(_probe_cmd, [vmaf_bin, "-hide_banner", "-h", "filter=libvmaf"], 5)
+        fut_hevc = pool.submit(
+            _probe_cmd,
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=size=256x256:rate=1", "-frames:v", "1", "-c:v", "hevc_nvenc", "-f", "null", "-"],
+            10,
         )
-        return True, []
+        fut_h264 = pool.submit(
+            _probe_cmd,
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=size=256x256:rate=1", "-frames:v", "1", "-c:v", "h264_nvenc", "-f", "null", "-"],
+            10,
+        )
 
-    logger.warning("⚠️ System check found %d issue(s):", len(warnings_list))
-    for item in warnings_list:
-        logger.warning("   - %s", item)
-    return False, warnings_list
+        # Resolve GPU first/independently as it finishes
+        gpu_name, gpu_warnings = fut_gpu.result()
+        warnings_list.extend(gpu_warnings)
+        if gpu_name and not any("CUDA" in w for w in gpu_warnings):
+            _notify("gpu", "ok", gpu_name)
+        else:
+            _notify("gpu", "warn", gpu_name or "CPU fallback")
+
+        mediainfo_ok = fut_mediainfo.result()
+        if mediainfo_ok is False:
+            warnings_list.append("libmediainfo shared library unavailable (pymediainfo.MediaInfo.can_parse() is False)")
+        if not missing_files:
+            if mediainfo_ok is False:
+                _notify("assets", "warn", "libmediainfo unavailable")
+            else:
+                _notify("assets", "ok", "ot.py, vault_server.py, yolov8m.pt")
+
+        ffmpeg_ok, ffmpeg_err = fut_ffmpeg.result()
+        ffprobe_ok, ffprobe_err = fut_ffprobe.result()
+        if not ffmpeg_ok:
+            warnings_list.append(f"ffmpeg unavailable or broken ({ffmpeg_err})")
+        if not ffprobe_ok:
+            warnings_list.append(f"ffprobe unavailable or broken ({ffprobe_err})")
+        if ffmpeg_ok and ffprobe_ok:
+            _notify("ffmpeg", "ok", "ffmpeg + ffprobe ready")
+        else:
+            _notify("ffmpeg", "warn", "ffmpeg/ffprobe issue")
+
+        vmaf_ok, _ = fut_vmaf.result()
+        if ffmpeg_ok and not vmaf_ok:
+            warnings_list.append("FFmpeg libvmaf filter unavailable (quality benchmarks VMAF/PSNR/SSIM will be skipped)")
+            _notify("vmaf", "warn", "libvmaf unavailable")
+        elif vmaf_ok:
+            _notify("vmaf", "ok", "libvmaf filter ready")
+        else:
+            _notify("vmaf", "warn", "skipped (no ffmpeg)")
+
+        hevc_ok, hevc_err = fut_hevc.result()
+        h264_ok, h264_err = fut_h264.result()
+        nvenc_failures = []
+        if ffmpeg_ok:
+            if not hevc_ok:
+                nvenc_failures.append(f"hevc_nvenc: {hevc_err}")
+            if not h264_ok:
+                nvenc_failures.append(f"h264_nvenc: {h264_err}")
+            if nvenc_failures:
+                warnings_list.append(f"NVENC hardware encoding degraded ({'; '.join(nvenc_failures)}) — will fall back to CPU libx264")
+                _notify("nvenc", "warn", "CPU libx264 fallback")
+            else:
+                _notify("nvenc", "ok", "H.264 + HEVC NVENC ready")
+        else:
+            _notify("nvenc", "warn", "skipped (no ffmpeg)")
+
+    if emit_logs:
+        if not warnings_list:
+            logger.info(
+                "✅ System check passed: CUDA (%s), NVENC (H.264/HEVC), FFmpeg%s, and all required packages ready.",
+                gpu_name or "active",
+                "+libvmaf" if vmaf_ok else "",
+            )
+        else:
+            logger.warning("⚠️ System check found %d issue(s):", len(warnings_list))
+            for item in warnings_list:
+                logger.warning("   - %s", item)
+
+    return (len(warnings_list) == 0), warnings_list
+
+
+def _play_startup_intro_and_system_check() -> tuple[bool, list[str]]:
+    """Play the Project GlyphMotion startup animation while running system checks concurrently in the background."""
+    stages = [
+        ("packages", "Python Packages"),
+        ("gpu",      "CUDA / NVIDIA GPU"),
+        ("ffmpeg",   "FFmpeg & FFprobe"),
+        ("nvenc",    "NVENC Encoders"),
+        ("vmaf",     "VMAF Benchmark"),
+        ("assets",   "Assets & Weights"),
+    ]
+    stage_lock = threading.Lock()
+    stage_states: dict[str, tuple[str, str]] = {
+        key: ("running", "probing in background...") for key, _ in stages
+    }
+    check_done = threading.Event()
+    check_holder: dict[str, Any] = {"ok": True, "warnings": [], "elapsed_ms": 0.0}
+
+    def _on_stage(key: str, state: str, detail: str):
+        with stage_lock:
+            stage_states[key] = (state, detail)
+
+    def _background_runner():
+        t0 = time.perf_counter()
+        try:
+            ok, warns = _run_startup_system_check(status_callback=_on_stage, emit_logs=False)
+            check_holder["ok"] = ok
+            check_holder["warnings"] = warns
+        except Exception as exc:
+            check_holder["ok"] = False
+            check_holder["warnings"] = [f"Startup check error: {exc}"]
+        finally:
+            check_holder["elapsed_ms"] = (time.perf_counter() - t0) * 1000.0
+            check_done.set()
+
+    worker = threading.Thread(target=_background_runner, name="startup-sys-check", daemon=True)
+    worker.start()
+
+    use_ansi = bool(getattr(sys.stdout, "isatty", lambda: False)()) and not os.environ.get("NO_COLOR")
+
+    # 6-row shadow-box wordmark (93 visible cols -> aligned column-for-column for G L Y P H M O T I O N)
+    logo_rows = [
+        " ██████╗ ██╗     ██╗   ██╗██████╗ ██╗  ██╗███╗   ███╗ ██████╗ ████████╗██╗ ██████╗ ███╗   ██╗",
+        "██╔════╝ ██║     ╚██╗ ██╔╝██╔══██╗██║  ██║████╗ ████║██╔═══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║",
+        "██║  ███╗██║      ╚████╔╝ ██████╔╝███████║██╔████╔██║██║   ██║   ██║   ██║██║   ██║██╔██╗ ██║",
+        "██║   ██║██║       ╚██╔╝  ██╔═══╝ ██╔══██║██║╚██╔╝██║██║   ██║   ██║   ██║██║   ██║██║╚██╗██║",
+        "╚██████╔╝███████╗   ██║   ██║     ██║  ██║██║ ╚═╝ ██║╚██████╔╝   ██║   ██║╚██████╔╝██║ ╚████║",
+        " ╚═════╝ ╚══════╝   ╚═╝   ╚═╝     ╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝    ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝",
+    ]
+    # Compact 5-row geometric block logo (77 visible cols -> crisp on >=84-col terminals)
+    compact_logo = [
+        " ▄████  ██     ██  ██ █████  ██  ██ ██   ██  █████  ██████ ██  █████  ██   ██",
+        "██      ██      ████  ██  ██ ██  ██ ███ ███ ██   ██   ██   ██ ██   ██ ███  ██",
+        "██  ███ ██       ██   █████  ██████ ██ █ ██ ██   ██   ██   ██ ██   ██ ██ █ ██",
+        "██   ██ ██       ██   ██     ██  ██ ██   ██ ██   ██   ██   ██ ██   ██ ██  ███",
+        " █████  ██████   ██   ██     ██  ██ ██   ██  █████    ██   ██  █████  ██   ██",
+    ]
+    # Ultra-compact 3-row block logo (46 visible cols -> fits standard 80-col terminals)
+    ultra_compact_logo = [
+        "▄███ ██  █ █ ███ █ █ ██▄██ ███ ███ █ ███ █▄ █",
+        "█ ██ ██   █  █▀▀ █▀█ █ ▀ █ █ █  █  █ █ █ █ ▀█",
+        "▀███ ███  █  █   █ █ █   █ ███  █  █ ███ █  █",
+    ]
+
+    if not use_ansi:
+        check_done.wait()
+        print("\n=== PROJECT GLYPHMOTION // REAL-TIME AI OBJECT TRACKING ENGINE ===")
+        with stage_lock:
+            for key, label in stages:
+                st, detail = stage_states[key]
+                badge = "OK" if st == "ok" else "WARN"
+                print(f"  [{badge}] {label:<18} {detail}")
+        print(f"=== Checks completed in {check_holder['elapsed_ms']:.0f} ms ===\n")
+    else:
+        import shutil as _shutil
+        term_cols = _shutil.get_terminal_size((96, 28)).columns
+        box_inner = max(56, min(98, term_cols - 4))
+        if box_inner >= 97:
+            active_logo = logo_rows
+        elif box_inner >= 81:
+            active_logo = compact_logo
+        else:
+            active_logo = ultra_compact_logo
+
+        RESET = "\033[0m"
+        BOLD = "\033[1m"
+        DIM = "\033[2m"
+        CYAN = "\033[38;2;34;211;238m"
+        VIOLET = "\033[38;2;168;85;247m"
+        AMBER = "\033[38;2;251;191;36m"
+        EMERALD = "\033[38;2;52;211;153m"
+        SLATE = "\033[38;2;148;163;184m"
+        WHITE = "\033[38;2;248;250;252m"
+        BORDER = "\033[38;2;71;85;105m"
+        SPINNERS = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+        def _gradient_rgb(t: float) -> tuple[int, int, int]:
+            # Smooth cyan (#22d3ee) -> violet (#a855f7) -> amber (#fbbf24)
+            t = max(0.0, min(1.0, t))
+            if t < 0.55:
+                u = t / 0.55
+                return (
+                    int(34 + (168 - 34) * u),
+                    int(211 + (85 - 211) * u),
+                    int(238 + (247 - 238) * u),
+                )
+            u = (t - 0.55) / 0.45
+            return (
+                int(168 + (251 - 168) * u),
+                int(85 + (191 - 85) * u),
+                int(247 + (36 - 247) * u),
+            )
+
+        def _render_frame(frame_idx: int, total_frames: int, final_frame: bool = False) -> list[str]:
+            progress = 1.0 if final_frame else min(1.0, frame_idx / max(1, total_frames - 1))
+            sweep_pos = progress * (box_inner + 14) - 7
+            lines: list[str] = []
+
+            lines.append(f"{BORDER}╭{'─' * box_inner}╮{RESET}")
+            lines.append(f"{BORDER}│{' ' * box_inner}│{RESET}")
+
+            # Eyebrow above the wordmark
+            eyebrow_text = "P R O J E C T"
+            eyebrow_pad = max(1, (box_inner - len(eyebrow_text)) // 2)
+            eyebrow_right = max(0, box_inner - eyebrow_pad - len(eyebrow_text))
+            lines.append(
+                f"{BORDER}│{RESET}{' ' * eyebrow_pad}{VIOLET}{BOLD}{eyebrow_text}{RESET}{' ' * eyebrow_right}{BORDER}│{RESET}"
+            )
+            lines.append(f"{BORDER}│{' ' * box_inner}│{RESET}")
+
+            # Wordmark with kinetic highlight sweep
+            for row_i, raw_row in enumerate(active_logo):
+                trimmed = raw_row[: max(1, box_inner - 2)]
+                left_margin = max(1, (box_inner - len(trimmed)) // 2)
+                right_margin = max(0, box_inner - left_margin - len(trimmed))
+                reveal_limit = int(len(trimmed) * min(1.0, (progress * 1.45) - row_i * 0.05))
+                rendered_chars: list[str] = []
+                for ch_i, ch in enumerate(trimmed):
+                    if ch_i > reveal_limit and not final_frame:
+                        rendered_chars.append(" ")
+                        continue
+                    if ch == " ":
+                        rendered_chars.append(" ")
+                        continue
+                    dist = abs((left_margin + ch_i) - sweep_pos)
+                    if not final_frame and dist < 2.8:
+                        rendered_chars.append(f"{BOLD}{WHITE}{ch}{RESET}")
+                    else:
+                        r, g, b = _gradient_rgb(ch_i / max(1, len(trimmed) - 1))
+                        rendered_chars.append(f"\033[38;2;{r};{g};{b}m{ch}{RESET}")
+                lines.append(
+                    f"{BORDER}│{RESET}{' ' * left_margin}{''.join(rendered_chars)}{' ' * right_margin}{BORDER}│{RESET}"
+                )
+
+            lines.append(f"{BORDER}│{' ' * box_inner}│{RESET}")
+
+            # Divider + animated progress bar
+            bar_w = max(16, min(32, box_inner - 34))
+            filled = int(round(bar_w * progress))
+            bar_str = f"{CYAN}{'━' * filled}{BORDER}{'─' * (bar_w - filled)}{RESET}"
+            pct = int(round(progress * 100))
+            with stage_lock:
+                done_count = sum(1 for k, _ in stages if stage_states[k][0] != "running")
+            if check_done.is_set():
+                timing_text = f"checked in {check_holder['elapsed_ms']:.0f}ms"
+            else:
+                timing_text = f"parallel probe {done_count}/{len(stages)}"
+            status_plain = f"  BOOT [{ '━' * filled }{'─' * (bar_w - filled) }] {pct:3d}%  {timing_text}"
+            status_pad = max(0, box_inner - len(status_plain))
+            lines.append(
+                f"{BORDER}│{RESET}  {VIOLET}{BOLD}BOOT{RESET} [{bar_str}] {WHITE}{pct:3d}%{RESET}  {DIM}{SLATE}{timing_text}{RESET}{' ' * status_pad}{BORDER}│{RESET}"
+            )
+
+            lines.append(f"{BORDER}├{'─' * box_inner}┤{RESET}")
+
+            # Parallel subsystem matrix
+            with stage_lock:
+                snapshot = [(k, lbl, stage_states[k][0], stage_states[k][1]) for k, lbl in stages]
+            for idx, (key, label, st, detail) in enumerate(snapshot):
+                if st == "ok":
+                    icon = f"{EMERALD}✓{RESET}"
+                    state_color = EMERALD
+                elif st == "warn":
+                    icon = f"{AMBER}!{RESET}"
+                    state_color = AMBER
+                else:
+                    icon = f"{CYAN}{SPINNERS[(frame_idx + idx) % len(SPINNERS)]}{RESET}"
+                    state_color = SLATE
+                max_detail = max(12, box_inner - 26)
+                detail_clip = detail if len(detail) <= max_detail else detail[: max_detail - 1] + "…"
+                vis_len = 2 + 1 + 2 + 17 + 2 + len(detail_clip)
+                pad = max(0, box_inner - vis_len)
+                lines.append(
+                    f"{BORDER}│{RESET}  {icon}  {WHITE}{label:<17}{RESET}  {state_color}{detail_clip}{RESET}{' ' * pad}{BORDER}│{RESET}"
+                )
+
+            lines.append(f"{BORDER}╰{'─' * box_inner}╯{RESET}")
+            return lines
+
+        total_anim_frames = 34
+        frame_delay = 0.032  # ~31 FPS, ~1.09s core sweep
+        rendered_height = 0
+        try:
+            sys.stdout.write("\033[?25l")
+            sys.stdout.flush()
+            for frame_i in range(total_anim_frames):
+                frame_lines = _render_frame(frame_i, total_anim_frames, final_frame=False)
+                if rendered_height:
+                    sys.stdout.write(f"\033[{rendered_height}A")
+                sys.stdout.write("\n".join(frame_lines) + "\n")
+                sys.stdout.flush()
+                rendered_height = len(frame_lines)
+                time.sleep(frame_delay)
+
+            # If any slow probe (e.g., cold NVENC driver init) is still running, keep spinning smoothly until ready
+            spin_idx = total_anim_frames
+            while not check_done.wait(timeout=0.05):
+                frame_lines = _render_frame(spin_idx, total_anim_frames, final_frame=False)
+                if rendered_height:
+                    sys.stdout.write(f"\033[{rendered_height}A")
+                sys.stdout.write("\n".join(frame_lines) + "\n")
+                sys.stdout.flush()
+                spin_idx += 1
+
+            # Final locked frame
+            final_lines = _render_frame(total_anim_frames, total_anim_frames, final_frame=True)
+            if rendered_height:
+                sys.stdout.write(f"\033[{rendered_height}A")
+            sys.stdout.write("\n".join(final_lines) + "\n")
+            sys.stdout.flush()
+        finally:
+            sys.stdout.write("\033[?25h")
+            sys.stdout.flush()
+
+    worker.join(timeout=1.0)
+    ok = bool(check_holder["ok"])
+    warnings_list = list(check_holder["warnings"])
+    if ok:
+        logger.info(
+            "✅ System check passed in %.0f ms (background parallel probe).",
+            check_holder["elapsed_ms"],
+        )
+    else:
+        logger.warning("⚠️ System check found %d issue(s) in %.0f ms:", len(warnings_list), check_holder["elapsed_ms"])
+        for item in warnings_list:
+            logger.warning("   - %s", item)
+    return ok, warnings_list
 
 
 # --- Main Function ---
 def main():
-    _run_startup_system_check()
+    _play_startup_intro_and_system_check()
 
     # Load tracking data and ad settings at startup
     load_tracking_data()
