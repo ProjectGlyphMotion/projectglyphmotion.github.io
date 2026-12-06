@@ -41,7 +41,10 @@ import http.server
 import socketserver
 import json
 import concurrent.futures
-import cgi
+from email.message import Message as _EmailMessage
+from email.parser import BytesParser as _EmailBytesParser
+from email.policy import default as _email_default_policy
+import tempfile
 from typing import Union, Optional, Any, Dict, Callable, Awaitable
 import requests
 import jwt
@@ -1158,8 +1161,173 @@ def build_unique_input_path(filename: str, fallback_prefix: str = "uploaded_vide
     return target_path
 
 
+class MultipartField:
+    """Drop-in replacement for cgi.FieldStorage item with .value, .file, .filename, and .type."""
+
+    def __init__(
+        self,
+        name: str,
+        filename: Optional[str] = None,
+        content_type: str = "",
+        file_obj: Optional[Any] = None,
+        value: Optional[str] = None,
+    ):
+        self.name = name
+        self.filename = filename
+        self.type = content_type
+        self.file = file_obj
+        self.value = value
+
+
+class MultipartForm(dict):
+    """Drop-in replacement for cgi.FieldStorage supporting `in form`, `form[key]`, and `getfirst`."""
+
+    def getfirst(self, key: str, default: Optional[str] = None) -> Optional[str]:
+        item = self.get(key)
+        if item is None:
+            return default
+        return item.value if item.value is not None else default
+
+
+def _parse_header_params(header_value: str) -> tuple[str, dict[str, str]]:
+    """Stdlib replacement for deprecated cgi.parse_header using email.message.Message."""
+    msg = _EmailMessage()
+    msg["content-type"] = header_value or ""
+    main_type = (msg.get_content_type() or "").lower()
+    raw_params = msg.get_params(failobj=[]) or []
+    params: dict[str, str] = {}
+    for k, v in raw_params[1:]:
+        params[str(k).lower()] = str(v)
+    return main_type, params
+
+
+def _parse_disposition_params(header_value: str) -> dict[str, str]:
+    """Extracts Content-Disposition parameters (e.g., name, filename) via stdlib email parser."""
+    msg = _EmailMessage()
+    msg["content-disposition"] = header_value or ""
+    raw_params = msg.get_params(failobj=[], header="content-disposition") or []
+    return {str(k).lower(): str(v) for k, v in raw_params[1:]}
+
+
+def _iter_multipart_parts(rfile, boundary: bytes, content_length: Optional[int], chunk_size: int = 256 * 1024):
+    """
+    Streams multipart/form-data parts without loading huge file uploads completely into memory.
+    Yields (headers_msg, disp_params, raw_value_bytes_or_None, spooled_file_or_None).
+    """
+    marker_start = b"--" + boundary
+    delim = b"\r\n--" + boundary
+    lf_delim = b"\n--" + boundary
+    remaining = int(content_length) if content_length is not None else None
+    buf = bytearray()
+    eof = False
+
+    def _fill(min_bytes: int):
+        nonlocal remaining, eof
+        while not eof and len(buf) < min_bytes:
+            to_read = chunk_size if remaining is None else min(chunk_size, remaining)
+            if to_read <= 0:
+                eof = True
+                break
+            chunk = rfile.read(to_read)
+            if not chunk:
+                eof = True
+                break
+            buf.extend(chunk)
+            if remaining is not None:
+                remaining -= len(chunk)
+
+    # Consume preamble up to first boundary marker
+    _fill(len(marker_start) + 4)
+    start_idx = buf.find(marker_start)
+    while start_idx == -1 and not eof:
+        if len(buf) > len(marker_start):
+            del buf[: len(buf) - len(marker_start)]
+        _fill(len(buf) + chunk_size)
+        start_idx = buf.find(marker_start)
+    if start_idx == -1:
+        return
+    del buf[: start_idx + len(marker_start)]
+
+    parser = _EmailBytesParser(policy=_email_default_policy)
+    keep_tail = len(delim) + 2
+
+    while True:
+        _fill(4)
+        if buf.startswith(b"--"):
+            break
+        if buf.startswith(b"\r\n"):
+            del buf[:2]
+        elif buf.startswith(b"\n"):
+            del buf[:1]
+
+        _fill(1024)
+        hdr_end = buf.find(b"\r\n\r\n")
+        sep_len = 4
+        if hdr_end == -1:
+            hdr_end = buf.find(b"\n\n")
+            sep_len = 2
+        while hdr_end == -1 and not eof:
+            _fill(len(buf) + 4096)
+            hdr_end = buf.find(b"\r\n\r\n")
+            sep_len = 4
+            if hdr_end == -1:
+                hdr_end = buf.find(b"\n\n")
+                sep_len = 2
+            if len(buf) > 128 * 1024:
+                return
+        if hdr_end == -1:
+            return
+
+        header_bytes = bytes(buf[:hdr_end])
+        del buf[: hdr_end + sep_len]
+        headers_msg = parser.parsebytes(header_bytes)
+        disp_params = _parse_disposition_params(headers_msg.get("Content-Disposition", ""))
+        is_file_part = "filename" in disp_params
+
+        out_file = tempfile.SpooledTemporaryFile(max_size=2 * 1024 * 1024) if is_file_part else None
+        out_bytes = None if is_file_part else bytearray()
+
+        while True:
+            _fill(keep_tail + 16)
+            d_idx = buf.find(delim)
+            d_len = len(delim)
+            if d_idx == -1:
+                lf_idx = buf.find(lf_delim)
+                if lf_idx != -1:
+                    d_idx = lf_idx
+                    d_len = len(lf_delim)
+            if d_idx != -1:
+                body_chunk = bytes(buf[:d_idx])
+                if out_file is not None:
+                    out_file.write(body_chunk)
+                else:
+                    out_bytes.extend(body_chunk)
+                del buf[: d_idx + d_len]
+                break
+            if eof:
+                if out_file is not None:
+                    out_file.write(buf)
+                else:
+                    out_bytes.extend(buf)
+                buf.clear()
+                break
+            flush_len = max(0, len(buf) - keep_tail)
+            if flush_len > 0:
+                if out_file is not None:
+                    out_file.write(buf[:flush_len])
+                else:
+                    out_bytes.extend(buf[:flush_len])
+                del buf[:flush_len]
+
+        if out_file is not None:
+            out_file.seek(0)
+        yield headers_msg, disp_params, (bytes(out_bytes) if out_bytes is not None else None), out_file
+        if eof and not buf:
+            break
+
+
 def persist_uploaded_field_to_input(upload_field, fallback_prefix: str = "uploaded_video") -> str:
-    """Persists a cgi.FieldStorage file payload to INPUT_SUBDIRECTORY and returns saved path."""
+    """Persists an uploaded MultipartField file payload to INPUT_SUBDIRECTORY and returns saved path."""
     filename = resolve_uploaded_filename(upload_field, fallback_prefix=fallback_prefix)
     target_path = build_unique_input_path(filename, fallback_prefix=fallback_prefix)
 
@@ -1170,26 +1338,63 @@ def persist_uploaded_field_to_input(upload_field, fallback_prefix: str = "upload
     return target_path
 
 
-def parse_multipart_form(handler) -> tuple[Optional[cgi.FieldStorage], Optional[str]]:
-    """Safely parses multipart/form-data requests, returning (form, error_message)."""
+def parse_multipart_form(handler) -> tuple[Optional[MultipartForm], Optional[str]]:
+    """Safely parses multipart/form-data requests without deprecated cgi, returning (form, error_message)."""
     content_type_header = handler.headers.get('Content-Type') or handler.headers.get('content-type') or ''
-    ctype, pdict = cgi.parse_header(content_type_header)
-    if ctype != 'multipart/form-data' or 'boundary' not in pdict or not pdict['boundary']:
+    ctype, pdict = _parse_header_params(content_type_header)
+    boundary = (pdict.get('boundary') or '').strip()
+    if ctype != 'multipart/form-data' or not boundary:
         return None, "Expected multipart/form-data payload with boundary."
 
-    environ = {
-        'REQUEST_METHOD': 'POST',
-        'CONTENT_TYPE': content_type_header,
-    }
-    content_length = handler.headers.get('Content-Length')
-    if content_length is not None:
-        environ['CONTENT_LENGTH'] = str(content_length)
+    raw_len = handler.headers.get('Content-Length')
+    try:
+        content_length = int(raw_len) if raw_len is not None else None
+    except ValueError:
+        return None, "Invalid Content-Length header."
 
-    form = cgi.FieldStorage(
-        fp=handler.rfile,
-        headers=handler.headers,
-        environ=environ,
-    )
+    form = MultipartForm()
+    for headers_msg, disp_params, raw_val, file_obj in _iter_multipart_parts(
+        handler.rfile,
+        boundary.encode('latin-1', errors='ignore'),
+        content_length,
+    ):
+        field_name = disp_params.get('name', '')
+        if not field_name:
+            if file_obj is not None:
+                file_obj.close()
+            continue
+
+        filename = disp_params.get('filename')
+        part_ctype = (headers_msg.get_content_type() or 'text/plain').lower()
+
+        if file_obj is not None:
+            file_obj.seek(0, os.SEEK_END)
+            file_size = file_obj.tell()
+            file_obj.seek(0)
+            # Empty <input type="file"> submissions have filename="" and 0 bytes
+            if filename == "" and file_size == 0:
+                file_obj.close()
+                if field_name not in form:
+                    form[field_name] = MultipartField(name=field_name, filename="", content_type=part_ctype, file_obj=None, value="")
+                continue
+            form[field_name] = MultipartField(
+                name=field_name,
+                filename=filename,
+                content_type=part_ctype,
+                file_obj=file_obj,
+                value=None,
+            )
+        else:
+            charset = headers_msg.get_content_charset() or 'utf-8'
+            decoded = (raw_val or b"").decode(charset, errors='replace')
+            form[field_name] = MultipartField(
+                name=field_name,
+                filename=None,
+                content_type=part_ctype,
+                file_obj=None,
+                value=decoded,
+            )
+
     return form, None
 
 def invalidate_token(token: str):
@@ -1215,34 +1420,83 @@ def clear_all_sessions():
         _invalidated_tokens.clear()
 
 
+_inline_progress_active = False
 _status_update_counter = 0
+
+
+def _clear_inline_progress_line():
+    """Clears an active in-place terminal Progress line before normal log output prints."""
+    global _inline_progress_active
+    with _status_lock:
+        if not _inline_progress_active:
+            return
+        _inline_progress_active = False
+    try:
+        sys.stdout.write("\r\033[K")
+        sys.stdout.flush()
+    except Exception:
+        pass
+
+
+class _InlineProgressLogGuard(logging.Filter):
+    """Ensures any log record breaks/clears an active in-place Progress line before printing."""
+
+    def filter(self, record):
+        if record.levelno >= logging.getLogger().getEffectiveLevel():
+            _clear_inline_progress_line()
+        return True
+
+
+def _install_inline_progress_log_guard():
+    guard = _InlineProgressLogGuard()
+    root_logger = logging.getLogger()
+    for handler in root_logger.handlers:
+        if not any(isinstance(f, _InlineProgressLogGuard) for f in getattr(handler, "filters", [])):
+            handler.addFilter(guard)
+
+
+_install_inline_progress_log_guard()
+
 
 def set_processing_status(message: Union[str, None]):
     """Sets the global processing status message."""
-    global _current_processing_status, _status_update_counter
+    global _current_processing_status, _status_update_counter, _inline_progress_active
     with _status_lock:
+        if message == _current_processing_status:
+            return
         _current_processing_status = message
         _status_update_counter += 1
-    
-    if message:
-        # For recurring high-frequency updates, draw in-place
-        if (
-            message.startswith("Processing:") or
-            message.startswith("Downloading:") or
-            message.startswith("Transcoding ") or
-            message.startswith("Merging") or
-            message.startswith("Finalizing") or
-            message.startswith("Post-processing:") or
-            message.startswith("Uploading:") or
-            message.startswith("📊 Benchmark")
-        ):
+        is_dynamic = bool(
+            message and (
+                message.startswith("Processing:") or
+                message.startswith("Tracking ") or
+                message.startswith("Rendering ") or
+                message.startswith("Pass 1/2 ") or
+                message.startswith("Downloading:") or
+                message.startswith("Transcoding ") or
+                message.startswith("Merging") or
+                message.startswith("Finalizing") or
+                message.startswith("Post-processing:") or
+                message.startswith("Uploading:") or
+                message.startswith("📊 Benchmark")
+            )
+        )
+        if is_dynamic:
+            _inline_progress_active = True
             sys.stdout.write(f"\r\033[K\033[1;36mProgress:\033[0m {message}")
             sys.stdout.flush()
-        else:
-            # Clear any existing in-place progress line, then log cleanly
+            return
+        had_inline = _inline_progress_active
+        _inline_progress_active = False
+    
+    if message:
+        if had_inline:
             sys.stdout.write("\r\033[K")
             sys.stdout.flush()
-            logger.info(f"Global Status Update: {message}")
+        logger.info(f"Global Status Update: {message}")
+    elif had_inline:
+        sys.stdout.write("\r\033[K")
+        sys.stdout.flush()
 
 def _status_indicates_processing_complete(status_message: str) -> bool:
     """Returns True when status indicates a processing success path finished."""
@@ -2556,7 +2810,10 @@ async def _stream_output_and_update_message(
     current_line_buffer = ""
 
     wget_progress_regex = re.compile(r"^\s*\d+[KMGT]?\s+[\.\s]+\s*\d+%.*")
-    tqdm_regex = re.compile(r"Processing Frames \(.*\): (.*)")
+    tqdm_pass1_regex = re.compile(r"Pass 1/2 Track[^:]*:\s*(.*)")
+    tqdm_pass2_regex = re.compile(r"Pass 2/2 Render[^:]*:\s*(.*)")
+    tqdm_regex = re.compile(r"Processing Frames[^:]*:\s*(.*)")
+    tqdm_pct_regex = re.compile(r"^\s*(\d{1,3})%")
     ffmpeg_regex = re.compile(r"frame=\s*\d+\s+fps=[\d\.]+\s+q=[\d\.\-]+.*")
     # Match both DASH HTTPS and HLS fragment progress lines (as well as 100% completion lines)
     yt_dlp_progress_regex = re.compile(r"\[download\]\s+(\d+(?:\.\d+)?)%\s+of\b.*")
@@ -2576,6 +2833,22 @@ async def _stream_output_and_update_message(
             elif '[jsc:' in line_text:
                 return "Downloading: 0% (Solving YouTube challenge...)"
         elif progress_type == 'tqdm' and (tracking_state is None or tracking_state.get('phase') == 'tracking'):
+            p1_match = tqdm_pass1_regex.search(line_text)
+            if p1_match:
+                body = p1_match.group(1).strip()
+                pct_m = tqdm_pct_regex.match(body)
+                if pct_m:
+                    overall = min(48, int(round(int(pct_m.group(1)) * 0.48)))
+                    return f"Tracking (Pass 1/2 · {overall}%): {body}"
+                return f"Tracking (Pass 1/2): {body}"
+            p2_match = tqdm_pass2_regex.search(line_text)
+            if p2_match:
+                body = p2_match.group(1).strip()
+                pct_m = tqdm_pct_regex.match(body)
+                if pct_m:
+                    overall = min(95, 50 + int(round(int(pct_m.group(1)) * 0.45)))
+                    return f"Rendering (Pass 2/2 · {overall}%): {body}"
+                return f"Rendering (Pass 2/2): {body}"
             tqdm_match = tqdm_regex.search(line_text)
             if tqdm_match:
                 return f"Processing: {tqdm_match.group(1).strip()}"
@@ -2613,6 +2886,8 @@ async def _stream_output_and_update_message(
                 if stream_name in ('ot_stdout', 'ot_stderr'):
                     if 'Loading YOLO' in full_line or 'Loading model' in full_line:
                         milestone_text = "Initializing YOLOv8 model & tracker (0%)..."
+                    elif '[v5.0 Pass 1/2] Tracked' in full_line:
+                        milestone_text = "Pass 1/2 complete · Finalizing Tracklet Graph & starting Render (50%)..."
                     elif 'Main loop finished. Signaling I/O threads to stop' in full_line:
                         if tracking_state is not None:
                             tracking_state['phase'] = 'finalizing'
@@ -2648,6 +2923,21 @@ async def _stream_output_and_update_message(
                             logger.warning("[%s] %s", stream_name, full_line)
                         else:
                             logger.debug(f"[{stream_name} full line] {full_line}")
+                    elif progress_type == 'yt-dlp':
+                        # Route verbose Deno/EJS stacktrace frames to DEBUG so terminal logs stay clean
+                        is_ejs_trace = (
+                            full_line.startswith("at ") or
+                            full_line.startswith("input = NChallengeInput") or
+                            "addOnDisposeCallback" in full_line or
+                            "Please report this issue on" in full_line or
+                            "$deno$stdin.js" in full_line
+                        )
+                        if is_ejs_trace:
+                            logger.debug(f"[{stream_name} full line] {full_line}")
+                        elif "n challenge solving failed" in full_line:
+                            logger.warning("[yt-dlp] YouTube EJS n-challenge solver warning (update yt-dlp / yt-dlp-ejs if formats are missing); continuing with fallback formats.")
+                        else:
+                            logger.info(f"[{stream_name} full line] {full_line}")
                     else:
                         logger.info(f"[{stream_name} full line] {full_line}")
                 if "ERROR" in full_line:
@@ -2984,14 +3274,16 @@ DEFAULT_ALLOWED_CLASSES = [
 
 async def run_tracking_script_and_stream_output(
     input_path: str, output_path: str, progress_message_obj=None, context=None,
-    roi_params: dict = None, allowed_classes: list = None, confidence_threshold: float = None
+    roi_params: dict = None, allowed_classes: list = None, confidence_threshold: float = None,
+    v5_profile: str = None
 ) -> bool:
     """
-    Runs your video tracking script by passing arguments and streams its output.
+    Runs Project GlyphMotion v5.0 tracking script (`ot.py`) by passing arguments and streams its output.
     progress_message_obj and context are optional for web server usage.
     roi_params is a dict with ROI parameters.
     allowed_classes is a list of object names to track.
     confidence_threshold is the minimum confidence score.
+    v5_profile selects GlyphMotion v5.0 profile ('flagship', 'fast', 'online', 'legacy_v45').
     """
     try:
         output_dir = os.path.dirname(os.path.abspath(output_path)) or OUTPUT_SUBDIRECTORY
@@ -3000,7 +3292,7 @@ async def run_tracking_script_and_stream_output(
             sys.executable,
             "-u",
             os.path.join(BASE_DIR, "ot.py"),
-            "--model", "yolov8m.pt",
+            "--model", os.path.join(BASE_DIR, "models", "yolov8m.pt"),
             "--preset", "ultrafast",
             "--crf", "24",
             # Pass the full .mp4 path — ot.py already does: if not endswith('.mp4'): strip+add .mp4
@@ -3009,6 +3301,8 @@ async def run_tracking_script_and_stream_output(
             "--output_video", output_path,
             "--input_video", input_path  # Pass input video path as an argument
         ]
+        if v5_profile:
+            command.extend(["--v5_profile", str(v5_profile)])
         
         # Pass custom allowed classes if provided, otherwise pass tg.py defaults (including sheep)
         effective_allowed_classes = allowed_classes if allowed_classes else DEFAULT_ALLOWED_CLASSES
@@ -3086,7 +3380,7 @@ async def run_tracking_script_and_stream_output(
 
 
 # Unified Video Processing Function
-async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_file_upload: bool, progress_message_obj=None, telegram_context=None, client_ip: str = "N/A", geolocation_info: dict = None, roi_params: dict = None, original_filename: str = None, allowed_classes: list = None, confidence_threshold: float = None, on_tracking_complete: Optional[Callable[[str, str], Awaitable[None]]] = None, on_publish_complete: Optional[Callable[[Dict[str, Any]], Awaitable[None]]] = None):
+async def process_video_unified(video_source: Union[str, MultipartField], is_file_upload: bool, progress_message_obj=None, telegram_context=None, client_ip: str = "N/A", geolocation_info: dict = None, roi_params: dict = None, original_filename: str = None, allowed_classes: list = None, confidence_threshold: float = None, on_tracking_complete: Optional[Callable[[str, str], Awaitable[None]]] = None, on_publish_complete: Optional[Callable[[Dict[str, Any]], Awaitable[None]]] = None):
     """
     Unified function to process video, upload to GDrive, and update GitHub Pages.
     progress_message_obj is the actual Telegram message object to edit (for Telegram)
@@ -3174,7 +3468,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
             output_filename = f"{os.path.splitext(input_filename)[0]}.mp4"
             local_output_path = os.path.join(OUTPUT_SUBDIRECTORY, output_filename)
     else:
-        # Check if video_source is a string path (cached preview or pre-staged upload) or a FieldStorage object
+        # Check if video_source is a string path (cached preview or pre-staged upload) or a MultipartField object
         if isinstance(video_source, str) and os.path.exists(video_source):
             if source_already_in_input_dir:
                 logger.info(f"Upload already staged in input dir: {local_input_path}")
@@ -3192,7 +3486,7 @@ async def process_video_unified(video_source: Union[str, cgi.FieldStorage], is_f
                     reset_status_after_delay()
                     return False
         else:
-            # It's a FieldStorage object from direct upload
+            # It's a MultipartField object from direct upload
             try:
                 os.makedirs(INPUT_SUBDIRECTORY, exist_ok=True)
                 if hasattr(video_source.file, "seek"):
@@ -8045,7 +8339,7 @@ def _run_startup_system_check(status_callback: Optional[Callable[[str, str, str]
 
     # Essential local files check
     missing_files = [
-        rel for rel in ("ot.py", "vault_server.py", "yolov8m.pt")
+        rel for rel in ("ot.py", "vault_server.py", os.path.join("models", "yolov8m.pt"))
         if not os.path.isfile(os.path.join(project_root, rel))
     ]
     if missing_files:
@@ -8155,7 +8449,7 @@ def _run_startup_system_check(status_callback: Optional[Callable[[str, str, str]
             if mediainfo_ok is False:
                 _notify("assets", "warn", "libmediainfo unavailable")
             else:
-                _notify("assets", "ok", "ot.py, vault_server.py, yolov8m.pt")
+                _notify("assets", "ok", "ot.py (v5.0), vault_server.py, models/yolov8m.pt")
 
         ffmpeg_ok, ffmpeg_err = fut_ffmpeg.result()
         ffprobe_ok, ffprobe_err = fut_ffprobe.result()
@@ -8208,8 +8502,23 @@ def _run_startup_system_check(status_callback: Optional[Callable[[str, str, str]
     return (len(warnings_list) == 0), warnings_list
 
 
+def _read_ot_engine_version() -> str:
+    """Fast lightweight version lookup from standalone ot.py without importing torch/ultralytics."""
+    ot_path = os.path.join(BASE_DIR, "ot.py")
+    try:
+        with open(ot_path, "r", encoding="utf-8", errors="ignore") as f:
+            head = f.read(8192)
+        m = re.search(r'^GLYPHMOTION_VERSION\s*=\s*[\'"]([^\'"]+)[\'"]', head, re.M)
+        if m:
+            return m.group(1).strip()
+    except OSError:
+        pass
+    return "5.0.0"
+
+
 def _play_startup_intro_and_system_check() -> tuple[bool, list[str]]:
     """Play the Project GlyphMotion startup animation while running system checks concurrently in the background."""
+    engine_ver = _read_ot_engine_version()
     stages = [
         ("packages", "Python Packages"),
         ("gpu",      "CUDA / NVIDIA GPU"),
@@ -8273,7 +8582,7 @@ def _play_startup_intro_and_system_check() -> tuple[bool, list[str]]:
 
     if not use_ansi:
         check_done.wait()
-        print("\n=== PROJECT GLYPHMOTION // REAL-TIME AI OBJECT TRACKING ENGINE ===")
+        print(f"\n=== PROJECT GLYPHMOTION v{engine_ver} // REAL-TIME AI OBJECT TRACKING ENGINE ===")
         with stage_lock:
             for key, label in stages:
                 st, detail = stage_states[key]
@@ -8361,6 +8670,23 @@ def _play_startup_intro_and_system_check() -> tuple[bool, list[str]]:
                     f"{BORDER}│{RESET}{' ' * left_margin}{''.join(rendered_chars)}{' ' * right_margin}{BORDER}│{RESET}"
                 )
 
+            lines.append(f"{BORDER}│{' ' * box_inner}│{RESET}")
+
+            # Engine version & architecture subtitle pill right beneath the wordmark
+            ver_badge = f"[ ENGINE v{engine_ver} ]"
+            tagline = "Zero-Extra-NN Relational MOT · 2-Pass 4K Async" if box_inner >= 76 else "Relational MOT & 4K Async"
+            ver_full = f"{ver_badge} · {tagline}"
+            if len(ver_full) > box_inner - 2:
+                ver_full = ver_badge
+            v_left = max(1, (box_inner - len(ver_full)) // 2)
+            v_right = max(0, box_inner - v_left - len(ver_full))
+            if ver_full == ver_badge:
+                ver_colored = f"{EMERALD}{BOLD}{ver_badge}{RESET}"
+            else:
+                ver_colored = f"{EMERALD}{BOLD}{ver_badge}{RESET} {DIM}{CYAN}· {tagline}{RESET}"
+            lines.append(
+                f"{BORDER}│{RESET}{' ' * v_left}{ver_colored}{' ' * v_right}{BORDER}│{RESET}"
+            )
             lines.append(f"{BORDER}│{' ' * box_inner}│{RESET}")
 
             # Divider + animated progress bar

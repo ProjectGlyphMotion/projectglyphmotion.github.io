@@ -1,0 +1,359 @@
+<svg class="arch-svg-root" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" viewBox="0 0 1800 920" width="100%" height="auto" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr"        markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#52525b"/></marker>
+  <marker id="arr-blue"   markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#1e40af"/></marker>
+  <marker id="arr-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/></marker>
+  <marker id="arr-green"  markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#059669"/></marker>
+  <marker id="arr-amber"  markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#d97706"/></marker>
+  <marker id="arr-rose"   markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#e11d48"/></marker>
+  <marker id="arr-cyan"   markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0891b2"/></marker>
+  <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.06"/></filter>
+</defs>
+<style>
+
+  .arch-svg-root { font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .arch-svg-root .t   { font-size:12.5px; font-weight:bold; text-anchor:middle; fill:#18181b; }
+  .arch-svg-root .s   { font-size:9.8px; text-anchor:middle; fill:#52525b; }
+  .arch-svg-root .xs  { font-size:8.6px; text-anchor:middle; fill:#64748b; }
+  .arch-svg-root .thl { font-size:13.5px; font-weight:bold; text-anchor:middle; }
+  .arch-svg-root .node{ fill:#ffffff; stroke-width:2; filter:url(#shadow); }
+</style>
+<rect x="0" y="0" width="1800" height="920" fill="#ffffff"/>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- TOP BANNER: STANDALONE ENGINE ROUTER & 2-PASS PROGRESS BUS        -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<g class="arch-node" data-step="router" data-node-title="Standalone Engine (ot.py) &amp; Profile Router" data-node-role="Self-contained single-file production core routing between flagship (BoT-SORT + Fast GMC + 2-Pass), fast (ByteTrack + 2-Pass), online (single-pass), and legacy_v45." data-node-links="Ingest &amp; Normalise → Profile Router → Pass 1/2 + Pass 2/2 Source">
+  <rect x="14" y="10" width="1772" height="84" rx="12" fill="rgba(5,150,105,0.045)" stroke="#059669" stroke-width="1.8" stroke-dasharray="8,4"/>
+  <text x="900" y="29" style="font-size:12px;font-weight:bold;text-anchor:middle;fill:#047857">
+    ⚙ GlyphMotion v5.0 — Standalone Engine (ot.py), Profile Router &amp; Ingest Gate
+  </text>
+
+  <rect x="28" y="42" width="310" height="40" rx="7" fill="#ffffff" stroke="#0891b2" stroke-width="1.5"/>
+  <text x="183" y="59" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#0891b2">Ingest &amp; Normalise</text>
+  <text x="183" y="74" class="xs">tg.py 4K CUDA · recon.py CFR</text>
+
+  <path class="flow-path" d="M 338 62 L 368 62" stroke="#0891b2" stroke-width="1.8" fill="none" marker-end="url(#arr-cyan)"/>
+
+  <rect x="370" y="42" width="286" height="40" rx="7" fill="rgba(5,150,105,0.09)" stroke="#059669" stroke-width="1.6"/>
+  <text x="513" y="59" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#047857">flagship (Default)</text>
+  <text x="513" y="74" class="xs">BoT-SORT + Fast GMC + 2-Pass</text>
+
+  <rect x="672" y="42" width="256" height="40" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="800" y="59" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#6d28d9">fast · online</text>
+  <text x="800" y="74" class="xs">ByteTrack · 0-Lookahead</text>
+
+  <rect x="944" y="42" width="224" height="40" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+  <text x="1056" y="59" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#b45309">--legacy_v45</text>
+  <text x="1056" y="74" class="xs">TrackTrack fallback</text>
+
+  <rect x="1184" y="42" width="586" height="40" rx="7" fill="rgba(30,64,175,0.05)" stroke="#1e40af" stroke-width="1.3"/>
+  <text x="1477" y="59" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#1e40af">Live 2-Pass Progress Bus (tg.py)</text>
+  <text x="1477" y="74" class="xs">Pass 1 Track → Stitch Bridge → Pass 2 Render (TTY + SSE)</text>
+</g>
+
+<!-- Source entry into Pass 1 Reader -->
+<path id="e-v50-router-reader" class="flow-path" d="M 116 82 L 116 172" stroke="#0891b2" stroke-width="2" fill="none" marker-end="url(#arr-cyan)"/>
+
+<!-- Audio Bypass along y=104 -->
+<path id="e-v50-audio-bypass" class="flow-path" d="M 116 104 L 1636 104 L 1636 266" stroke="#e11d48" stroke-width="1.7" stroke-dasharray="7,4" fill="none" marker-end="url(#arr-rose)"/>
+<rect x="1200" y="96" width="320" height="16" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="0.9"/>
+<text x="1360" y="107" style="font-size:8.6px;text-anchor:middle;fill:#e11d48;font-weight:bold">Direct Source Audio Bypass (-map 1:a:0 -c:a aac)</text>
+
+<!-- Clean Re-Decode Feed into Pass 2 along y=118 -->
+<path id="e-v50-source-pass2" class="flow-path" d="M 183 82 L 183 118 L 1344 118 L 1344 172" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5,3" fill="none" marker-end="url(#arr-amber)"/>
+<rect x="615" y="110" width="310" height="16" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="0.8"/>
+<text x="770" y="121" style="font-size:8.5px;text-anchor:middle;fill:#b45309;font-weight:bold">Clean Native Source Re-Opened for Pass 2/2</text>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PHASE 1: PASS 1/2 METADATA-ONLY TRACKING & SURGICAL MOT CORE      -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<rect x="14" y="132" width="932" height="752" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="480" y="156" class="thl" fill="#047857">PASS 1/2 — Metadata-Only Tracking &amp; Surgical MOT Core (Zero Raw Frames Buffered)</text>
+
+<!-- Column 1A: Reader + Fast Adaptive GMC (x=28..204, center=116) -->
+<g class="arch-node" data-step="p1-reader" data-node-title="Pass 1 Reader &amp; Fast Adaptive GMC" data-node-role="Decodes frames, pre-resizes high-res BGR to low resolution before sparse optical flow camera compensation, feeds the GPU FIFO, and drops raw pixels immediately." data-node-links="Source Stream → Bounded FIFO (to GPU) + Camera Warp Matrix (to Tracker)">
+  <rect x="28" y="174" width="176" height="66" rx="9" class="node" stroke="#334155"/>
+  <text x="116" y="202" class="t">Video Decode</text>
+  <text x="116" y="220" class="s">Native stream</text>
+  <path class="flow-path" d="M 116 240 L 116 274" stroke="#52525b" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+
+  <rect x="28" y="274" width="176" height="72" rx="9" class="node" stroke="#0891b2"/>
+  <text x="116" y="302" class="t" fill="#0891b2">Fast Adaptive GMC</text>
+  <text x="116" y="320" class="s">Low-res optical flow</text>
+  <text x="116" y="335" class="xs">Camera compensation</text>
+  <path class="flow-path" d="M 116 346 L 116 382" stroke="#0891b2" stroke-width="1.8" fill="none" marker-end="url(#arr-cyan)"/>
+
+  <rect x="28" y="382" width="176" height="66" rx="9" class="node" stroke="#f59e0b" fill="#fffbeb"/>
+  <text x="116" y="409" class="t" fill="#b45309">Frame FIFO</text>
+  <text x="116" y="427" class="s">Feeds GPU batcher</text>
+  <path class="flow-path" d="M 116 448 L 116 486" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-cyan)"/>
+
+  <rect x="28" y="486" width="176" height="66" rx="9" class="node" stroke="#0891b2" fill="rgba(8,145,178,0.05)"/>
+  <text x="116" y="513" class="t" style="font-size:11.5px;fill:#0891b2">Camera Warp</text>
+  <text x="116" y="531" class="s">Feeds Kalman predict</text>
+
+  <rect x="28" y="592" width="176" height="72" rx="9" class="node" stroke="#64748b" fill="#f8fafc"/>
+  <text x="116" y="620" class="t" style="font-size:11.5px;fill:#475569">Zero-Buffer Rule</text>
+  <text x="116" y="638" class="xs">Drops raw pixels</text>
+  <text x="116" y="652" class="xs">post-feature extract</text>
+</g>
+
+<path id="e-v50-reader-gpu" class="flow-path" d="M 204 415 L 214 415 L 214 208 L 226 208" stroke="#f59e0b" stroke-width="2.2" fill="none" marker-end="url(#arr-amber)"/>
+
+<!-- Column 1B: Batch FP16 + Stride-8 P3 Hook (x=226..440, center=333) -->
+<g class="arch-node" data-step="p1-p3" data-node-title="Batch FP16 YOLOv8m + Stride-8 P3 Hook" data-node-role="Runs batched CUDA FP16 detection, hooks Stride-8 P3 features directly via roi_align (zero extra ReID network), appends a strippable HSV tail, and runs TAI overlap suppression." data-node-links="Frame FIFO → YOLOv8m FP16 → P3+HSV → TAI Gate → Surgical Core">
+  <rect x="226" y="174" width="214" height="68" rx="9" class="node" stroke="#059669" fill="rgba(16,185,129,0.06)"/>
+  <text x="333" y="202" class="t" fill="#047857">Batch FP16 YOLOv8m</text>
+  <text x="333" y="220" class="s">CUDA Tensor Cores</text>
+  <path class="flow-path" d="M 333 242 L 333 276" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="226" y="276" width="214" height="74" rx="9" class="node" stroke="#059669"/>
+  <text x="333" y="304" class="t" fill="#059669">Stride-8 P3 Hook</text>
+  <text x="333" y="322" class="s">Backbone roi_align</text>
+  <text x="333" y="337" class="xs">Zero external ReID NN</text>
+  <path class="flow-path" d="M 333 350 L 333 386" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="226" y="386" width="214" height="68" rx="9" class="node" stroke="#0891b2"/>
+  <text x="333" y="414" class="t" fill="#0891b2">P3 + HSV Descriptor</text>
+  <text x="333" y="432" class="s">L2 norm · strippable HSV</text>
+  <path class="flow-path" d="M 333 454 L 333 490" stroke="#e11d48" stroke-width="1.8" fill="none" marker-end="url(#arr-rose)"/>
+
+  <rect x="226" y="490" width="214" height="68" rx="9" class="node" stroke="#e11d48"/>
+  <text x="333" y="518" class="t" fill="#e11d48">TAI Overlap Gate</text>
+  <text x="333" y="536" class="s">Drops duplicate spawns</text>
+  <path class="flow-path" d="M 333 558 L 333 594" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="226" y="594" width="214" height="66" rx="9" class="node" stroke="#059669" fill="rgba(16,185,129,0.05)"/>
+  <text x="333" y="621" class="t" style="font-size:11.5px;fill:#047857">Detections + Vectors</text>
+  <text x="333" y="639" class="s">Feeds Surgical Core →</text>
+</g>
+
+<path id="e-v50-p3-core" class="flow-path" d="M 440 627 L 450 627 L 450 236 L 474 236" stroke="#059669" stroke-width="2.2" fill="none" marker-end="url(#arr-green)"/>
+
+<!-- Column 1C: Surgical Tracking Core (x=460..932, width=472, center=696) -->
+<rect x="460" y="172" width="472" height="534" rx="12" fill="#ffffff" stroke="#0891b2" stroke-width="1.7"/>
+<text x="696" y="194" style="font-size:11px;font-weight:bold;text-anchor:middle;fill:#0e7490">
+  v5.0 Surgical Core (Fires Only on Collisions &amp; Cuts)
+</text>
+
+<!-- Base Motion + 5-Slot Bank -->
+<g class="arch-node" data-step="p1-bank" data-node-title="Base Motion Tracker &amp; 5-Slot Occlusion Bank" data-node-role="Easy continuous motion stays on fast BoT-SORT / ByteTrack. The 5-slot feature bank stores diverse templates and freezes updates on pairwise box overlap." data-node-links="Detections + Warp → Witness Gossip Graph">
+  <rect x="474" y="206" width="214" height="62" rx="8" class="node" stroke="#0891b2"/>
+  <text x="581" y="232" class="t" style="font-size:11.5px;fill:#0891b2">Base Motion Tracker</text>
+  <text x="581" y="250" class="s">BoT-SORT / ByteTrack</text>
+  <path class="flow-path" d="M 688 237 L 704 237" stroke="#0891b2" stroke-width="1.7" fill="none" marker-end="url(#arr-cyan)"/>
+  <rect x="704" y="206" width="214" height="62" rx="8" class="node" stroke="#059669"/>
+  <text x="811" y="232" class="t" style="font-size:11.5px;fill:#059669">5-Slot Feature Bank</text>
+  <text x="811" y="250" class="s">Freezes on overlap</text>
+</g>
+
+<path id="e-v50-bank-witness" class="flow-path" d="M 581 268 L 581 294" stroke="#0891b2" stroke-width="1.7" fill="none" marker-end="url(#arr-cyan)"/>
+<path class="flow-path" d="M 811 268 L 811 294" stroke="#059669" stroke-width="1.7" fill="none" marker-end="url(#arr-green)"/>
+
+<!-- Witness Gossip Graph -->
+<g class="arch-node" data-step="p1-witness" data-node-title="Witness Gossip Graph (Relational Memory)" data-node-role="Tracks spatial and scale-ratio co-observations among clear neighbors: Hop-1 direct, Hop-2 transitive scale-chained gossip, symmetric cannot-link sets, and Noisy-OR consensus." data-node-links="5-Slot Bank → Crowded QUBO Branch ∥ Hard-Cut Cascade">
+  <rect x="474" y="294" width="444" height="66" rx="8" class="node" stroke="#0284c7" fill="rgba(2,132,199,0.06)"/>
+  <text x="696" y="320" class="t" style="font-size:12px;fill:#0369a1">Witness Gossip Graph</text>
+  <text x="696" y="338" class="s">Hop-1 &amp; Hop-2 scale gossip · cannot-link</text>
+  <text x="696" y="352" class="xs">Noisy-OR consensus &amp; pairwise vouching</text>
+</g>
+
+<path id="e-v50-witness-qubo" class="flow-path" d="M 581 360 L 581 388" stroke="#7c3aed" stroke-width="1.8" fill="none" marker-end="url(#arr-purple)"/>
+<path id="e-v50-witness-cut"  class="flow-path" d="M 811 360 L 811 388" stroke="#d97706" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+
+<!-- Left Surgical Branch: V13/V14 QUBO -->
+<g class="arch-node" data-step="p1-surgical" data-node-title="Surgical Solvers: V13/V14 QUBO &amp; Hard-Cut Constellation" data-node-role="Crowded collisions trigger V13 Archipelago + V14 QUBO + Lowe Margin Gate; verified cuts trigger Spatial Cut Veto → Pass 1 Lock → Pass 2A Witness → Pass 2B tint-invariant Constellation (pure P3 + 2D LSQ + UGW)." data-node-links="Witness Gossip → Surgical Solvers → Lightweight Metadata Store">
+  <rect x="474" y="388" width="214" height="222" rx="10" fill="rgba(124,58,237,0.05)" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="581" y="408" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#6d28d9">Crowded Occlusions</text>
+
+  <rect x="486" y="418" width="190" height="48" rx="6" class="node" stroke="#7c3aed"/>
+  <text x="581" y="439" class="t" style="font-size:10.5px;fill:#6d28d9">V13 Archipelago</text>
+  <text x="581" y="454" class="xs">Spatial island gate</text>
+  <path class="flow-path" d="M 581 466 L 581 482" stroke="#7c3aed" stroke-width="1.5" fill="none" marker-end="url(#arr-purple)"/>
+
+  <rect x="486" y="482" width="190" height="52" rx="6" class="node" stroke="#7c3aed"/>
+  <text x="581" y="503" class="t" style="font-size:10.5px;fill:#6d28d9">V14 Classical QUBO</text>
+  <text x="581" y="519" class="xs">Inertia + vel + witness</text>
+  <path class="flow-path" d="M 581 534 L 581 550" stroke="#e11d48" stroke-width="1.5" fill="none" marker-end="url(#arr-rose)"/>
+
+  <rect x="486" y="550" width="190" height="48" rx="6" class="node" stroke="#e11d48"/>
+  <text x="581" y="571" class="t" style="font-size:10.5px;fill:#e11d48">Lowe Margin Gate</text>
+  <text x="581" y="586" class="xs">Blocks coin-flip swaps</text>
+
+  <!-- Right Surgical Branch: 3-Stage Cut Cascade -->
+  <rect x="704" y="388" width="214" height="222" rx="10" fill="rgba(245,158,11,0.06)" stroke="#d97706" stroke-width="1.6"/>
+  <text x="811" y="408" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#b45309">Hard-Cut Cascade</text>
+
+  <rect x="716" y="418" width="190" height="48" rx="6" class="node" stroke="#d97706"/>
+  <text x="811" y="439" class="t" style="font-size:10.5px;fill:#b45309">Spatial Cut Veto</text>
+  <text x="811" y="454" class="xs">Blocks false cuts</text>
+  <path class="flow-path" d="M 811 466 L 811 482" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+
+  <rect x="716" y="482" width="190" height="52" rx="6" class="node" stroke="#d97706"/>
+  <text x="811" y="503" class="t" style="font-size:10.5px;fill:#b45309">Pass 1 → Pass 2A</text>
+  <text x="811" y="519" class="xs">Direct lock + Witness</text>
+  <path class="flow-path" d="M 811 534 L 811 550" stroke="#ea580c" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+
+  <rect x="716" y="550" width="190" height="48" rx="6" class="node" stroke="#ea580c" fill="rgba(245,158,11,0.08)"/>
+  <text x="811" y="571" class="t" style="font-size:10.5px;fill:#c2410c">Pass 2B Constellation</text>
+  <text x="811" y="586" class="xs">Pure P3 + 2D LSQ + UGW</text>
+</g>
+
+<path id="e-v50-qubo-meta" class="flow-path" d="M 581 610 L 581 634" stroke="#7c3aed" stroke-width="1.8" fill="none" marker-end="url(#arr-purple)"/>
+<path id="e-v50-cut-meta"  class="flow-path" d="M 811 610 L 811 634" stroke="#d97706" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+
+<!-- Lightweight Track Metadata Store -->
+<g class="arch-node" data-step="p1-meta" data-node-title="Lightweight Track Metadata Store" data-node-role="Persists compact boxes, candidate IDs, cut flags, and cannot-link sets while keeping zero decoded frames in RAM." data-node-links="Surgical Solvers → TrackletGraphStitcher (or Online Bypass)">
+  <rect x="474" y="634" width="444" height="60" rx="8" class="node" stroke="#059669" stroke-width="2.3" fill="rgba(16,185,129,0.08)"/>
+  <text x="696" y="659" class="t" fill="#047857">Lightweight Track Metadata Store</text>
+  <text x="696" y="678" class="s">Boxes · IDs · Cuts · Cannot-link (0 raw frames)</text>
+</g>
+
+<!-- Clean Pass 1 Summary Footer -->
+<rect x="28" y="726" width="904" height="142" rx="10" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.3"/>
+<text x="480" y="750" style="font-size:11px;text-anchor:middle;font-weight:bold;fill:#047857">Pass 1/2 Overview — Surgical Relational Tracking</text>
+<text x="480" y="773" class="s">• Fast Adaptive GMC + Batch FP16 YOLOv8m + Stride-8 P3 Hook (zero external ReID NN).</text>
+<text x="480" y="794" class="s">• Clean continuous motion stays on fast BoT-SORT / ByteTrack with zero solver overhead.</text>
+<text x="480" y="815" class="s">• Collisions fire V13/V14 QUBO; verified cuts fire Pass 1 → Pass 2A → Pass 2B Constellation.</text>
+<text x="480" y="836" class="s">• Raw frames are released immediately, passing only compact track metadata to the Bridge.</text>
+
+<!-- Pass 1 → Stitch Bridge -->
+<path id="e-v50-meta-bridge" class="flow-path" d="M 918 664 L 952 664 L 952 214 L 972 214" stroke="#7c3aed" stroke-width="2.4" fill="none" marker-end="url(#arr-purple)"/>
+
+<!-- Online Single-Pass Bypass along bottom y=900 -->
+<path id="e-v50-online-bypass" class="flow-path" d="M 696 694 L 696 712 L 952 712 L 952 902 L 1344 902 L 1344 714" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6,4" fill="none" marker-end="url(#arr-purple)"/>
+<rect x="1008" y="893" width="280" height="17" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="0.9"/>
+<text x="1148" y="905" style="font-size:8.6px;text-anchor:middle;fill:#6d28d9;font-weight:bold">--v5_profile online: Single-Pass Bypass</text>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PHASE 2: GLOBAL STITCH BRIDGE (TrackletGraphStitcher)             -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<rect x="960" y="132" width="214" height="752" rx="14" fill="#faf5ff" stroke="#8b5cf6" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="1067" y="156" class="thl" fill="#6d28d9">STITCH BRIDGE</text>
+
+<g class="arch-node" data-step="bridge" data-node-title="TrackletGraphStitcher (Global Bridge)" data-node-role="Unifies fragmented tracklets across occlusions and cuts using bounded gap matching, bidirectional kinematics, cannot-link exclusions, and cross-shot Lowe margins." data-node-links="Metadata Store → TrackletGraphStitcher → Canonical ID Remap → Pass 2/2">
+  <rect x="974" y="180" width="186" height="68" rx="9" class="node" stroke="#7c3aed"/>
+  <text x="1067" y="208" class="t" style="font-size:11.5px;fill:#6d28d9">Graph Builder</text>
+  <text x="1067" y="227" class="s">Tracklets + rules</text>
+  <path class="flow-path" d="M 1067 248 L 1067 282" stroke="#7c3aed" stroke-width="1.8" fill="none" marker-end="url(#arr-purple)"/>
+
+  <rect x="974" y="282" width="186" height="68" rx="9" class="node" stroke="#7c3aed"/>
+  <text x="1067" y="310" class="t" style="font-size:11.5px;fill:#6d28d9">Gap Pairing</text>
+  <text x="1067" y="329" class="s">Bounded window</text>
+  <path class="flow-path" d="M 1067 350 L 1067 384" stroke="#0891b2" stroke-width="1.8" fill="none" marker-end="url(#arr-cyan)"/>
+
+  <rect x="974" y="384" width="186" height="68" rx="9" class="node" stroke="#0891b2"/>
+  <text x="1067" y="412" class="t" style="font-size:11.5px;fill:#0891b2">Bi-Kinematics</text>
+  <text x="1067" y="431" class="s">Fwd / bwd check</text>
+  <path class="flow-path" d="M 1067 452 L 1067 486" stroke="#e11d48" stroke-width="1.8" fill="none" marker-end="url(#arr-rose)"/>
+
+  <rect x="974" y="486" width="186" height="68" rx="9" class="node" stroke="#e11d48"/>
+  <text x="1067" y="514" class="t" style="font-size:11.5px;fill:#e11d48">Lowe + Veto</text>
+  <text x="1067" y="533" class="s">Cannot-link guard</text>
+  <path class="flow-path" d="M 1067 554 L 1067 588" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="974" y="588" width="186" height="72" rx="9" class="node" stroke="#059669" stroke-width="2.2" fill="rgba(16,185,129,0.08)"/>
+  <text x="1067" y="617" class="t" style="font-size:11.5px;fill:#047857">Canonical IDs</text>
+  <text x="1067" y="636" class="s">Global remap table</text>
+
+  <rect x="974" y="694" width="186" height="174" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.3"/>
+  <text x="1067" y="720" style="font-size:10px;font-weight:bold;text-anchor:middle;fill:#6d28d9">Bridge Scope</text>
+  <text x="1067" y="746" class="xs">Metadata-only graph</text>
+  <text x="1067" y="764" class="xs">resolution across</text>
+  <text x="1067" y="782" class="xs">occlusions &amp; cuts.</text>
+  <text x="1067" y="810" class="xs" fill="#6d28d9" style="font-weight:bold">Online profile skips</text>
+  <text x="1067" y="828" class="xs" fill="#6d28d9" style="font-weight:bold">this bridge directly.</text>
+</g>
+
+<!-- Bridge → Pass 2 Canonical ID Lookup -->
+<path id="e-v50-bridge-pass2" class="flow-path" d="M 1160 624 L 1180 624 L 1180 302 L 1204 302" stroke="#059669" stroke-width="2.4" fill="none" marker-end="url(#arr-green)"/>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- PHASE 3: PASS 2/2 RENDER, ADAPTIVE HFDR, NVENC & AUTO-TAG         -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<rect x="1188" y="132" width="598" height="752" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="1487" y="156" class="thl" fill="#b45309">PASS 2/2 — Zero-YOLO Render, HFDR, NVENC &amp; Auto-Tagging</text>
+
+<!-- Sub-Column 3A: Render + Adaptive HFDR (x=1204..1484, center=1344) -->
+<g class="arch-node" data-step="p2-render" data-node-title="Pass 2 Clean Decode, Adaptive Intelligence &amp; ROI HFDR" data-node-role="Re-decodes source cleanly with zero YOLO calls, applies stitched canonical IDs, runs INTER_NEAREST Adaptive Intelligence + ROI-Slice HFDR, and paints final overlays." data-node-links="Clean Source + Canonical IDs → Adaptive HFDR → Output FIFO">
+  <rect x="1204" y="174" width="280" height="64" rx="9" class="node" stroke="#d97706"/>
+  <text x="1344" y="201" class="t" fill="#b45309">Clean Source Decode</text>
+  <text x="1344" y="220" class="s">Zero YOLO · instant pull</text>
+  <path class="flow-path" d="M 1344 238 L 1344 270" stroke="#d97706" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+
+  <rect x="1204" y="270" width="280" height="64" rx="9" class="node" stroke="#059669"/>
+  <text x="1344" y="297" class="t" fill="#059669">Canonical ID Lookup</text>
+  <text x="1344" y="316" class="s">Applies stitched IDs</text>
+  <path class="flow-path" d="M 1344 334 L 1344 366" stroke="#7c3aed" stroke-width="1.8" fill="none" marker-end="url(#arr-purple)"/>
+
+  <rect x="1204" y="366" width="280" height="72" rx="9" class="node" stroke="#7c3aed" fill="rgba(124,58,237,0.05)"/>
+  <text x="1344" y="394" class="t" fill="#6d28d9">Adaptive Intelligence</text>
+  <text x="1344" y="412" class="s">INTER_NEAREST diff</text>
+  <text x="1344" y="427" class="xs">Mode A/B · PID α loop</text>
+  <path class="flow-path" d="M 1344 438 L 1344 470" stroke="#ea580c" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+
+  <rect x="1204" y="470" width="280" height="74" rx="9" class="node" stroke="#ea580c" fill="rgba(245,158,11,0.06)"/>
+  <text x="1344" y="498" class="t" fill="#c2410c">⚡ ROI-Slice HFDR</text>
+  <text x="1344" y="516" class="s">boundingRect() crop</text>
+  <text x="1344" y="531" class="xs">Semantic detail blend</text>
+  <path class="flow-path" d="M 1344 544 L 1344 576" stroke="#0891b2" stroke-width="1.8" fill="none" marker-end="url(#arr-cyan)"/>
+
+  <rect x="1204" y="576" width="280" height="62" rx="9" class="node" stroke="#0891b2"/>
+  <text x="1344" y="603" class="t" fill="#0891b2">Overlay Painter</text>
+  <text x="1344" y="621" class="s">Canonical IDs &amp; trails</text>
+  <path class="flow-path" d="M 1344 638 L 1344 666" stroke="#f59e0b" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+
+  <rect x="1204" y="666" width="280" height="46" rx="8" class="node" stroke="#f59e0b" fill="#fffbeb"/>
+  <text x="1344" y="694" class="t" style="font-size:11.5px;fill:#b45309">Output Frame FIFO</text>
+</g>
+
+<!-- Output FIFO → Zero-Copy Writer -->
+<path id="e-v50-render-writer" class="flow-path" d="M 1484 689 L 1496 689 L 1496 206 L 1506 206" stroke="#f59e0b" stroke-width="2.2" fill="none" marker-end="url(#arr-amber)"/>
+
+<!-- Sub-Column 3B: Zero-Copy NVENC + Auto-Tag + Post-Stage (x=1506..1770, center=1638) -->
+<g class="arch-node" data-step="p2-encode" data-node-title="Zero-Copy NVENC, Audio Mux &amp; 4-Tier Auto-Tagging" data-node-role="Streams BGR24 via memoryview into single-pass hevc_nvenc + bypassed source audio, embedding MP4 container metadata comments and emitting .stats/.telemetry JSON." data-node-links="Output FIFO + Audio Bypass → Tagged Production Video">
+  <rect x="1506" y="174" width="264" height="64" rx="9" class="node" stroke="#7c3aed"/>
+  <text x="1638" y="201" class="t" fill="#7c3aed">Zero-Copy Stdin Pipe</text>
+  <text x="1638" y="220" class="s">memoryview → FFmpeg</text>
+  <path class="flow-path" d="M 1638 238 L 1638 268" stroke="#e11d48" stroke-width="1.8" fill="none" marker-end="url(#arr-rose)"/>
+
+  <rect x="1506" y="268" width="264" height="68" rx="9" class="node" stroke="#e11d48"/>
+  <text x="1638" y="295" class="t" fill="#be123c">Inline NVENC + Audio</text>
+  <text x="1638" y="314" class="s">hevc_nvenc · 1-pass AAC</text>
+  <path class="flow-path" d="M 1638 336 L 1638 366" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="1506" y="366" width="264" height="72" rx="9" class="node" stroke="#059669" fill="rgba(16,185,129,0.06)"/>
+  <text x="1638" y="394" class="t" fill="#047857">Auto Version Tagging</text>
+  <text x="1638" y="412" class="s">MP4 tag + stats JSON</text>
+  <text x="1638" y="427" class="xs">Version · Profile · Cuts</text>
+  <path class="flow-path" d="M 1638 438 L 1638 468" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="1506" y="468" width="264" height="58" rx="9" class="node" stroke="#059669" stroke-width="2.4" fill="rgba(16,185,129,0.09)"/>
+  <text x="1638" y="494" class="t" fill="#059669">✓ Tagged Video</text>
+  <text x="1638" y="512" class="s">HEVC · Stitched · v5.0</text>
+</g>
+
+<path id="e-v50-out-post" class="flow-path" d="M 1638 526 L 1638 552" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+<g class="arch-node" data-step="p2-cloud" data-node-title="Concurrent Drive Upload &amp; 3-Epoch Dashboard Sync" data-node-role="Runs resumable Drive PUT uploads in parallel with adaptive multi-thread libvmaf / ffprobe version resolution, publishing cleanly to the 3-epoch observatory." data-node-links="Tagged Video → Drive Upload ∥ Quality Eval → 3-Epoch Dashboard">
+  <rect x="1506" y="552" width="264" height="160" rx="10" fill="rgba(16,185,129,0.06)" stroke="#059669" stroke-width="1.6"/>
+  <text x="1638" y="574" class="t" fill="#047857" style="font-size:11px">Concurrent Post-Stage</text>
+
+  <rect x="1518" y="586" width="240" height="50" rx="7" class="node" stroke="#0891b2"/>
+  <text x="1638" y="608" class="t" style="font-size:10.8px;fill:#0891b2">Drive Uploader</text>
+  <text x="1638" y="624" class="xs">Resumable PUT → Gallery</text>
+
+  <rect x="1518" y="648" width="240" height="52" rx="7" class="node" stroke="#7c3aed"/>
+  <text x="1638" y="670" class="t" style="font-size:10.8px;fill:#6d28d9">Eval &amp; 3-Epoch Sync</text>
+  <text x="1638" y="686" class="xs">libvmaf + ffprobe tag verify</text>
+</g>
+
+<!-- Clean Pass 2 Summary Footer -->
+<rect x="1204" y="726" width="566" height="142" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.3"/>
+<text x="1487" y="750" style="font-size:11px;text-anchor:middle;font-weight:bold;fill:#b45309">Pass 2/2 &amp; Auto-Tagging Summary</text>
+<text x="1487" y="773" class="s">• Clean re-decode with zero YOLO calls + stitched canonical IDs.</text>
+<text x="1487" y="794" class="s">• Adaptive Intelligence + ROI-Slice HFDR preserve subject edges.</text>
+<text x="1487" y="815" class="s">• Zero-copy NVENC + inline audio + MP4 container v5.0 metadata.</text>
+<text x="1487" y="836" class="s">• Parallel Drive upload &amp; eval feed the 3-epoch web observatory.</text>
+</svg>

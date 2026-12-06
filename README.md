@@ -1,6 +1,45 @@
+```text
+╔══════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                     ◈  P R O J E C T  ◈                                      ║
+║   ██████╗ ██╗  ██╗   ██╗██████╗ ██╗  ██╗███╗   ███╗ ██████╗ ████████╗██╗ ██████╗ ███╗   ██╗  ║
+║  ██╔════╝ ██║  ╚██╗ ██╔╝██╔══██╗██║  ██║████╗ ████║██╔═══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║  ║
+║  ██║  ███╗██║   ╚████╔╝ ██████╔╝███████║██╔████╔██║██║   ██║   ██║   ██║██║   ██║██╔██╗ ██║  ║
+║  ██║   ██║██║    ╚██╔╝  ██╔═══╝ ██╔══██║██║╚██╔╝██║██║   ██║   ██║   ██║██║   ██║██║╚██╗██║  ║
+║  ╚██████╔╝███████╗██║   ██║     ██║  ██║██║ ╚═╝ ██║╚██████╔╝   ██║   ██║╚██████╔╝██║ ╚████║  ║
+║   ╚═════╝ ╚══════╝╚═╝   ╚═╝     ╚═╝  ╚═╝╚═╝     ╚═╝ ╚═════╝    ╚═╝   ╚═╝ ╚═════╝ ╚═╝  ╚═══╝  ║
+║                                                                                              ║
+║      [ ENGINE v5.0.0 ] · Zero-Extra-NN Relational MOT · 2-Pass Memory-Safe 4K Pipeline       ║
+╠══════════════════════════════════════════════════════════════════════════════════════════════╣
+║   ┌──────────────┐     ┌───────────────────────────────────────────────────────────────────┐ ║
+║   │  4K / 1080p  │────▶│  PASS 1/2 : Fast GMC + FP16 YOLOv8m + Stride-8 P3+HSV (0 ReID NN) │ ║
+║   │ Video Stream │     └──────────────────────────────┬────────────────────────────────────┘ ║
+║   └──────┬───────┘                                    │                                      ║
+║          │                 ┌──────────────────────────┴──────────────────────────┐           ║
+║          │                 ▼                                                     ▼           ║
+║          │     ┌───────────────────────┐                           ┌───────────────────────┐ ║
+║          │     │     Clean Motion      │                           │   Collisions & Cuts   │ ║
+║          │     │  BoT-SORT / ByteTrack │                           │ 5-Slot Bank · Witness │ ║
+║          │     └───────────┬───────────┘                           │ V13/V14 QUBO · Cut 2B │ ║
+║          │                 │                                       └───────────┬───────────┘ ║
+║          │                 └────────────▶ ┌───────────────────────┐ ◀──────────┘             ║
+║          │                                │ Track Metadata Store  │ (0 raw 4K frames in RAM) ║
+║   (Audio │                                └───────────┬───────────┘                          ║
+║   Bypass)│                                            ▼                                      ║
+║          │                                ┌───────────────────────┐                          ║
+║          │                                │ TrackletGraphStitcher │──(online bypass)──┐      ║
+║          │                                └───────────┬───────────┘                   │      ║
+║          │                                            ▼                               ▼      ║
+║          │     ┌───────────────────────┐  ┌───────────────────────────────────────────────┐  ║
+║          └────▶│  Tagged HEVC + Audio  │◀─│ PASS 2/2 : Zero-YOLO Decode + ROI HFDR + NVENC│  ║
+║                └───────────────────────┘  └───────────────────────────────────────────────┘  ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════╝
+```
+
+# ProjectGlyphMotion v5.0 🌀✨
 ---
-# ProjectGlyphMotion 🌀✨
----
+**Active Production Engine:** `GlyphMotion v5.0.0` (Zero-Extra-NN Backbone `P3+HSV` Prototype Bank, Witness Gossip Graph, Classical QUBO Island Solver, Track-Aware Overlap Suppression, Scale- & Tint-Invariant Constellation Cut Rescue, Bounded-Window Tracklet Graph Stitcher, and 4K Async Adaptive HFDR + NVENC Pipeline)
+
+
 - This Repo Includes Our Backend & Frontend Code
 - This also includes the code for our whole video processing pipeline that includes the YOLOv8 model.
 - The pipeline code is at ot.py (object_tracker) and can be executed standalone with designated command line arguments. For the ot.py to run via the online architecture, tg.py (telegram.py) is there to handle it. tg.py also handles all the other sub files individually.
@@ -8,7 +47,19 @@
   
 [Deployable Website Documentation](https://projectglyphmotion.studio/documentation.html)
 
-[Our Website](https://projectglyphmotion.studio/) 
+[Our Website](https://projectglyphmotion.studio/)
+
+### Architecture Blueprints (`arc_design/`)
+
+Full-screen system architecture maps for **v4.0**, **v4.5**, and **v5.0** live under [`arc_design/`](arc_design/) and can be explored interactively (with step-by-step animated video flow, spotlight focus mode, native fullscreen, and local SVG / bit-perfect PNG export) in [`documentation.html#architecture-maps`](https://projectglyphmotion.studio/documentation.html#architecture-maps):
+
+| Version | Blueprint | Architectural Scope |
+| :--- | :--- | :--- |
+| **v4.0** | [`arc_design/GlyphMotion_Architecture_v4.0.svg`](arc_design/GlyphMotion_Architecture_v4.0.svg) | `recon.py` pre-flight normalisation, 3-thread bounded FIFO pipeline (Reader, Inference, Writer), Mode A/B HFDR + PID feedback loop, and direct source audio bypass. |
+| **v4.5** | [`arc_design/GlyphMotion_Architecture_v4.5.svg`](arc_design/GlyphMotion_Architecture_v4.5.svg) | 4K hardware pre-transcode (`NVDEC→NVENC`), 5-stage decoupled async pipeline across 4 bounded FIFOs, Greedy Batch FP16 GPU, TrackTrack-Fast, `cv2.boundingRect()` ROI-cropped HFDR, zero-copy `memoryview` inline NVENC, and concurrent Drive upload ∥ quality evaluation. |
+| **v5.0** | [`arc_design/GlyphMotion_Architecture_v5.0.svg`](arc_design/GlyphMotion_Architecture_v5.0.svg) | Standalone single-file `ot.py` profile router (`flagship` / `fast` / `online` / `--legacy_v45`), Pass 1/2 metadata-only tracking (Fast Adaptive GMC, Stride-8 `P3+HSV` Detect hook, TAI, 5-Slot Occlusion Bank, Witness Gossip, V13/V14 QUBO, 3-Stage Hard-Cut Constellation Rescue), `TrackletGraphStitcher` global bridge, and Pass 2/2 zero-YOLO ROI-Slice HFDR + 4-tier automatic MP4/JSON version tagging. |
+
+- [`arc_design/arch_svgs.js`](arc_design/arch_svgs.js) bundles the three scoped SVGs for zero-CORS inline rendering, live flow playback, and local HiDPI PNG export on both `file://` and hosted deployments.
 
 ### Secrets Configuration
 
@@ -42,6 +93,11 @@ cp .env.example .env
 ├── admin_tracker.html          # Admin dashboard for tracking processed videos and request origins and other analytics like uptime, etc.
 ├── manifest.json               # PWA: Web App Manifest for installability
 ├── service-worker.js           # PWA: Service Worker for offline capabilities and caching
+├── arc_design/                 # Full-screen architecture blueprints & inline bundle for documentation.html
+│   ├── GlyphMotion_Architecture_v4.0.svg  # v4.0 3-thread FIFO & pre-flight architecture map
+│   ├── GlyphMotion_Architecture_v4.5.svg  # v4.5 5-stage async & zero-copy pipeline architecture map
+│   ├── GlyphMotion_Architecture_v5.0.svg  # v5.0 2-pass surgical relational MOT architecture map
+│   └── arch_svgs.js                       # Scoped inline SVG bundle (enables file:// live flow & PNG export)
 ├── images/
     └── project-glyph-motion.ico  # Favicon for the website
     └── project-glyph-motion.png  # Project logo

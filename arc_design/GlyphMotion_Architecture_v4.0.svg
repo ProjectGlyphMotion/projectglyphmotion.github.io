@@ -1,0 +1,278 @@
+<svg class="arch-svg-root" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" viewBox="0 0 1650 850" width="100%" height="auto" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr"        markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#52525b"/></marker>
+  <marker id="arr-blue"   markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#1e40af"/></marker>
+  <marker id="arr-purple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/></marker>
+  <marker id="arr-green"  markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#059669"/></marker>
+  <marker id="arr-amber"  markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#d97706"/></marker>
+  <marker id="arr-rose"   markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#e11d48"/></marker>
+  <marker id="arr-cyan"   markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0891b2"/></marker>
+  <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.07"/></filter>
+</defs>
+<style>
+
+  .arch-svg-root { font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .arch-svg-root .t   { font-size:12.5px; font-weight:bold; text-anchor:middle; fill:#18181b; }
+  .arch-svg-root .s   { font-size:9.5px; text-anchor:middle; fill:#52525b; }
+  .arch-svg-root .xs  { font-size:8.2px; text-anchor:middle; fill:#71717a; }
+  .arch-svg-root .thl { font-size:14px; font-weight:bold; text-anchor:middle; }
+  .arch-svg-root .ql  { font-size:9px; font-weight:bold; fill:#92400e; text-anchor:middle; }
+  .arch-svg-root .node{ fill:#ffffff; stroke-width:2; filter:url(#shadow); }
+</style>
+<rect x="0" y="0" width="1650" height="850" fill="#ffffff"/>
+
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<!-- INPUT INTELLIGENCE LAYER (recon.py)                               -->
+<!-- ══════════════════════════════════════════════════════════════════ -->
+<g class="arch-node" data-step="recon" data-node-title="Pre-Flight Normalisation (recon.py)" data-node-role="Runs FFprobe before launch to inspect VFR, pixel format, colour space, HDR, and interlacing, auto-normalising to CFR / yuv420p / BT.709." data-node-links="Raw Input → FFmpeg Normalisation → ① Reader Thread">
+  <rect x="10" y="5" width="1630" height="80" rx="10" fill="rgba(15,23,42,0.04)" stroke="#1e40af" stroke-width="1.8" stroke-dasharray="8,4"/>
+  <text x="825" y="22" style="font-size:11px;font-weight:bold;text-anchor:middle;fill:#1e40af">
+    ⚙ Input Intelligence Layer — recon.py (Pre-Flight Normalisation Gate)
+  </text>
+  <text x="825" y="36" style="font-size:8.8px;text-anchor:middle;fill:#334155">
+    Runs before pipeline launch · Deep FFprobe codec check · Auto-normalises to CFR / yuv420p / BT.709 when needed
+  </text>
+
+  <rect x="20" y="44" width="145" height="34" rx="6" fill="rgba(239,68,68,0.07)" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="92" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#ef4444">VFR Check</text>
+  <text x="92" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">VFR → CFR</text>
+
+  <rect x="175" y="44" width="155" height="34" rx="6" fill="rgba(239,68,68,0.07)" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="252" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#ef4444">Pixel Format</text>
+  <text x="252" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">yuvj* → yuv420p</text>
+
+  <rect x="340" y="44" width="165" height="34" rx="6" fill="rgba(239,68,68,0.07)" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="422" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#ef4444">Colour Space</text>
+  <text x="422" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">BT.601 → BT.709</text>
+
+  <rect x="515" y="44" width="145" height="34" rx="6" fill="rgba(239,68,68,0.07)" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="592" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#ef4444">HDR Check</text>
+  <text x="592" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">HDR → SDR</text>
+
+  <rect x="670" y="44" width="150" height="34" rx="6" fill="rgba(239,68,68,0.07)" stroke="#ef4444" stroke-width="1.2"/>
+  <text x="745" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#ef4444">Interlace</text>
+  <text x="745" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">→ progressive</text>
+
+  <path class="flow-path" d="M 825 61 L 870 61" stroke="#1e40af" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)" stroke-dasharray="4,2"/>
+
+  <rect x="875" y="44" width="180" height="34" rx="6" fill="rgba(30,64,175,0.08)" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="965" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#1e40af">FFmpeg Normalise</text>
+  <text x="965" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">Temp clean stream</text>
+
+  <path class="flow-path" d="M 1055 61 L 1095 61" stroke="#059669" stroke-width="1.5" fill="none" marker-end="url(#arr-green)"/>
+
+  <rect x="1100" y="44" width="175" height="34" rx="6" fill="rgba(5,150,105,0.07)" stroke="#059669" stroke-width="1.5"/>
+  <text x="1187" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#059669">✓ Clean Input</text>
+  <text x="1187" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">CFR · yuv420p · BT.709</text>
+
+  <rect x="1290" y="44" width="345" height="34" rx="6" fill="rgba(124,58,237,0.06)" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="1462" y="58" style="font-size:9px;font-weight:bold;text-anchor:middle;fill:#7c3aed">recon_logs/ Telemetry</text>
+  <text x="1462" y="71" style="font-size:8px;text-anchor:middle;fill:#52525b">JSON + CSV pre-flight normalisation log</text>
+</g>
+
+<path id="e-v40-recon-reader" class="flow-path" d="M 1187 78 L 1187 88 L 123 88 L 123 165" stroke="#059669" stroke-width="1.6" fill="none" stroke-dasharray="5,3" marker-end="url(#arr-green)"/>
+<text x="655" y="86" style="font-size:8px;text-anchor:middle;fill:#059669;font-weight:bold">normalised stream enters pipeline</text>
+
+<!-- SWIMLANE BACKGROUNDS -->
+<rect x="10"   y="118" width="238" height="700" rx="14" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="129"  y="142" class="thl" fill="#0369a1">① Reader Thread</text>
+
+<rect x="252"  y="118" width="76"  height="700" rx="8"  fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+<text x="290"  y="142" class="ql">FIFO 1</text>
+
+<rect x="332"  y="118" width="558" height="700" rx="14" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="611"  y="142" class="thl" fill="#6d28d9">② Inference Thread</text>
+
+<rect x="894"  y="118" width="76"  height="700" rx="8"  fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+<text x="932"  y="142" class="ql">FIFO 2</text>
+
+<rect x="974"  y="118" width="666" height="700" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1307" y="142" class="thl" fill="#166534">③ Writer Thread</text>
+
+<!-- QUEUE 1 -->
+<g class="arch-node" data-step="q1" data-node-title="Bounded FIFO Queue 1" data-node-role="Decouples frame decoding from GPU inference so disk I/O and YOLO compute never stall each other." data-node-links="① Reader Thread → ② Inference Thread">
+  <rect x="257" y="165" width="66" height="590" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="290" y="478" class="ql" transform="rotate(-90 290 478)">Bounded Frame FIFO Queue</text>
+  <rect x="261" y="171" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <rect x="261" y="184" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <rect x="261" y="197" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <rect x="261" y="210" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <text x="290" y="740" class="xs" fill="#92400e">PUSH→</text>
+</g>
+
+<!-- QUEUE 2 -->
+<g class="arch-node" data-step="q2" data-node-title="Bounded FIFO Queue 2" data-node-role="Decouples annotated frame output from FFmpeg NVENC encoding so pipe writes never block inference." data-node-links="② Inference Thread → ③ Writer Thread">
+  <rect x="899" y="165" width="66" height="590" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="932" y="478" class="ql" transform="rotate(-90 932 478)">Bounded Render FIFO Queue</text>
+  <rect x="903" y="171" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <rect x="903" y="184" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <rect x="903" y="197" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <rect x="903" y="210" width="58" height="9" rx="2" fill="#fde68a" stroke="#f59e0b" stroke-width="0.5"/>
+  <text x="932" y="740" class="xs" fill="#92400e">PUSH→</text>
+</g>
+
+<!-- THREAD 1: READER -->
+<g class="arch-node" data-step="reader-in" data-node-title="4K Video Input" data-node-role="Opens the normalised stream via cv2.VideoCapture and reads FFprobe metadata at pipeline start." data-node-links="Clean Input → Temporal Diff Check + Direct Audio Bypass">
+  <rect x="28" y="165" width="190" height="58" rx="8" class="node" stroke="#334155"/>
+  <text x="123" y="191" class="t">4K Video Input</text>
+  <text x="123" y="207" class="s">cv2.VideoCapture</text>
+  <text x="123" y="219" class="xs">FFprobe metadata at init</text>
+</g>
+<path id="e-v40-in-diff" class="flow-path" d="M 123 223 L 123 253" stroke="#52525b" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+<g class="arch-node" data-step="reader-diff" data-node-title="Temporal Diff &amp; Motion Score" data-node-role="Checks frame-to-frame delta via should_reuse_frame() and computes spatial complexity motion hints for the Unified Controller." data-node-links="4K Video Input → 4K Ref Cache &amp; Unified Controller">
+  <rect x="28" y="253" width="190" height="55" rx="8" class="node" stroke="#0891b2"/>
+  <text x="123" y="277" class="t" fill="#0891b2">Temporal Diff Check</text>
+  <text x="123" y="293" class="s">should_reuse_frame()</text>
+  <text x="123" y="305" class="xs">static-frame gate</text>
+  <path class="flow-path" d="M 123 308 L 123 340" stroke="#0891b2" stroke-width="2" fill="none" marker-end="url(#arr-cyan)"/>
+  <polygon points="123,340 178,374 123,408 68,374" fill="rgba(8,145,178,0.08)" stroke="#0891b2" stroke-width="1.5"/>
+  <text x="123" y="371" class="t" fill="#0891b2" style="font-size:10px">Reuse</text>
+  <text x="123" y="385" class="xs">frame?</text>
+  <text x="62"  y="370" style="font-size:8px;fill:#d97706;text-anchor:end">no ↓</text>
+  <text x="184" y="365" style="font-size:8px;fill:#059669">yes →</text>
+  <text x="184" y="377" style="font-size:8px;fill:#059669">blend</text>
+  <path class="flow-path" d="M 123 408 L 123 435" stroke="#52525b" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <rect x="28" y="435" width="190" height="55" rx="8" class="node" stroke="#d97706" fill="rgba(245,158,11,0.05)"/>
+  <text x="123" y="459" class="t" fill="#d97706">Motion Score</text>
+  <text x="123" y="475" class="s">spatial_complexity()</text>
+  <text x="123" y="487" class="xs">mode decision hint</text>
+</g>
+<path id="e-v40-diff-ref" class="flow-path" d="M 123 490 L 123 520" stroke="#52525b" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+<g class="arch-node" data-step="reader-ref" data-node-title="4K Ref Cache &amp; RAM Safeguard" data-node-role="Stores the native 4K reference frame for downstream HFDR while psutil pauses ingestion if host RAM runs high." data-node-links="Motion Score → FIFO Queue 1 + Dashed 4K Ref Feed to HFDR">
+  <rect x="28" y="520" width="190" height="58" rx="8" class="node" stroke="#7c3aed"/>
+  <text x="123" y="545" class="t" fill="#7c3aed">4K Ref Cache</text>
+  <text x="123" y="561" class="s">original_frame stored</text>
+  <text x="123" y="573" class="xs">feeds HFDR engine →</text>
+  <rect x="28" y="610" width="190" height="50" rx="8" class="node" stroke="#94a3b8" fill="#f8fafc"/>
+  <text x="123" y="632" class="t" style="font-size:11px;fill:#64748b">RAM Safeguard</text>
+  <text x="123" y="648" class="s">psutil backpressure</text>
+</g>
+
+<path id="e-v40-ref-q1" class="flow-path" d="M 218 549 L 257 549" stroke="#f59e0b" stroke-width="2.5" fill="none" marker-end="url(#arr-amber)"/>
+<path id="e-v40-q1-yolo" class="flow-path" d="M 323 549 L 332 549 L 332 194 L 348 194" stroke="#f59e0b" stroke-width="2.5" fill="none" marker-end="url(#arr-amber)"/>
+<text x="337" y="370" class="xs" fill="#92400e" transform="rotate(-90 337 370)">← PULL (FIFO)</text>
+<path id="e-v40-ref-hfdr" class="flow-path" d="M 218 549 L 238 549 L 238 725 L 355 725 L 355 524" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6,3" fill="none" marker-end="url(#arr-purple)"/>
+<text x="232" y="670" class="xs" fill="#7c3aed" transform="rotate(-90 232 670)">4K ref →</text>
+
+<!-- THREAD 2: INFERENCE -->
+<g class="arch-node" data-step="yolo" data-node-title="YOLOv8m + ByteTrack" data-node-role="Executes persistent single-frame CUDA detection and tracking (model.track) on every incoming frame." data-node-links="FIFO Queue 1 → Unified Controller &amp; Mode Decision">
+  <rect x="348" y="168" width="185" height="60" rx="8" class="node" stroke="#059669"/>
+  <text x="440" y="193" class="t" fill="#059669">YOLOv8m + ByteTrack</text>
+  <text x="440" y="209" class="s">CUDA · persist=True</text>
+  <text x="440" y="221" class="xs">model.track() every frame</text>
+</g>
+<path id="e-v40-yolo-ctrl" class="flow-path" d="M 533 198 L 668 198" stroke="#7c3aed" stroke-width="2" fill="none" marker-end="url(#arr-purple)"/>
+
+<g class="arch-node" data-step="mode" data-node-title="Unified Controller &amp; Mode A/B" data-node-role="Combines motion score, detection load, and hysteresis to select Mode A (full-frame HFDR) or Mode B (ROI-masked HFDR)." data-node-links="YOLOv8m → MODE? Diamond → Mode A / Mode B → HFDR Engine">
+  <rect x="668" y="168" width="200" height="60" rx="8" class="node" stroke="#7c3aed"/>
+  <text x="768" y="193" class="t" fill="#7c3aed">Unified Controller</text>
+  <text x="768" y="209" class="s">decide_mode() + hyst.</text>
+  <text x="768" y="221" class="xs">motion + queue depth</text>
+  <path class="flow-path" d="M 440 228 L 440 252 L 610 252 L 610 268" stroke="#52525b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <path class="flow-path" d="M 768 228 L 768 252 L 610 252" stroke="#7c3aed" stroke-width="1.5" fill="none"/>
+  <polygon points="610,268 672,302 610,336 548,302" fill="rgba(124,58,237,0.08)" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="610" y="299" class="t" fill="#7c3aed" style="font-size:10px">MODE?</text>
+  <text x="610" y="313" class="xs">scene complexity</text>
+  <text x="541" y="297" style="font-size:8px;fill:#059669;text-anchor:end;font-weight:bold">A: simple</text>
+  <text x="685" y="297" style="font-size:8px;fill:#d97706;font-weight:bold">B: complex</text>
+  <path class="flow-path" d="M 548 302 L 435 302 L 435 338" stroke="#059669" stroke-width="1.5" fill="none" marker-end="url(#arr-green)"/>
+  <path class="flow-path" d="M 672 302 L 760 302 L 760 338" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+  <rect x="350" y="338" width="178" height="65" rx="8" class="node" stroke="#059669" fill="rgba(16,185,129,0.06)"/>
+  <text x="439" y="362" class="t" fill="#059669">MODE A: Temporal</text>
+  <text x="439" y="378" class="s">Full-frame HFDR</text>
+  <text x="439" y="392" class="xs">(no ROI masking)</text>
+  <rect x="650" y="338" width="220" height="65" rx="8" class="node" stroke="#d97706" fill="rgba(245,158,11,0.06)"/>
+  <text x="760" y="362" class="t" fill="#d97706">MODE B: ROI+Temporal</text>
+  <text x="760" y="378" class="s">ROI mask + HFDR</text>
+  <text x="760" y="392" class="xs">complex scene handling</text>
+</g>
+<path id="e-v40-modeA-hfdr" class="flow-path" d="M 439 403 L 439 430" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#arr-green)"/>
+<path id="e-v40-modeB-hfdr" class="flow-path" d="M 760 403 L 760 430" stroke="#d97706" stroke-width="1.6" fill="none" marker-end="url(#arr-amber)"/>
+
+<g class="arch-node" data-step="hfdr" data-node-title="HFDR Engine &amp; PID Controller" data-node-role="Combines ROI Mask, HF Cache, and 4K Ref frames to inject high-frequency detail scaled by PID-tuned alpha (α), then downscales into Queue 2." data-node-links="Mode A/B + 4K Ref → PID α Loop → Resize → FIFO Queue 2">
+  <rect x="345" y="430" width="525" height="125" rx="12" fill="rgba(245,158,11,0.05)" stroke="#f59e0b" stroke-width="2"/>
+  <text x="607" y="453" class="t" fill="#d97706" style="font-size:12px">⚡ HFDR Engine</text>
+  <text x="607" y="468" class="xs" fill="#92400e">Output = Processed + α × HF_components</text>
+  <rect x="358" y="476" width="130" height="48" rx="7" class="node" stroke="#d97706"/>
+  <text x="423" y="497" class="t" style="font-size:11px">ROI Mask</text>
+  <text x="423" y="512" class="s" style="font-size:9px">adaptive refresh</text>
+  <path class="flow-path" d="M 488 500 L 508 500" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+  <rect x="508" y="476" width="130" height="48" rx="7" class="node" stroke="#d97706"/>
+  <text x="573" y="497" class="t" style="font-size:11px">HF Cache</text>
+  <text x="573" y="512" class="s" style="font-size:9px">periodic cache</text>
+  <path class="flow-path" d="M 638 500 L 658 500" stroke="#d97706" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+  <rect x="658" y="476" width="145" height="48" rx="7" class="node" stroke="#7c3aed" fill="rgba(124,58,237,0.06)"/>
+  <text x="730" y="497" class="t" style="font-size:11px;fill:#7c3aed">Masked Inject</text>
+  <text x="730" y="512" class="s" style="font-size:9px">α = PID output</text>
+  <path class="flow-path" d="M 607 555 L 607 582" stroke="#52525b" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <rect x="372" y="582" width="458" height="52" rx="8" class="node" stroke="#7c3aed" fill="rgba(124,58,237,0.06)"/>
+  <text x="611" y="605" class="t" fill="#7c3aed">PID Feedback Controller</text>
+  <text x="611" y="621" class="s">FPS + motion + queue → tunes α (HFDR alpha)</text>
+  <path id="e-v40-pid-fb" class="flow-path" d="M 830 608 L 855 608 L 855 500 L 803 500" stroke="#7c3aed" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arr-purple)"/>
+  <text x="864" y="554" class="xs" fill="#7c3aed" transform="rotate(-90 864 554)">α feedback</text>
+  <rect x="380" y="662" width="440" height="45" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="600" y="683" class="t" style="font-size:11px;fill:#475569">Aspect-Preserved Downscale</text>
+  <text x="600" y="698" class="xs">annotated frame pushed → Queue 2</text>
+</g>
+
+<path id="e-v40-inf-q2" class="flow-path" d="M 820 684 L 894 684" stroke="#f59e0b" stroke-width="2.5" fill="none" marker-end="url(#arr-amber)"/>
+<path id="e-v40-q2-pipe" class="flow-path" d="M 965 684 L 985 684 L 985 227 L 1210 227" stroke="#f59e0b" stroke-width="2.5" fill="none" marker-end="url(#arr-amber)"/>
+<text x="975" y="460" class="xs" fill="#92400e" transform="rotate(-90 975 460)">← PULL (FIFO)</text>
+
+<!-- THREAD 3: WRITER -->
+<g class="arch-node" data-step="pipe" data-node-title="FFmpeg Byte Pipe &amp; Upscale" data-node-role="Pipes raw BGR24 frames into FFmpeg stdin, applying upscale, adaptive unsharp, rotation, and watermark filters." data-node-links="FIFO Queue 2 → NVENC H.265 + Audio Mux">
+  <rect x="1210" y="200" width="195" height="58" rx="8" class="node" stroke="#7c3aed"/>
+  <text x="1307" y="225" class="t" fill="#7c3aed">FFmpeg Byte Pipe</text>
+  <text x="1307" y="241" class="s">frame.tobytes() → stdin</text>
+  <text x="1307" y="253" class="xs">rawvideo bgr24</text>
+  <path class="flow-path" d="M 1307 258 L 1307 290" stroke="#52525b" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <rect x="1210" y="290" width="195" height="65" rx="8" class="node" stroke="#d97706"/>
+  <text x="1307" y="314" class="t" fill="#d97706">⚡ FFmpeg Upscale</text>
+  <text x="1307" y="330" class="s">scale + adaptive unsharp</text>
+  <text x="1307" y="346" class="xs">-vf scale,unsharp</text>
+  <rect x="1485" y="200" width="146" height="95" rx="7" fill="rgba(245,158,11,0.06)" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1558" y="220" class="xs" fill="#d97706" style="font-weight:bold;font-size:9px">Filter Chain</text>
+  <text x="1558" y="236" class="xs" fill="#52525b">scale to target res</text>
+  <text x="1558" y="250" class="xs" fill="#52525b">adaptive unsharp</text>
+  <text x="1558" y="264" class="xs" fill="#52525b">transpose (if rotated)</text>
+  <text x="1558" y="278" class="xs" fill="#52525b">watermark drawtext</text>
+  <path class="flow-path" d="M 1405 227 L 1485 227" stroke="#d97706" stroke-width="1" fill="none" stroke-dasharray="3,2" marker-end="url(#arr-amber)"/>
+</g>
+
+<path id="e-v40-up-nvenc" class="flow-path" d="M 1275 355 L 1275 390 L 1167 390 L 1167 425" stroke="#52525b" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+<path id="e-v40-up-audio" class="flow-path" d="M 1340 355 L 1340 390 L 1447 390 L 1447 425" stroke="#e11d48" stroke-width="1.6" fill="none" marker-end="url(#arr-rose)"/>
+<path id="e-v40-audio-bypass" class="flow-path" d="M 123 165 L 123 98 L 1447 98 L 1447 425" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="7,4" fill="none" marker-end="url(#arr-rose)"/>
+<rect x="980" y="91" width="260" height="16" rx="5" fill="#ffffff" stroke="#e11d48" stroke-width="0.8"/>
+<text x="1110" y="103" style="font-size:9.5px;text-anchor:middle;fill:#e11d48;font-weight:bold">Original Audio Stream (bypass)</text>
+
+<g class="arch-node" data-step="encode" data-node-title="NVENC H.265 &amp; Audio Mux" data-node-role="Encodes video on GPU hardware (hevc_nvenc) in parallel with untouched source audio stream muxing." data-node-links="FFmpeg Upscale + Audio Bypass → Final 4K Output">
+  <rect x="1067" y="425" width="200" height="70" rx="8" class="node" stroke="#7c3aed"/>
+  <text x="1167" y="448" class="t" fill="#7c3aed">NVENC H.265</text>
+  <text x="1167" y="464" class="s">hevc_nvenc VBR</text>
+  <text x="1167" y="482" class="xs">GPU hardware encode</text>
+  <rect x="1347" y="425" width="200" height="70" rx="8" class="node" stroke="#e11d48"/>
+  <text x="1447" y="448" class="t" fill="#e11d48">Audio Mux</text>
+  <text x="1447" y="464" class="s">-map 1:a:0 -c:a aac</text>
+  <text x="1447" y="482" class="xs">AV-sync preserved</text>
+</g>
+
+<path id="e-v40-nvenc-out" class="flow-path" d="M 1167 495 L 1167 550 L 1230 550 L 1230 578" stroke="#52525b" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+<path id="e-v40-audio-out" class="flow-path" d="M 1447 495 L 1447 550 L 1280 550 L 1280 578" stroke="#e11d48" stroke-width="1.6" fill="none" marker-end="url(#arr-rose)"/>
+
+<g class="arch-node" data-step="output" data-node-title="Final 4K Output" data-node-role="Completed HEVC tracked video combining HFDR detail recovery and bypassed source audio." data-node-links="NVENC H.265 + Audio Mux → Output Video File">
+  <rect x="1167" y="578" width="280" height="70" rx="8" class="node" stroke="#059669" stroke-width="2.5" fill="rgba(16,185,129,0.07)"/>
+  <text x="1307" y="603" class="t" fill="#059669">✓ Final 4K Output</text>
+  <text x="1307" y="619" class="s">HEVC · Tracked · AV-Sync</text>
+  <text x="1307" y="636" class="xs">Original audio preserved</text>
+</g>
+
+<rect x="1004" y="680" width="606" height="128" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="1307" y="702" style="font-size:12px;text-anchor:middle;font-weight:bold;fill:#1e293b">v4.0 Architecture Summary</text>
+<text x="1307" y="722" style="font-size:9px;text-anchor:middle;fill:#334155">• 3 independent threads decoupled by bounded FIFO queues (Reader · Inference · Writer)</text>
+<text x="1307" y="739" style="font-size:9px;text-anchor:middle;fill:#334155">• Pre-flight recon.py normalises VFR, pixel format, colour space, HDR &amp; interlacing</text>
+<text x="1307" y="756" style="font-size:9px;text-anchor:middle;fill:#334155">• HFDR reinjects detail (Processed + α × HF_components) tuned dynamically by PID</text>
+<text x="1307" y="773" style="font-size:9px;text-anchor:middle;fill:#334155">• Mode A = full-frame HFDR (simple scenes) · Mode B = ROI-masked HFDR (complex)</text>
+<text x="1307" y="790" style="font-size:9px;text-anchor:middle;fill:#334155">• Source audio bypasses inference completely and muxes directly at final encode</text>
+</svg>

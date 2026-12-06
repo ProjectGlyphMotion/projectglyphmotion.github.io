@@ -4734,6 +4734,7 @@
 
         .hero-header {
             position: relative;
+            z-index: 35;
             isolation: isolate;
             padding: 0.45rem 0 0.2rem;
         }
@@ -4767,9 +4768,16 @@
         }
 
         .hero-title {
+            position: relative;
+            z-index: 40;
             display: inline-block;
             padding: 0.08em 0;
             margin-bottom: 0.35rem;
+            line-height: 1.65;
+            cursor: default;
+        }
+
+        .hero-title-gradient {
             background-image:
                 radial-gradient(220px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.62), transparent 62%),
                 linear-gradient(180deg, #fef9c3 0%, #fcd34d 40%, #f59e0b 84%, #d97706 100%);
@@ -4778,8 +4786,6 @@
             -webkit-text-fill-color: transparent;
             color: #f59e0b;
             filter: drop-shadow(0 0 32px rgba(245, 158, 11, 0.44)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.88));
-            line-height: 1.65;
-            cursor: default;
         }
 
         .hero-horizon-rule {
@@ -4858,11 +4864,283 @@
             letter-spacing: 0.025em;
         }
 
+        .hero-title-brand {
+            white-space: nowrap;
+        }
+
+        .hero-title-v5 {
+            position: relative;
+            top: -1.18em;
+            vertical-align: baseline;
+            display: inline-block;
+            margin-left: 0.16em;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.4em;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            z-index: 45;
+        }
+
+        .hero-title-v5-link {
+            display: inline-block;
+            color: #6ee7b7;
+            text-decoration: none;
+            filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.42));
+            transition: color 0.16s ease, filter 0.16s ease, transform 0.16s ease;
+        }
+
+        .hero-title-v5:hover .hero-title-v5-link,
+        .hero-title-v5:focus-within .hero-title-v5-link {
+            color: #a7f3d0;
+            filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.72));
+            transform: translateY(-1px);
+        }
+
+        .hero-v5-popover {
+            position: absolute;
+            top: -10px;
+            left: calc(100% + 14px);
+            right: auto;
+            width: min(295px, calc(100vw - 2rem));
+            padding: 0.85rem 0.95rem;
+            border-radius: 0.9rem;
+            background: linear-gradient(165deg, rgba(16, 20, 28, 0.97), rgba(10, 12, 18, 0.99));
+            border: 1px solid rgba(52, 211, 153, 0.30);
+            box-shadow:
+                0 20px 44px -10px rgba(0, 0, 0, 0.86),
+                0 0 28px -8px rgba(16, 185, 129, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 400;
+            line-height: 1.48;
+            letter-spacing: normal;
+            text-align: left;
+            white-space: normal;
+            color: #cbd5e1;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(-8px) scale(0.97);
+            transform-origin: left top;
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+            z-index: 60;
+        }
+
+        .hero-v5-popover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -18px;
+            width: 18px;
+        }
+
+        .hero-title-v5:hover .hero-v5-popover,
+        .hero-title-v5:focus-within .hero-v5-popover {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(0) scale(1);
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+        }
+
+        .hero-v5-popover-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .hero-v5-popover-kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(148, 163, 184, 0.9);
+        }
+
+        .hero-v5-popover-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            padding: 0.14rem 0.46rem;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.14);
+            box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.34);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+
+        .hero-v5-popover-pill::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            background: #34d399;
+        }
+
+        .hero-v5-popover-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 0.28rem;
+        }
+
+        .hero-v5-popover-desc {
+            font-size: 12px;
+            color: rgba(203, 213, 225, 0.88);
+            margin-bottom: 0.55rem;
+        }
+
+        .hero-v5-popover-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.45rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+        }
+
+        .hero-v5-popover-link {
+            color: #6ee7b7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .hero-v5-popover-link:hover {
+            color: #a7f3d0;
+            text-decoration: underline;
+        }
+
+        /* Minimal two-tone glass version teller badge in gallery cards & expanded modal */
+        .video-version-tag {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: stretch;
+            overflow: hidden;
+            height: 1.82rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.032);
+            box-shadow:
+                0 3px 10px rgba(0, 0, 0, 0.24),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            white-space: nowrap;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .video-version-prefix {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 0.54rem 0 0.62rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 500;
+            color: rgba(203, 213, 225, 0.82);
+            letter-spacing: 0.01em;
+            border-right: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .video-version-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 0.56rem 0 0.48rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.69rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .video-version-tag.ver-v50 .video-version-num {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+        }
+
+        .video-version-tag.ver-v45 .video-version-num {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+        }
+
+        .video-version-tag.ver-v42 .video-version-num,
+        .video-version-tag.ver-v40 .video-version-num {
+            background: rgba(168, 85, 247, 0.18);
+            color: #d8b4fe;
+        }
+
+        .video-version-tag.ver-v3x .video-version-num {
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+        }
+
+        .video-version-tag.ver-v2x .video-version-num {
+            background: rgba(6, 182, 212, 0.18);
+            color: #67e8f9;
+        }
+
+        .video-version-tag.ver-v1x .video-version-num {
+            background: rgba(148, 163, 184, 0.15);
+            color: #cbd5e1;
+        }
+
+        #infoModalActionButtons .video-version-tag {
+            height: 2.08rem;
+        }
+
+        #infoModalActionButtons .video-version-prefix {
+            padding: 0 0.65rem 0 0.75rem;
+            font-size: 0.72rem;
+        }
+
+        #infoModalActionButtons .video-version-num {
+            padding: 0 0.68rem 0 0.58rem;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 1279px) {
+            .hero-v5-popover {
+                top: calc(100% + 10px);
+                left: auto;
+                right: -6px;
+                transform: translateY(8px) scale(0.97);
+                transform-origin: top right;
+            }
+
+            .hero-v5-popover::before {
+                top: -14px;
+                bottom: auto;
+                left: 0;
+                right: 0;
+                width: auto;
+                height: 14px;
+            }
+
+            .hero-title-v5:hover .hero-v5-popover,
+            .hero-title-v5:focus-within .hero-v5-popover {
+                transform: translateY(0) scale(1);
+            }
+        }
+
         @media (max-width: 767px) {
             .hero-title {
                 line-height: 1.58 !important;
                 margin-top: 0;
                 margin-bottom: 0.15rem;
+            }
+
+            .video-version-tag,
+            #infoModalActionButtons .video-version-tag {
+                margin-left: 0;
             }
         }
 
@@ -4899,6 +5177,20 @@
             .hero-subtitle-accent {
                 padding: 0.06rem 0.36rem;
                 font-size: 0.59rem;
+            }
+
+            .video-version-tag {
+                height: 1.66rem;
+            }
+
+            .video-version-prefix {
+                padding: 0 0.44rem 0 0.52rem;
+                font-size: 0.6rem;
+            }
+
+            .video-version-num {
+                padding: 0 0.46rem 0 0.4rem;
+                font-size: 0.62rem;
             }
 
             .hero-status-strip {
@@ -7224,9 +7516,7 @@
 
 <body class="min-h-screen">
 
-    <!-- ========================================================================== -->
     <!-- 01. BACKGROUND LAYERS & PROGRESS BARS                                      -->
-    <!-- ========================================================================== -->
     <div class="bg-glow-main"></div>
     <div class="bg-mesh"></div>
     <div class="scanlines"></div>
@@ -7234,16 +7524,28 @@
     <div id="deleteProgressBar" class="progress-bar"></div>
     <div id="uploadProgressBar" class="progress-bar"></div>
 
-    <!-- ========================================================================== -->
     <!-- 02. MAIN CONTENT CONTAINER & HERO HEADER                                   -->
-    <!-- ========================================================================== -->
     <div id="mainContentCard"
         class="container mx-auto max-w-full content-card p-4 sm:p-6 md:p-8 shadow-2xl relative z-10 viewport-layout"
         style="border-radius: 0; border-left: none; border-right: none;">
         <!-- Hero Header Section -->
         <header class="hero-header mb-5 text-center relative">
             <h1 class="hero-title font-retro text-3xl sm:text-4xl md:text-5xl lg:text-[46px] md:leading-[1.6]">
-                Project<br class="md:hidden" /><span class="md:ml-6">GlyphMotion</span>
+                <span class="hero-title-gradient">Project</span><br class="md:hidden" /><span class="md:ml-6 hero-title-brand"><span class="hero-title-gradient">GlyphMotion</span><sup class="hero-title-v5">
+                    <a href="changelogs.html#release-v5-0" class="hero-title-v5-link" aria-describedby="heroV5Popover">V5</a>
+                    <span id="heroV5Popover" class="hero-v5-popover" role="tooltip">
+                        <span class="hero-v5-popover-head">
+                            <span class="hero-v5-popover-kicker">Current Tracker</span>
+                            <span class="hero-v5-popover-pill">Version 5.0</span>
+                        </span>
+                        <span class="hero-v5-popover-title block">GlyphMotion v5 Relational MOT</span>
+                        <span class="hero-v5-popover-desc block">Zero-extra-NN stride-8 P3+HSV descriptor, Witness-Gossip identity stitching, adaptive ~480p GMC, QUBO occlusion solver &amp; 3-stage hard-cut recovery.</span>
+                        <span class="hero-v5-popover-foot">
+                            <a href="changelogs.html#release-v5-0" class="hero-v5-popover-link">v5.0 Changelogs →</a>
+                            <a href="documentation.html#architecture-maps" class="hero-v5-popover-link">Architecture Map →</a>
+                        </span>
+                    </span>
+                </sup></span>
             </h1>
             <div class="hero-horizon-rule" aria-hidden="true"></div>
             <div class="flex justify-center">
@@ -7675,9 +7977,7 @@
             </div>
         </nav>
 
-        <!-- ========================================================================== -->
         <!-- LEGACY INPUT BRIDGE (Hidden — maintains state & DOM events for JS bridge)  -->
-        <!-- ========================================================================== -->
         <section class="input-section input-section-legacy sr-only" aria-hidden="true"
             style="display: none !important;">
             <input type="url" id="videoUrl" name="videoUrl" oninput="document.getElementById('videoFile').value = '';">
@@ -7766,9 +8066,7 @@
             </div>
         </section>
 
-        <!-- ========================================================================== -->
         <!-- 04. BOTTOM-DOCKED INPUT BAR                                                -->
-        <!-- ========================================================================== -->
         <div class="bottom-input-bar" id="bottomInputBar">
             <div class="bottom-input-bar-inner">
                 <div class="bar-liquid-chrome" aria-hidden="true">
@@ -7996,9 +8294,7 @@
             </div>
         </div>
     </div>
-    <!-- ========================================================================== -->
     <!-- 05. MODALS, POPUPS & TOAST NOTIFICATIONS                                   -->
-    <!-- ========================================================================== -->
     <div id="confirmationModal"
         class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-[10020] hidden">
         <div id="confirmationModalContent"
@@ -8055,9 +8351,7 @@
 
 
     <script>
-        // ==========================================================================
         // PROJECT GLYPHMOTION — MAIN JAVASCRIPT LOGIC
-        // ==========================================================================
         // TABLE OF CONTENTS:
         // 01. DOM REFERENCES & ELEMENT CACHE
         // 02. GLOBAL STATE VARIABLES & CONSTANTS
@@ -8072,11 +8366,8 @@
         // 11. INITIALIZATION & EVENT LISTENERS
         // 12. BOTTOM-DOCKED INPUT BAR BRIDGE
         // 13. PWA SERVICE WORKER & INSTALL PROMPT
-        // ==========================================================================
 
-        // ==========================================================================
         // 01. DOM REFERENCES & ELEMENT CACHE
-        // ==========================================================================
         const videoUrlInput = document.getElementById('videoUrl');
         const videoFileInput = document.getElementById('videoFile');
         const videoFileDropZone = document.getElementById('videoFileDropZone');
@@ -8149,9 +8440,7 @@
         const roiVideoFrame = document.querySelector('.roi-video-frame');
 
 
-        // ==========================================================================
         // 02. GLOBAL STATE VARIABLES & CONSTANTS
-        // ==========================================================================
         let isAdminLoggedIn = false; // State to track admin login status
         let loggedInUsername = '';
         let isAdminMaster = false; // New state to track if the logged in user is a master admin
@@ -8171,9 +8460,7 @@
         let deleteQueueRunning = false;
         const CANCELLED_STATUS_SUPPRESS_WINDOW_MS = 20000;
 
-        // ==========================================================================
         // 03. IDENTITY & AUTHENTICATION HELPERS
-        // ==========================================================================
         function getOrCreateClientId() {
             const existing = sessionStorage.getItem('glyphClientId');
             if (existing && /^[A-Za-z0-9._-]{8,96}$/.test(existing)) {
@@ -8593,7 +8880,7 @@
         const POLLING_INTERVAL_STATUS_FALLBACK = 1200; // Fast fallback while SSE is disconnected
         const STATUS_SSE_RECONNECT_DELAY_MS = 650; // Fast retry to restore instant online recovery
 
-        // --- AUTO-DETECT LOCAL DEVELOPMENT vs PRODUCTION ---
+        // AUTO-DETECT LOCAL DEVELOPMENT vs PRODUCTION
         // Force production backend on deployed project domains; allow file:// and LAN for local dev.
         const _host = (window.location.hostname || '').toLowerCase();
         const IS_PRODUCTION_DOMAIN = (
@@ -9450,12 +9737,94 @@
             });
         }
 
+        const VIDEO_VERSION_BADGE_MAP = Object.freeze({
+            'v5.0': { tag: 'v5.0', shortTag: 'v5', badgeClass: 'ver-v50', title: 'Engine v5.0 — Witness-Gossip & Relational MOT' },
+            'v4.5': { tag: 'v4.5', shortTag: 'v4.5', badgeClass: 'ver-v45', title: 'Engine v4.5 — 5-Stage Async Pipeline' },
+            'v4.2': { tag: 'v4.2', shortTag: 'v4.2', badgeClass: 'ver-v42', title: 'Engine v4.2 — Security & Unified Queue Wave' },
+            'v4.0': { tag: 'v4.0', shortTag: 'v4', badgeClass: 'ver-v40', title: 'Engine v4.0 — Next-Gen Adaptive Core' },
+            'v3.2': { tag: 'v3.2', shortTag: 'v3.2', badgeClass: 'ver-v3x', title: 'Engine v3.2 — Realtime Reliability Wave' },
+            'v3.1': { tag: 'v3.1', shortTag: 'v3.1', badgeClass: 'ver-v3x', title: 'Engine v3.1 — Visual Overhaul' },
+            'v2.0': { tag: 'v2.0', shortTag: 'v2', badgeClass: 'ver-v2x', title: 'Engine v2.0 — Playground & ROI Era' },
+            'v1.1': { tag: 'v1.1', shortTag: 'v1.1', badgeClass: 'ver-v1x', title: 'Engine v1.1 — Backend Open Source' },
+            'v1.0': { tag: 'v1.0', shortTag: 'v1', badgeClass: 'ver-v1x', title: 'Engine v1.0 — Public Launch' }
+        });
+
+        const VIDEO_VERSION_EPOCH_CUTOFFS = [
+            [Date.parse('2026-12-05T21:30:00+05:30'), 'v5.0'],
+            [Date.parse('2026-11-20T13:30:00+05:30'), 'v4.5'],
+            [Date.parse('2026-04-17T02:00:00+05:30'), 'v4.2'],
+            [Date.parse('2026-03-21T00:00:00+05:30'), 'v4.0'],
+            [Date.parse('2026-03-01T00:00:00+05:30'), 'v3.2'],
+            [Date.parse('2026-02-01T00:00:00+05:30'), 'v3.1'],
+            [Date.parse('2026-01-01T00:00:00+05:30'), 'v2.0'],
+            [Date.parse('2025-07-01T00:00:00+05:30'), 'v1.1']
+        ];
+
+        function normalizeVideoVersionTag(rawValue) {
+            if (rawValue === null || rawValue === undefined) return null;
+            const s = String(rawValue).trim().toLowerCase();
+            if (!s) return null;
+            if (s.includes('5.0') || /^v?5\b/.test(s)) return 'v5.0';
+            if (s.includes('4.5') || s === 'off' || s === 'disabled') return 'v4.5';
+            if (s.includes('4.2')) return 'v4.2';
+            if (s.includes('4.0') || /^v?4\b/.test(s)) return 'v4.0';
+            if (s.includes('3.2')) return 'v3.2';
+            if (s.includes('3.1') || /^v?3\b/.test(s)) return 'v3.1';
+            if (s.includes('2.0') || /^v?2\b/.test(s)) return 'v2.0';
+            if (s.includes('1.1')) return 'v1.1';
+            if (s.includes('1.0') || /^v?1\b/.test(s)) return 'v1.0';
+            return null;
+        }
+
+        function classifyVideoCardVersion(video) {
+            if (video && typeof video === 'object') {
+                const rawTag = video.engineVersion ?? video.Engine_Version ?? video.engine_version ?? video.engineEpoch ?? video.engine_epoch;
+                const normalized = normalizeVideoVersionTag(rawTag);
+                if (normalized && VIDEO_VERSION_BADGE_MAP[normalized]) return VIDEO_VERSION_BADGE_MAP[normalized];
+
+                const profileRaw = video.v5Profile ?? video.V5_Profile ?? video.v5_profile;
+                if (profileRaw !== undefined && profileRaw !== null && String(profileRaw).trim() !== '') {
+                    const profTag = normalizeVideoVersionTag(profileRaw) || 'v5.0';
+                    if (VIDEO_VERSION_BADGE_MAP[profTag]) return VIDEO_VERSION_BADGE_MAP[profTag];
+                }
+
+                if (typeof video.v5_enabled === 'boolean') {
+                    return VIDEO_VERSION_BADGE_MAP[video.v5_enabled ? 'v5.0' : 'v4.5'];
+                }
+                if (typeof video.v5Enabled === 'boolean') {
+                    return VIDEO_VERSION_BADGE_MAP[video.v5Enabled ? 'v5.0' : 'v4.5'];
+                }
+
+                const rawTs = video.timestamp ?? video.createdAt ?? video.created_at;
+                let ms = NaN;
+                if (typeof rawTs === 'number' && Number.isFinite(rawTs)) {
+                    ms = rawTs < 1e12 ? rawTs * 1000 : rawTs;
+                } else if (typeof rawTs === 'string' && rawTs.trim()) {
+                    const numTs = Number(rawTs);
+                    ms = Number.isFinite(numTs) ? (numTs < 1e12 ? numTs * 1000 : numTs) : Date.parse(rawTs);
+                }
+                if (Number.isFinite(ms)) {
+                    for (const [cutoffMs, tag] of VIDEO_VERSION_EPOCH_CUTOFFS) {
+                        if (ms >= cutoffMs) return VIDEO_VERSION_BADGE_MAP[tag];
+                    }
+                    return VIDEO_VERSION_BADGE_MAP['v1.0'];
+                }
+            }
+            return VIDEO_VERSION_BADGE_MAP['v1.0'];
+        }
+
+        function buildVersionTellerHtml(versionMeta) {
+            return `<span class="video-version-tag ${versionMeta.badgeClass}" title="${versionMeta.title}"><span class="video-version-prefix">Tracker version</span><span class="video-version-num">${versionMeta.shortTag}</span></span>`;
+        }
+
         function createVideoCardNode(video, cardIndex) {
             const resolvedFileId = resolveDriveFileId(video.googleDriveFileId, video.embedUrl, video.downloadUrl);
+            const versionMeta = classifyVideoCardVersion(video);
             const videoCardId = `video-${resolvedFileId || `${video.timestamp || Date.now()}`}`;
             const videoCard = document.createElement('div');
             videoCard.className = 'video-card glass-effect p-4 rounded-2xl shadow-sm flex flex-col';
             videoCard.style.setProperty('--card-i', String(Math.min(cardIndex, 9)));
+            videoCard.dataset.engineVersion = versionMeta.tag;
             videoCard.id = videoCardId;
 
             videoCard.innerHTML = `
@@ -9495,6 +9864,7 @@
                         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15"/><path d="M18 6.5V18a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18V6.5"/><rect x="7" y="7" width="10" height="12" rx="1.5" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M9.5 6.5V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7"/></svg>
                         <span>Delete</span>
                     </button>` : ''}
+                    ${buildVersionTellerHtml(versionMeta)}
                 </div>
             `;
             const cardThumbnailImg = videoCard.querySelector('img[data-drive-file-id]');
@@ -10403,6 +10773,14 @@
             /* Attach click listener to the newly created thumbnail in the modal */
             infoModalVideoContainer.querySelector('.video-thumbnail-placeholder').addEventListener('click', handleThumbnailClick);
 
+            const matchedVideo = Array.isArray(lastFetchedVideos)
+                ? lastFetchedVideos.find(v =>
+                    (resolveDriveFileId(v?.googleDriveFileId, v?.embedUrl, v?.downloadUrl) || '') === (resolvedFileId || '') ||
+                    ((v?.commitSha || '') && (v?.commitSha || '') === (commitSha || ''))
+                )
+                : null;
+            const modalVersionMeta = classifyVideoCardVersion(matchedVideo || { commitSha });
+
             /* Add action buttons to the modal */
             const downloadButton = document.createElement('a');
             downloadButton.href = downloadUrl || embedUrl;
@@ -10426,12 +10804,6 @@
                 deleteButton.dataset.fileId = fileId;
                 deleteButton.dataset.commitSha = commitSha || '';
                 deleteButton.dataset.videoTitle = videoTitle;
-                const matchedVideo = Array.isArray(lastFetchedVideos)
-                    ? lastFetchedVideos.find(v =>
-                        (resolveDriveFileId(v?.googleDriveFileId, v?.embedUrl, v?.downloadUrl) || '') === (fileId || '') ||
-                        ((v?.commitSha || '') && (v?.commitSha || '') === (commitSha || ''))
-                    )
-                    : null;
                 deleteButton.dataset.videoTimestamp = matchedVideo?.timestamp || '';
                 /* Since timestamp isn't directly available here, we omit data-upload-date */
                 deleteButton.addEventListener('click', (event) => {
@@ -10453,6 +10825,7 @@
                 });
                 infoModalActionButtons.appendChild(deleteButton);
             }
+            infoModalActionButtons.insertAdjacentHTML('beforeend', buildVersionTellerHtml(modalVersionMeta));
 
 
             /* Fetch commit details if SHA exists */
@@ -10766,9 +11139,7 @@
             }
         });
 
-        // ==========================================
         // ROI (Region of Interest) Selection Logic
-        // ==========================================
 
         // Handle video file selection for ROI preview
         function handleVideoFileChange(input) {
@@ -10900,7 +11271,7 @@
             roiCanvasContainer.classList.add('show');
             roiNoPreview.classList.add('hidden');
 
-            // --- Note: We no longer automatically cancel existing preview sessions ---
+            // Note: We no longer automatically cancel existing preview sessions
             // We keep the preview session alive to ensure it persists if the user toggles ROI.
             // Only manual clear/new video input triggers a cancel.
 
@@ -11273,7 +11644,7 @@
                 document.getElementById('fileNameDisplay').textContent = 'No file chosen';
                 currentVideoFile = null;
 
-                // --- Only clear previewSessionId if URL is fundamentally changed ---
+                // Only clear previewSessionId if URL is fundamentally changed
                 // We keep the old session for a bit just in case user is fixing a typo.
                 // But for now, reset on clear/change is safer to prevent conflict.
                 if (previewSessionId) {
@@ -11880,7 +12251,7 @@
                     window.location.reload();
                 });
 
-                // --- CRITICAL FIX FOR CUSTOM DOMAINS ---
+                // CRITICAL FIX FOR CUSTOM DOMAINS
                 // When using a custom domain (e.g., projectglyphmotion.studio),
                 // the service worker and manifest should be referenced from the root (/)
                 // of your domain, NOT with the GitHub project path.
@@ -12039,9 +12410,7 @@
             });
         })();
 
-        // ==========================================================================
         // 12. BOTTOM-DOCKED INPUT BAR BRIDGE
-        // ==========================================================================
         (function initBottomInputBar() {
             const barUrl = document.getElementById('barVideoUrl');
             const barFileInput = document.getElementById('barVideoFile');
@@ -12095,14 +12464,14 @@
 
             if (!barUrl || !barTrackBtn) return;
 
-            // --- Check if video is attached ---
+            // Check if video is attached
             const hasVideoInput = () => {
                 return (barUrl.value && barUrl.value.trim().length > 0) ||
                     (barFileIndicator && barFileIndicator.classList.contains('has-file')) ||
                     !!currentVideoFile;
             };
 
-            // --- Update ROI state based on video ---
+            // Update ROI state based on video
             const updateRoiState = () => {
                 if (!barRoiNoVideoState || !roiActiveState) return;
                 const hasVid = hasVideoInput();
@@ -12126,7 +12495,7 @@
                 }
             };
 
-            // --- Sync URL input ---
+            // Sync URL input
             let urlTimeout;
             barUrl.addEventListener('input', () => {
                 if (videoUrlInput) videoUrlInput.value = barUrl.value;
@@ -12168,7 +12537,7 @@
                 }, 800);
             });
 
-            // --- File input ---
+            // File input
             if (barFileInput) {
                 barFileInput.addEventListener('change', (e) => {
                     const file = e.target.files && e.target.files[0];
@@ -12182,7 +12551,7 @@
                 });
             }
 
-            // --- Clear file ---
+            // Clear file
             if (barFileClear) {
                 barFileClear.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -12195,7 +12564,7 @@
                 });
             }
 
-            // --- Track button ---
+            // Track button
             barTrackBtn.addEventListener('click', () => {
                 if (videoUrlInput) videoUrlInput.value = barUrl.value;
                 if (trackButton) trackButton.click();
@@ -12228,14 +12597,14 @@
                 }
             });
 
-            // --- Cancel button ---
+            // Cancel button
             if (barCancelBtn) {
                 barCancelBtn.addEventListener('click', () => {
                     if (cancelProcessingButton) cancelProcessingButton.click();
                 });
             }
 
-            // --- ROI toggle ---
+            // ROI toggle
             if (barRoiToggleBtn && barRoiExpand) {
                 barRoiToggleBtn.addEventListener('click', () => {
                     const isExpanded = barRoiExpand.classList.contains('expanded');
@@ -12258,7 +12627,7 @@
 
             const barStatusRow = document.getElementById('barStatusRow');
 
-            // --- Sync state from legacy to bar (dirty-checked so idle ticks trigger zero reflows) ---
+            // Sync state from legacy to bar (dirty-checked so idle ticks trigger zero reflows)
             const barQueueInfoEl = document.getElementById('barQueueInfo');
             const barQueueTooltipEl = document.getElementById('barQueueTooltip');
             const trackLabelEl = trackButton ? trackButton.querySelector('.track-button-content span') : null;
@@ -12383,7 +12752,7 @@
             updateBarState();
             updateRoiState();
 
-            // --- Drag & drop ---
+            // Drag & drop
             barUrl.addEventListener('dragover', (e) => { e.preventDefault(); });
             barUrl.addEventListener('dragleave', () => { });
             barUrl.addEventListener('drop', (e) => {
@@ -12400,7 +12769,7 @@
                 }
             });
 
-            // --- Tooltip toggling for info dots AND frame label ---
+            // Tooltip toggling for info dots AND frame label
             const tooltipEls = document.querySelectorAll('.bar-info-dot, .bar-frame-label');
             tooltipEls.forEach(btn => {
                 btn.addEventListener('click', function () {
@@ -12416,9 +12785,7 @@
             });
         })();
 
-        // ==========================================================================
         // 13. LIQUID GLASS SPECULAR SHEEN, SLIDING NAV, PROGRESS & HAPTICS
-        // ==========================================================================
         (function initLiquidGlassUI() {
             const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
@@ -12622,9 +12989,7 @@
             }
         })();
 
-        // ==========================================================================
         // 14. VIEWPORT DEBUG PANEL (Ctrl+Shift+D)
-        // ==========================================================================
         const debugDiv = document.createElement('div');
         debugDiv.id = 'viewport-debug';
         debugDiv.style.cssText = `

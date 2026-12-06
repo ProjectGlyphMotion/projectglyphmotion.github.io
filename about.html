@@ -47,12 +47,23 @@
             transition: transform 0.36s var(--ease-hover), opacity 0.26s ease;
         }
 
+        .about-main {
+            padding-top: 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .about-main {
+                padding-top: 2rem;
+            }
+        }
+
         /* Apple Liquid Glass Hero & Nav Rail */
         .hero-header {
             position: relative;
+            z-index: 35;
             isolation: isolate;
-            padding: 0.4rem 0 0.65rem;
-            margin-bottom: 3.5rem;
+            padding: 0.15rem 0 0.45rem;
+            margin-bottom: 2.25rem;
         }
 
         .hero-header::before {
@@ -71,7 +82,13 @@
         }
 
         .hero-title {
+            position: relative;
+            z-index: 40;
             display: inline-block;
+            cursor: default;
+        }
+
+        .hero-title-gradient {
             background-image:
                 radial-gradient(220px circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.65), transparent 62%),
                 linear-gradient(180deg, #fef9c3 0%, #fcd34d 40%, #f59e0b 84%, #d97706 100%);
@@ -80,7 +97,187 @@
             -webkit-text-fill-color: transparent;
             color: #f59e0b;
             filter: drop-shadow(0 0 28px rgba(245, 158, 11, 0.38)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
-            cursor: default;
+        }
+
+        .hero-title-brand {
+            white-space: nowrap;
+        }
+
+        .hero-title-v5 {
+            position: relative;
+            top: -1.18em;
+            vertical-align: baseline;
+            display: inline-block;
+            margin-left: 0.16em;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.4em;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            text-decoration: none;
+            z-index: 45;
+        }
+
+        .hero-title-v5-link {
+            display: inline-block;
+            color: #6ee7b7;
+            text-decoration: none;
+            filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.42));
+            transition: color 0.16s ease, filter 0.16s ease, transform 0.16s ease;
+        }
+
+        .hero-title-v5:hover .hero-title-v5-link,
+        .hero-title-v5:focus-within .hero-title-v5-link {
+            color: #a7f3d0;
+            filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.72));
+            transform: translateY(-1px);
+        }
+
+        .hero-v5-popover {
+            position: absolute;
+            top: -10px;
+            left: calc(100% + 14px);
+            right: auto;
+            width: min(295px, calc(100vw - 2rem));
+            padding: 0.85rem 0.95rem;
+            border-radius: 0.9rem;
+            background: linear-gradient(165deg, rgba(16, 20, 28, 0.97), rgba(10, 12, 18, 0.99));
+            border: 1px solid rgba(52, 211, 153, 0.30);
+            box-shadow:
+                0 20px 44px -10px rgba(0, 0, 0, 0.86),
+                0 0 28px -8px rgba(16, 185, 129, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 400;
+            line-height: 1.48;
+            letter-spacing: normal;
+            text-align: left;
+            white-space: normal;
+            color: #cbd5e1;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateX(-8px) scale(0.97);
+            transform-origin: left top;
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+            z-index: 60;
+        }
+
+        .hero-v5-popover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -18px;
+            width: 18px;
+        }
+
+        .hero-title-v5:hover .hero-v5-popover,
+        .hero-title-v5:focus-within .hero-v5-popover {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(0) scale(1);
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+        }
+
+        .hero-v5-popover-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .hero-v5-popover-kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(148, 163, 184, 0.9);
+        }
+
+        .hero-v5-popover-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            padding: 0.14rem 0.46rem;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.14);
+            box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.34);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #6ee7b7;
+        }
+
+        .hero-v5-popover-pill::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            background: #34d399;
+        }
+
+        .hero-v5-popover-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 0.28rem;
+        }
+
+        .hero-v5-popover-desc {
+            font-size: 12px;
+            color: rgba(203, 213, 225, 0.88);
+            margin-bottom: 0.55rem;
+        }
+
+        .hero-v5-popover-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.45rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+        }
+
+        .hero-v5-popover-link {
+            color: #6ee7b7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .hero-v5-popover-link:hover {
+            color: #a7f3d0;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1279px) {
+            .hero-v5-popover {
+                top: calc(100% + 10px);
+                left: auto;
+                right: -6px;
+                transform: translateY(8px) scale(0.97);
+                transform-origin: top right;
+            }
+
+            .hero-v5-popover::before {
+                top: -14px;
+                bottom: auto;
+                left: 0;
+                right: 0;
+                width: auto;
+                height: 14px;
+            }
+
+            .hero-title-v5:hover .hero-v5-popover,
+            .hero-title-v5:focus-within .hero-v5-popover {
+                transform: translateY(0) scale(1);
+            }
         }
 
         .hero-horizon-rule {
@@ -2589,17 +2786,31 @@
     <div class="bg-mesh"></div>
     <div class="scanlines"></div>
 
-    <main class="relative z-10 max-w-[100rem] mx-auto px-4 md:px-8 pt-12 md:pt-20 pb-12">
+    <main class="relative z-10 max-w-[100rem] mx-auto px-4 md:px-8 pb-12 about-main">
 
         <!-- Header -->
-        <header class="hero-header flex flex-col items-center justify-center text-center relative z-10 gs-reveal">
+        <header class="hero-header flex flex-col items-center justify-center text-center relative gs-reveal">
             <h2
                 class="text-zinc-500 font-mono font-bold uppercase tracking-[0.4em] text-xs sm:text-sm mb-3 flex items-center gap-3">
                 <span class="w-8 h-px bg-zinc-700"></span> About <span class="w-8 h-px bg-zinc-700"></span>
             </h2>
             <h1
                 class="hero-title font-retro text-3xl sm:text-4xl md:text-5xl lg:text-[46px] md:leading-[1.6] mb-2">
-                Project<br class="md:hidden" /><span class="md:ml-6">GlyphMotion</span>
+                <span class="hero-title-gradient">Project</span><br class="md:hidden" /><span class="md:ml-6 hero-title-brand"><span class="hero-title-gradient">GlyphMotion</span><sup class="hero-title-v5">
+                    <a href="changelogs.html#release-v5-0" class="hero-title-v5-link" aria-describedby="heroV5Popover">V5</a>
+                    <span id="heroV5Popover" class="hero-v5-popover" role="tooltip">
+                        <span class="hero-v5-popover-head">
+                            <span class="hero-v5-popover-kicker">Current Tracker</span>
+                            <span class="hero-v5-popover-pill">Version 5.0</span>
+                        </span>
+                        <span class="hero-v5-popover-title block">GlyphMotion v5 Relational MOT</span>
+                        <span class="hero-v5-popover-desc block">Zero-extra-NN stride-8 P3+HSV descriptor, Witness-Gossip identity stitching, adaptive ~480p GMC, QUBO occlusion solver &amp; 3-stage hard-cut recovery. Released Dec 6, 2026.</span>
+                        <span class="hero-v5-popover-foot">
+                            <a href="changelogs.html#release-v5-0" class="hero-v5-popover-link">v5.0 Changelogs →</a>
+                            <a href="documentation.html#architecture-maps" class="hero-v5-popover-link">Architecture Map →</a>
+                        </span>
+                    </span>
+                </sup></span>
             </h1>
             <div class="hero-horizon-rule" aria-hidden="true"></div>
             <p class="hero-subtitle-pill">
@@ -2609,7 +2820,7 @@
                     <circle cx="12" cy="8.2" r="0.85" fill="currentColor" stroke="none"/>
                 </svg>
                 <span>Two Builders &amp; the Open-Source Engine</span>
-                <span class="hero-subtitle-accent">v4.5 Epoch</span>
+                <span class="hero-subtitle-accent">v5.0 Epoch &middot; Dec 6, 2026</span>
             </p>
 
             <!-- APPLE LIQUID GLASS NAV RAIL -->
@@ -2659,9 +2870,7 @@
             </nav>
         </header>
 
-        <!-- =========================================================== -->
         <!--                   THE ARCHITECTS                            -->
-        <!-- =========================================================== -->
         <section class="mb-16 gs-reveal">
             <div class="flex items-center gap-3 mb-8">
                 <div
@@ -2876,23 +3085,21 @@
             <div class="about-card p-5 md:p-6 gs-card">
                 <div class="flex items-center gap-2 mb-2">
                     <i data-lucide="workflow" class="w-4 h-4 text-cyan-400"></i>
-                    <h3 class="text-white font-outfit text-base md:text-lg font-semibold">v4.5 Bounded-Queue Pipeline Anatomy (6 Stages)
+                    <h3 class="text-white font-outfit text-base md:text-lg font-semibold">v5.0 Bounded-Queue &amp; Relational MOT Anatomy (6 Stages)
                     </h3>
                 </div>
                 <div class="pipeline-anatomy">
                     <div class="anatomy-step"><span class="num">01</span>NVDEC Decode</div>
-                    <div class="anatomy-step"><span class="num">02</span>Batch-8 FP16</div>
-                    <div class="anatomy-step"><span class="num">03</span>TrackTrack-Fast</div>
-                    <div class="anatomy-step"><span class="num">04</span>Adaptive HFDR</div>
-                    <div class="anatomy-step"><span class="num">05</span>NVENC p4 Pipe</div>
-                    <div class="anatomy-step"><span class="num">06</span>Audio Mux</div>
+                    <div class="anatomy-step"><span class="num">02</span>Batch-8 FP16 + P3</div>
+                    <div class="anatomy-step"><span class="num">03</span>Witness Gossip + QUBO</div>
+                    <div class="anatomy-step"><span class="num">04</span>~480p GMC &amp; Hard-Cut</div>
+                    <div class="anatomy-step"><span class="num">05</span>Adaptive HFDR</div>
+                    <div class="anatomy-step"><span class="num">06</span>NVENC p4 + Audio</div>
                 </div>
             </div>
         </section>
 
-        <!-- =========================================================== -->
         <!--                    THE ORIGIN TEA ☕                         -->
-        <!-- =========================================================== -->
         <section class="mb-10 gs-reveal origin-story">
             <div class="flex items-start gap-3 mb-8">
                 <div
@@ -2916,7 +3123,7 @@
                 <div class="origin-kpi-grid">
                     <div class="origin-kpi hover-target">
                         <div class="origin-kpi-label">Timeline Chapters</div>
-                        <div class="origin-kpi-value">10+ major phases</div>
+                        <div class="origin-kpi-value">11+ major phases</div>
                     </div>
                     <div class="origin-kpi hover-target">
                         <div class="origin-kpi-label">Core Builds</div>
@@ -3520,6 +3727,81 @@
                         </div>
                     </div>
 
+                    <!-- Chapter 11: Engine v5.0 Zero-Extra-NN Relational MOT -->
+                    <div class="relative gs-card timeline-entry">
+                        <div class="timeline-dot"></div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-[10px] font-mono font-bold uppercase tracking-widest">
+                                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Chapter 11 — Engine v5.0
+                                </div>
+                                <span class="chapter-date-pill">Dec 5 &ndash; 6, 2026 &middot; v5.0 Flagship Launch</span>
+                            </div>
+                            <h3 class="font-outfit text-lg md:text-xl font-bold text-white mb-3">v5.0: Why Teaching the
+                                Tracker to Remember Changed Everything</h3>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-3 font-outfit">
+                                v4.5 proved two student laptops could push <strong class="text-white">90+ FPS</strong> and
+                                near-lossless VMAF. Yet one stubborn flaw kept breaking real-world edits: <strong class="text-white">memory</strong>.
+                                The moment people crossed tightly in a crowd, dipped behind a pillar, or hit a sudden movie-trailer
+                                cut with different zoom and color grading, frame-by-frame kinematics lost track of who was who.
+                                On <strong class="text-white">Dec 6, 2026</strong>, <strong class="text-emerald-400">Engine v5.0</strong>
+                                solved that bottleneck without surrendering a single megabyte to bloat &mdash; integrated cleanly inside
+                                standalone <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px] text-amber-400">ot.py</code>
+                                with zero extra folders and zero external ReID neural networks.
+                            </p>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-3 font-outfit">
+                                The breakthrough is <strong class="text-white">Surgical Intervention + Feature Reuse</strong>. Instead of
+                                bolting on a heavyweight second ReID backbone (like OSNet) or burning compute on easy frames,
+                                v5.0 hooks YOLOv8m's own stride-8 <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px] text-emerald-400">P3</code>
+                                feature map fused with a 16-bin HSV color cue (<span class="text-white font-semibold">784-dim L2 descriptor</span>),
+                                freezes descriptor updates whenever boxes collide (<code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px]">IoU &ge; 0.25</code>),
+                                and stays completely silent during clean continuous shots so simple motion runs at full speed.
+                            </p>
+
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                                <div class="p-3 rounded-lg bg-[#070709] border border-emerald-500/20 text-center">
+                                    <div class="text-emerald-400 font-mono font-bold text-xl">0 Extra NN</div>
+                                    <div class="text-zinc-500 text-[10px] font-mono uppercase mt-1">-52 MB Peak VRAM</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-[#070709] border border-amber-500/20 text-center">
+                                    <div class="text-amber-400 font-mono font-bold text-xl">70&ndash;74</div>
+                                    <div class="text-zinc-500 text-[10px] font-mono uppercase mt-1">1080p Pass 1 FPS</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-[#070709] border border-cyan-500/20 text-center">
+                                    <div class="text-cyan-400 font-mono font-bold text-xl">102&ndash;162</div>
+                                    <div class="text-zinc-500 text-[10px] font-mono uppercase mt-1">1080p Pass 2 FPS</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-[#070709] border border-purple-500/20 text-center">
+                                    <div class="text-purple-400 font-mono font-bold text-xl">3-Stage</div>
+                                    <div class="text-zinc-500 text-[10px] font-mono uppercase mt-1">Hard-Cut &amp; QUBO Solver</div>
+                                </div>
+                            </div>
+
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-3 font-outfit">
+                                Why does that matter? Because on consumer 6 GB GPUs, it unlocks research-grade relational
+                                tracking in production: crossing swarms trigger the <strong class="text-white">Archipelago + Classical QUBO Island Solver</strong>;
+                                lost identities re-enter via the <strong class="text-white">Witness Gossip Graph</strong> over
+                                <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px]">4&ndash;35</code> occluded frames; genuine camera cuts
+                                pass a multi-object spatial veto and run 3-stage scale/tint-invariant constellation recovery; and
+                                <strong class="text-white">Fast Adaptive ~480p Pre-Resize GMC + metadata-first 2-pass 4K stitching</strong> hold
+                                <span class="text-emerald-400 font-semibold">0 raw 4K frames in RAM</span> while tracking identity across the whole timeline.
+                            </p>
+                            <div class="chapter-quote text-sm mb-3">
+                                “Every release before v5.0 taught GlyphMotion how to see faster and encode cleaner. v5.0 taught it how to remember who is who — across cuts, crowds, and occlusions — without asking users for a bigger GPU.”
+                            </div>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-3 font-outfit">
+                                Just as importantly, v5.0 unified the surrounding platform into a <strong class="text-white">3-epoch observatory</strong>:
+                                container-level <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px] text-amber-400">v5.0 / v4.5 / v4.0</code> tagging,
+                                live 2-pass progress in <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px] text-cyan-400">tg.py</code>,
+                                offline-resilient benchmarking across <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-[12px]">benchmark.html</code>,
+                                interactive SVG pipeline blueprints, and global version attribution on every showcase card.
+                            </p>
+                            <div class="phase-shift"><strong>Then (v4.5):</strong> Fast online kinematics that dropped IDs across cuts and dense crossings.
+                                <strong class="phase-now">Now (v5.0):</strong> Surgical relational QUBO + Witness-Gossip identity continuity with zero extra neural networks (~140/156 MB VRAM).
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="relative gs-card timeline-entry">
                         <div class="timeline-dot"></div>
                         <div>
@@ -3527,7 +3809,7 @@
                                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-amber-500/30 bg-amber-500/10 text-amber-400 text-[10px] font-mono font-bold uppercase tracking-widest">
                                     <i data-lucide="flag" class="w-3.5 h-3.5"></i> Present Day
                                 </div>
-                                <span class="chapter-date-pill">Nov 22, 2026 &middot; 17 Months Since v1.0</span>
+                                <span class="chapter-date-pill">Dec 6, 2026 &middot; 18 Months Since v1.0</span>
                             </div>
                             <h3 class="font-outfit text-lg md:text-xl font-bold text-white mb-3">From a 30-Line Script
                                 Reel to a Full Pipeline</h3>
@@ -3637,7 +3919,7 @@
                     </div>
                     <div class="cost-chip">
                         <div class="k">Processing Model</div>
-                        <div class="v">v4.5 5-stage async pipeline (Batch-8 FP16 + queues 16/16/12)</div>
+                        <div class="v">v5.0 2-pass relational MOT (Batch-8 FP16 + QUBO + NVENC p4)</div>
                     </div>
                     <div class="cost-chip">
                         <div class="k">Deployment Reach</div>
@@ -3654,7 +3936,7 @@
                             source of pipeline evolution. <strong>Why:</strong> one main branch prevents feature
                             drift and keeps downstream ports consistent.</div>
                         <div class="decision-item"><strong>Decision 02:</strong> Bounded queues decouple NVDEC decode,
-                            Batch-8 YOLO/TrackTrack-Fast, ROI HFDR, and NVENC p4 muxing. <strong>Why:</strong> zero
+                            Batch-8 YOLO + stride-8 P3 relational tracking, ~480p GMC, ROI HFDR, and NVENC p4 muxing. <strong>Why:</strong> zero
                             GPU starvation, clean recovery on stall timeout (120s), and preserved audio integrity.</div>
                         <div class="decision-item"><strong>Decision 03:</strong> Static Liquid Glass frontend (zero heavy
                             runtime blur bloat) + Cloudflare Tunnel on-demand Flask backend. <strong>Why:</strong>
@@ -3676,6 +3958,10 @@
                         <div class="question-item"><strong>Deployment frontier:</strong> validated cleanly on RTX 3050
                             6 GB + i5-13450HX &mdash; how cleanly do those queue/batch defaults autotune across AMD ROCm,
                             Apple Silicon MPS, and CPU-only edge nodes?</div>
+                        <div class="question-item"><strong>Identity frontier (v5.0):</strong> Witness-Gossip + QUBO
+                            island solving preserved identity across crossings and hard cuts at zero extra-NN VRAM
+                            &mdash; can lightweight temporal graph priors extend multi-cut continuity across full-length
+                            multi-camera edits?</div>
                     </div>
                 </article>
             </div>
@@ -3897,7 +4183,7 @@
     <script>
         lucide.createIcons();
 
-        // --- 1. LENIS SMOOTH SCROLL ---
+        // 1. LENIS SMOOTH SCROLL
         const lenis = new Lenis({
             duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             direction: 'vertical', gestureDirection: 'vertical',
@@ -3905,12 +4191,12 @@
         });
 
         // Lenis driven via gsap.ticker below
-        // --- 2. GSAP SCROLLTRIGGER ---
+        // 2. GSAP SCROLLTRIGGER
         gsap.registerPlugin(ScrollTrigger);
         gsap.ticker.add((time) => { lenis.raf(time * 1000) });
         gsap.ticker.lagSmoothing(0);
 
-        // --- 2.5 SUPPORT ROW ACTIONS ---
+        // 2.5 SUPPORT ROW ACTIONS
         const shareButton = document.getElementById('share-project-btn');
         const shareStatus = document.getElementById('share-status');
 
@@ -3937,7 +4223,7 @@
             });
         }
 
-        // --- 3. SCROLL PROGRESS BAR (always reaches 100% at bottom) ---
+        // 3. SCROLL PROGRESS BAR (always reaches 100% at bottom)
         function getScrollMetrics(preferTarget = false) {
             const root = document.documentElement;
             const body = document.body;
@@ -3976,7 +4262,7 @@
             });
         }
 
-        // --- 4. CUSTOM CURSOR ---
+        // 4. CUSTOM CURSOR
         const cursor = document.getElementById('custom-cursor');
         let cursorX = 0, cursorY = 0, targetX = 0, targetY = 0;
 
@@ -4014,7 +4300,7 @@
             el.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
         });
 
-        // --- 5. GSAP REVEAL ANIMATIONS ---
+        // 5. GSAP REVEAL ANIMATIONS
         gsap.fromTo('.gs-reveal', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", delay: 0.05, stagger: 0.08 });
 
         gsap.utils.toArray('.gs-card').forEach(card => {
@@ -4049,7 +4335,7 @@
             }
         );
 
-        // --- 6. CINEMATIC TIMELINE FILL (changelogs-style) ---
+        // 6. CINEMATIC TIMELINE FILL (changelogs-style)
         function updateTimelineProgress() {
             const container = document.getElementById('timeline-container');
             const fill = document.getElementById('timeline-fill');

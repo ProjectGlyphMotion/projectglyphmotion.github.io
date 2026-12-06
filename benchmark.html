@@ -15,9 +15,6 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;700&display=swap"
         rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root {
@@ -1636,6 +1633,12 @@
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
         }
 
+        .version-tab-btn.is-active[data-version-tab="v50"] {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(6, 182, 212, 0.24));
+            color: #d1fae5;
+            box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px -8px rgba(16, 185, 129, 0.5);
+        }
+
         .version-tab-btn.is-active[data-version-tab="v45"] {
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(6, 182, 212, 0.22));
             color: #fef3c7;
@@ -1675,6 +1678,12 @@
             letter-spacing: 0.04em;
             text-transform: uppercase;
             white-space: nowrap;
+        }
+
+        .ver-badge-v50 {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.22));
+            color: #a7f3d0;
+            box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.52);
         }
 
         .ver-badge-v45 {
@@ -1739,6 +1748,31 @@
                 0 18px 42px -18px rgba(0, 0, 0, 0.88),
                 inset 0 0 0 1px rgba(251, 191, 36, 0.32),
                 inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .table-intersection-gap-v50 {
+            background:
+                linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(6, 182, 212, 0.10) 42%, rgba(245, 158, 11, 0.14) 100%),
+                rgba(14, 14, 22, 0.92);
+            box-shadow:
+                0 10px 28px -12px rgba(0, 0, 0, 0.85),
+                inset 0 0 0 1px rgba(16, 185, 129, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        .version-intersection-banner-v50 {
+            background:
+                radial-gradient(360px circle at 20% 50%, rgba(16, 185, 129, 0.16), transparent 70%),
+                radial-gradient(360px circle at 80% 50%, rgba(245, 158, 11, 0.13), transparent 70%),
+                linear-gradient(180deg, rgba(24, 24, 34, 0.78) 0%, rgba(11, 11, 16, 0.9) 100%);
+            box-shadow:
+                0 18px 42px -18px rgba(0, 0, 0, 0.88),
+                inset 0 0 0 1px rgba(16, 185, 129, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .records-table tr.row-v50 td:first-child {
+            border-left: 3px solid #10b981;
         }
 
         .records-table tr.row-v45 td:first-child {
@@ -1874,15 +1908,14 @@
 </style>
 
     <style id="perf-overrides">
-    
-        /* Low-RAM GPU compositor & memory optimizations */
+        /* Low-RAM GPU compositor & visual-lightweight overrides (parity with index.html) */
         .bg-glow-main, .bg-glow {
             position: absolute !important;
             top: -180px !important;
             left: 50% !important;
             transform: translateX(-50%) !important;
             width: min(1150px, 100%) !important;
-            height: 480px !important;
+            height: 460px !important;
             will-change: auto !important;
             filter: none !important;
             contain: strict;
@@ -1890,14 +1923,99 @@
         .bg-mesh, .bg-grid {
             position: absolute !important;
             inset: 0 0 auto 0 !important;
-            height: 900px !important;
+            height: 760px !important;
             will-change: auto !important;
+            opacity: 0.65;
         }
         .scanlines { display: none !important; }
-    
-        .glass-card, .metric-card, .doc-card, .chart-card {
-            background: linear-gradient(180deg, rgba(24,24,32,0.94) 0%, rgba(12,12,17,0.97) 100%);
-            content-visibility: visible;
+
+        /* Eliminate GPU offscreen mask-composite surfaces & blur filters */
+        .doc-card::before,
+        .rich-table-card::before,
+        .rich-table-card::after,
+        .chart-box::before,
+        .desktop-nav-rail::before,
+        .desktop-nav-rail::after,
+        .version-tab-rail::before,
+        .version-tab-rail::after,
+        .video-card.glass-effect::before,
+        .hero-horizon-rule::after,
+        .table-headline span:last-child::after {
+            display: none !important;
+        }
+        .backdrop-blur-md {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        .hero-title {
+            background-image: linear-gradient(180deg, #fef9c3 0%, #fcd34d 45%, #f59e0b 88%, #d97706 100%) !important;
+            filter: none !important;
+        }
+        .desktop-nav-rail,
+        .version-tab-rail {
+            background: rgba(18, 18, 25, 0.94) !important;
+            box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.11) !important;
+        }
+        .version-dock-card {
+            background: rgba(16, 16, 23, 0.95) !important;
+            box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.09) !important;
+        }
+        .glass-card, .metric-card, .doc-card, .chart-card, .rich-table-card {
+            background: linear-gradient(180deg, rgba(20, 20, 27, 0.96) 0%, rgba(11, 11, 16, 0.98) 100%) !important;
+            box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+            will-change: auto !important;
+            transition: border-color 0.2s ease, transform 0.2s ease !important;
+        }
+        .stat-card {
+            background: rgba(18, 18, 25, 0.95) !important;
+            box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+            transition: transform 0.2s ease !important;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(245, 158, 11, 0.34) !important;
+        }
+        .chart-box {
+            background: rgba(15, 15, 22, 0.96) !important;
+            box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+            transition: none !important;
+        }
+        .chart-box:hover {
+            transform: none !important;
+            box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(245, 158, 11, 0.24) !important;
+        }
+        .video-card.glass-effect {
+            background: rgba(18, 18, 25, 0.96) !important;
+            box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.085) !important;
+            animation: none !important;
+            transition: transform 0.2s ease !important;
+            will-change: auto !important;
+            contain: layout style paint;
+        }
+        .video-card.glass-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(253, 161, 54, 0.32) !important;
+        }
+        .play-glass-capsule {
+            background: rgba(18, 18, 26, 0.82) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+        }
+        .video-thumbnail-placeholder img {
+            transition: none !important;
+        }
+        .video-thumbnail-placeholder:hover img {
+            transform: none !important;
+        }
+        .nav-sliding-pill, .version-sliding-pill {
+            will-change: auto !important;
+        }
+        .version-intersection-banner,
+        .version-intersection-banner-v50 {
+            background: rgba(16, 16, 24, 0.96) !important;
+            box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(251, 191, 36, 0.32) !important;
+        }
+        .version-intersection-banner-v50 {
+            box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(16, 185, 129, 0.38) !important;
         }
         .grid > * { min-width: 0; }
     </style>
@@ -1928,8 +2046,8 @@
                     stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 12h3.5l2.2-6 4.6 12 2.4-6H21" />
                 </svg>
-                <span>Adaptive HFDR quality, Batch-8 FP16 throughput &amp; MOT analytics</span>
-                <span class="hero-subtitle-accent">v4.5 vs v4.0</span>
+                <span>GlyphMotion v5.0 Witness-Gossip MOT, Adaptive HFDR &amp; FP16 throughput analytics</span>
+                <span class="hero-subtitle-accent">v5.0 vs v4.5 vs v4.0</span>
             </p>
 
             <!-- APPLE LIQUID GLASS NAV RAIL -->
@@ -2080,7 +2198,7 @@
             </div>
         </header>
 
-        <!-- VERSION EPOCH TABS + v4.5 / v4.0 INTERSECTION BAR -->
+        <!-- VERSION EPOCH TABS + v5.0 / v4.5 / v4.0 INTERSECTION BAR -->
         <section id="versionControlsSection" class="mb-10 section-marker">
             <div class="version-dock-card flex flex-col xl:flex-row items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center justify-center gap-3">
@@ -2097,6 +2215,16 @@
                             </svg>
                             <span>All Results</span>
                             <span class="version-tab-count" id="versionCountAll">0</span>
+                        </button>
+                        <button type="button" class="version-tab-btn" data-version-tab="v50" role="tab"
+                            aria-selected="false">
+                            <svg class="ui-icon text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"
+                                    fill="currentColor" fill-opacity="0.24" />
+                            </svg>
+                            <span>v5.0 Results</span>
+                            <span class="version-tab-count" id="versionCountV50">0</span>
                         </button>
                         <button type="button" class="version-tab-btn" data-version-tab="v45" role="tab"
                             aria-selected="false">
@@ -2124,7 +2252,7 @@
 
                 <div id="versionDeltaSummary"
                     class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-zinc-400">
-                    <span class="ver-badge ver-badge-v45">Loading v4.5 vs v4.0 delta...</span>
+                    <span class="ver-badge ver-badge-v50">Loading v5.0 / v4.5 / v4.0 delta...</span>
                 </div>
             </div>
         </section>
@@ -2262,8 +2390,8 @@
                                     </span>
                                     <span>Benchmark Records</span>
                                 </h2>
-                                <p class="table-subtitle">Run-by-run telemetry with clear v4.5 vs v4.0 architectural
-                                    intersection separation.</p>
+                                <p class="table-subtitle">Run-by-run telemetry with automatic v5.0 / v4.5 / v4.0 architectural
+                                    version tagging and intersection separation.</p>
                             </div>
                             <div class="flex flex-col md:flex-row md:items-center gap-2 w-full md:w-auto">
                                 <input id="recordsFilter" type="text"
@@ -2295,6 +2423,7 @@
                 <div id="recordsTableShell" class="table-shell max-h-[34rem] overflow-auto">
                     <table class="data-table records-table" id="recordsTable"></table>
                 </div>
+                <div id="recordsPaginationBar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-3 text-xs font-mono text-zinc-400"></div>
             </div>
         </section>
 
@@ -2314,7 +2443,7 @@
                     </div>
                     <h2 class="font-outfit text-3xl md:text-4xl font-bold text-white mb-4">Benchmark-backed Videos</h2>
                     <p class="text-zinc-400 max-w-2xl mx-auto font-outfit">Processed videos paired with full telemetry —
-                        click any capsule to preview and compare v4.5 vs v4.0 quality metrics.</p>
+                        click any capsule to preview and compare v5.0, v4.5, and v4.0 quality metrics.</p>
                 </header>
                 <div id="videoGallery" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
                 <div id="noVideos" class="hidden text-zinc-400 text-sm mono text-center py-8">No benchmark-backed videos
@@ -2374,7 +2503,7 @@
     </footer>
 
     <script>
-        // ==================== CONFIGURATION ====================
+        // CONFIGURATION
         const _preToken = localStorage.getItem('adminToken');
         const _preUser = localStorage.getItem('adminUsername');
         if (!_preToken || !_preUser) {
@@ -2420,11 +2549,13 @@
         const AUTH_SSE_RECONNECT_DELAY_MS = 3000;
         const BENCHMARK_CACHE_KEY_PREFIX = 'benchmarkSnapshot::v1::';
 
-        Chart.defaults.color = '#71717a';
-        Chart.defaults.font.family = "'JetBrains Mono', monospace";
-        Chart.defaults.font.size = 10;
-        Chart.defaults.devicePixelRatio = 1;
-        Chart.defaults.animation = false;
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#71717a';
+            Chart.defaults.font.family = "'JetBrains Mono', monospace";
+            Chart.defaults.font.size = 10;
+            Chart.defaults.devicePixelRatio = 1;
+            Chart.defaults.animation = false;
+        }
 
         let cachedPayload = { records: [], aggregates: {} };
         let chartRefs = [];
@@ -2448,33 +2579,75 @@
         let statusPollInFlight = false;
         let liveBenchmarkRuntimeActive = false;
 
-        // ==================== VERSION EPOCHS & INTERSECTION LOGIC ====================
-        const V45_EPOCH_START_MS = Date.parse('2026-11-20T13:30:00+05:30'); // Unified v4.5 boundary (all v4.5 engine runs merged)
-        let activeVersionTab = 'all';         // 'all' | 'v45' | 'v40'
+        // VERSION EPOCHS & INTERSECTION LOGIC (Explicit Engine_Version tag first -> Epoch timestamp fallback)
+        const V45_EPOCH_START_MS = Date.parse('2026-11-20T13:30:00+05:30'); // Unified v4.5 boundary
+        const V50_EPOCH_START_MS = Date.parse('2026-12-05T21:30:00+05:30'); // Unified v5.0 boundary
+        let activeVersionTab = 'all';         // 'all' | 'v50' | 'v45' | 'v40'
 
         function getRecordTimestampMs(item) {
             const raw = item?.timestamp_iso || item?.timestamp || item?.benchmark?.timestamp_iso || item?.benchmark?.timestamp;
             return normalizeTimestampValue(raw) || 0;
         }
 
-        function isV45Record(item) {
-            return getRecordTimestampMs(item) >= V45_EPOCH_START_MS;
+        function normalizeEngineVersionTag(raw) {
+            if (raw === null || raw === undefined) return null;
+            const text = String(raw).trim().toLowerCase();
+            if (!text) return null;
+            if (text === 'flagship' || text === 'fast' || text === 'online' || text === 'v5' || text === 'v5.0' || text === '5.0' || text === '5.0.0' || text === 'v50') return 'v5.0';
+            if (text === 'legacy_v45' || text === 'legacy-v45' || text === 'v4.5' || text === '4.5' || text === '4.5.0' || text === 'v45') return 'v4.5';
+            if (text === 'legacy_v40' || text === 'v4.0' || text === '4.0' || text === '4.0.0' || text === 'v4' || text === 'v40') return 'v4.0';
+            if (/\bv?5\.0(?:\.\d+)?\b/.test(text) || text.includes('glyphmotion v5')) return 'v5.0';
+            if (/\bv?4\.5(?:\.\d+)?\b/.test(text) || text.includes('legacy_v45') || text.includes('glyphmotion v4.5')) return 'v4.5';
+            if (/\bv?4\.0(?:\.\d+)?\b/.test(text) || text.includes('glyphmotion v4.0')) return 'v4.0';
+            return null;
         }
 
         function classifyBenchmarkVersion(item) {
-            return isV45Record(item) ? 'v4.5' : 'v4.0';
+            const sources = [item, item?.benchmark].filter(s => s && typeof s === 'object');
+            for (const src of sources) {
+                const profTag = normalizeEngineVersionTag(src.V5_Profile ?? src.v5_profile);
+                if (profTag) return profTag;
+                if (src.v5_enabled === true) return 'v5.0';
+                if (src.v5_enabled === false) return 'v4.5';
+                const explicitTag = normalizeEngineVersionTag(src.Engine_Version ?? src.engine_version ?? src.engine_epoch);
+                if (explicitTag) return explicitTag;
+            }
+            const ts = getRecordTimestampMs(item);
+            if (ts >= V50_EPOCH_START_MS) return 'v5.0';
+            if (ts >= V45_EPOCH_START_MS) return 'v4.5';
+            return 'v4.0';
+        }
+
+        function isV50Record(item) {
+            return classifyBenchmarkVersion(item) === 'v5.0';
+        }
+
+        function isV45Record(item) {
+            return classifyBenchmarkVersion(item) === 'v4.5';
+        }
+
+        function isV40Record(item) {
+            return classifyBenchmarkVersion(item) === 'v4.0';
         }
 
         function isRowInActiveVersion(item) {
+            if (activeVersionTab === 'v50') return isV50Record(item);
             if (activeVersionTab === 'v45') return isV45Record(item);
-            if (activeVersionTab === 'v40') return !isV45Record(item);
+            if (activeVersionTab === 'v40') return isV40Record(item);
             return true;
         }
 
         function getVersionBadgeHtml(item) {
-            return isV45Record(item)
-                ? '<span class="ver-badge ver-badge-v45">v4.5</span>'
-                : '<span class="ver-badge ver-badge-v40">v4.0</span>';
+            const ver = classifyBenchmarkVersion(item);
+            const prof = String(item?.V5_Profile || item?.v5_profile || item?.benchmark?.V5_Profile || item?.benchmark?.v5_profile || '').trim();
+            if (ver === 'v5.0') {
+                const tip = prof && prof !== 'v5.0' ? ` title="GlyphMotion v5.0 (${prof.replace(/"/g, '&quot;')})"` : ' title="GlyphMotion v5.0"';
+                return `<span class="ver-badge ver-badge-v50"${tip}>v5.0</span>`;
+            }
+            if (ver === 'v4.5') {
+                return '<span class="ver-badge ver-badge-v45" title="GlyphMotion v4.5">v4.5</span>';
+            }
+            return '<span class="ver-badge ver-badge-v40" title="GlyphMotion v4.0">v4.0</span>';
         }
 
         function computeAggregatesFromRecords(records = []) {
@@ -2514,32 +2687,47 @@
 
         function updateVersionTabStats(allRecords = []) {
             const sorted = (allRecords || []).slice();
+            const v50List = sorted.filter(isV50Record);
             const v45List = sorted.filter(isV45Record);
-            const v40List = sorted.filter(r => !isV45Record(r));
+            const v40List = sorted.filter(isV40Record);
 
             const cAll = document.getElementById('versionCountAll');
+            const c50 = document.getElementById('versionCountV50');
             const c45 = document.getElementById('versionCountV45');
             const c40 = document.getElementById('versionCountV40');
             if (cAll) cAll.textContent = String(sorted.length);
+            if (c50) c50.textContent = String(v50List.length);
             if (c45) c45.textContent = String(v45List.length);
             if (c40) c40.textContent = String(v40List.length);
 
+            const s50 = summarizeBenchmarkRecords(v50List);
             const s45 = summarizeBenchmarkRecords(v45List);
             const s40 = summarizeBenchmarkRecords(v40List);
+            const fps50 = s50.fps.count ? s50.fps.sum / s50.fps.count : 0;
+            const lat50 = s50.latency.count ? s50.latency.sum / s50.latency.count : 0;
+            const vmaf50 = s50.vmaf.count ? s50.vmaf.sum / s50.vmaf.count : 0;
             const fps45 = s45.fps.count ? s45.fps.sum / s45.fps.count : 0;
             const fps40 = s40.fps.count ? s40.fps.sum / s40.fps.count : 0;
             const lat45 = s45.latency.count ? s45.latency.sum / s45.latency.count : 0;
             const lat40 = s40.latency.count ? s40.latency.sum / s40.latency.count : 0;
             const vmaf45 = s45.vmaf.count ? s45.vmaf.sum / s45.vmaf.count : 0;
-            const speedup = (fps40 > 0 && fps45 > 0) ? (fps45 / fps40) : 0;
+            const speedup45 = (fps40 > 0 && fps45 > 0) ? (fps45 / fps40) : 0;
+            const speedup50 = (fps40 > 0 && fps50 > 0) ? (fps50 / fps40) : 0;
 
             const deltaEl = document.getElementById('versionDeltaSummary');
             if (deltaEl) {
+                const v50Badge = v50List.length
+                    ? `<span class="ver-badge ver-badge-v50">v5.0: ${num(fps50, 1)} FPS · ${num(lat50, 1)}ms · VMAF ${num(vmaf50, 2)}</span><span class="text-zinc-500">vs</span>`
+                    : `<span class="ver-badge ver-badge-v50">v5.0: Ready (0 runs)</span><span class="text-zinc-500">|</span>`;
+                const gainBadge = (v50List.length && speedup50 > 1.05)
+                    ? `<span class="ver-badge ver-badge-v50">${num(speedup50, 2)}× v5.0 FPS vs v4.0</span>`
+                    : (speedup45 > 1.05 ? `<span class="ver-badge ver-badge-v45">${num(speedup45, 2)}× Avg FPS Gain</span>` : '');
                 deltaEl.innerHTML = `
+                    ${v50Badge}
                     <span class="ver-badge ver-badge-v45">v4.5: ${num(fps45, 1)} FPS · ${num(lat45, 1)}ms · VMAF ${num(vmaf45, 2)}</span>
                     <span class="text-zinc-500">vs</span>
                     <span class="ver-badge ver-badge-v40">v4.0: ${num(fps40, 1)} FPS · ${num(lat40, 1)}ms</span>
-                    ${speedup > 1.05 ? `<span class="ver-badge ver-badge-v45">${num(speedup, 2)}× Avg FPS Gain</span>` : ''}
+                    ${gainBadge}
                 `;
             }
 
@@ -2573,7 +2761,7 @@
             renderVideoGallery(latestMergedVideos);
         }
 
-        // ==================== UTILITIES ====================
+        // UTILITIES
         function normalizeText(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '').trim(); }
         function normalizeTimestampValue(value) {
             if (value === null || value === undefined || value === '') return null;
@@ -2702,8 +2890,10 @@
         }
         function buildSingleVideoCopyText(item) {
             const rec = item?.benchmark || {};
+            const verSource = (rec.Engine_Version || rec.engine_version || rec.timestamp_iso || rec.timestamp) ? rec : item;
             return [
                 `Title: ${item?.title || rec.video_title || 'Processed Video'}`,
+                `Engine Version: ${classifyBenchmarkVersion(verSource)}`,
                 `Commit SHA: ${rec.commit_sha || item?.commitSha || 'N/A'}`,
                 `Time (IST): ${formatIstExact(rec.timestamp_iso || rec.timestamp || item?.timestamp)}`,
                 `VMAF: ${getMetricValue(rec, ['vmaf', 'VMAF']) || 'N/A'}`,
@@ -3233,12 +3423,27 @@
                 throw new Error('Not authenticated');
             }
 
+            const { timeoutMs = 4500, signal: callerSignal, ...fetchOptions } = options;
             const headers = {
-                ...options.headers,
+                ...fetchOptions.headers,
                 'Authorization': `Bearer ${token}`
             };
 
-            const response = await fetch(url, { ...options, headers });
+            let controller = null;
+            let timer = null;
+            let signal = callerSignal;
+            if (!signal && timeoutMs > 0) {
+                controller = new AbortController();
+                signal = controller.signal;
+                timer = setTimeout(() => controller.abort(), timeoutMs);
+            }
+
+            let response;
+            try {
+                response = await fetch(url, { ...fetchOptions, headers, signal });
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
             if (response.status === 401) {
                 clearAdminSession();
                 redirectToAdminLogin();
@@ -3431,7 +3636,7 @@
             imgElement.src = candidates[candidateIndex];
         }
 
-        // ==================== MODAL HELPERS ====================
+        // MODAL HELPERS
         function openModal(id) { const m = document.getElementById(id); m.classList.add('active'); document.body.style.overflow = 'hidden'; }
         function closeModal(id) { const m = document.getElementById(id); m.classList.remove('active'); document.body.style.overflow = ''; }
 
@@ -3451,6 +3656,10 @@
         }
 
         const METRIC_DESCRIPTIONS = {
+            'Engine_Version': 'Automatically detected GlyphMotion engine release tag (v5.0, v4.5, or v4.0).',
+            'engine_version': 'Automatically detected GlyphMotion engine release tag (v5.0, v4.5, or v4.0).',
+            'V5_Profile': 'GlyphMotion v5.0 tracking profile (flagship, fast, online, or legacy_v45).',
+            'v5_profile': 'GlyphMotion v5.0 tracking profile (flagship, fast, online, or legacy_v45).',
             'vmaf': 'Video Multimethod Assessment Fusion — perceptual video quality (0-100). Higher is better.',
             'VMAF': 'Video Multimethod Assessment Fusion — perceptual video quality (0-100). Higher is better.',
             'mota': 'Multi-Object Tracking Accuracy — percentage of ground truth objects tracked (0-100). Higher is better.',
@@ -3512,7 +3721,7 @@
             }
         }
 
-        // ==================== VIDEO PLAYBACK ====================
+        // VIDEO PLAYBACK
         function stopAndRevertVideo(vc, fid, embedUrl) {
             const iframe = vc.querySelector('iframe'); const loader = vc.querySelector('.video-shimmer-loader');
             if (iframe) { iframe.style.opacity = '0'; setTimeout(() => iframe.remove(), 300); }
@@ -3536,7 +3745,7 @@
             iframe.onload = () => { sl.style.opacity = '0'; setTimeout(() => sl.remove(), 300); iframe.style.opacity = '1'; }; currentlyPlayingVideoElement = iframe;
         }
 
-        // ==================== RENDER FUNCTIONS ====================
+        // RENDER FUNCTIONS
         function renderSummary(payload) {
             if (!payload) {
                 renderSummarySkeletonCards();
@@ -3607,8 +3816,20 @@
             body.innerHTML = skeletonRows;
         }
 
-        function renderRecordsTable(records, filter = '') {
-            const table = document.getElementById('recordsTable'); const q = normalizeText(filter);
+        const RECORDS_INITIAL_BATCH = 40;
+        const RECORDS_PAGE_BATCH = 40;
+        let recordsRenderLimit = RECORDS_INITIAL_BATCH;
+        let recordsLastRenderKey = '';
+
+        function renderRecordsTable(records, filter = '', keepLimit = false) {
+            const table = document.getElementById('recordsTable');
+            const paginationBar = document.getElementById('recordsPaginationBar');
+            const q = normalizeText(filter);
+            const renderKey = `${activeVersionTab}::${q}`;
+            if (!keepLimit && renderKey !== recordsLastRenderKey) {
+                recordsRenderLimit = RECORDS_INITIAL_BATCH;
+                recordsLastRenderKey = renderKey;
+            }
             const indexedRows = (records || []).map((row, index) => ({ row, index, tsMs: getRecordTimestampMs(row) }));
             indexedRows.sort((a, b) => b.tsMs - a.tsMs);
 
@@ -3621,6 +3842,7 @@
             const unifiedColumns = buildUnifiedRecordColumns(filtered.map(item => item.row));
             if (!unifiedColumns.length) {
                 table.innerHTML = '<thead><tr><th>Records</th></tr></thead><tbody><tr><td class="text-center text-zinc-400 py-6 mono">No benchmark records match this version tab or filter.</td></tr></tbody>';
+                if (paginationBar) { paginationBar.innerHTML = ''; paginationBar.classList.add('hidden'); }
                 document.getElementById('recordsTotalRows').textContent = String(versionScoped.length);
                 document.getElementById('recordsVisibleRows').textContent = String(filtered.length);
                 document.getElementById('recordsVisibleCols').textContent = '0';
@@ -3629,23 +3851,34 @@
             }
 
             const totalColSpan = unifiedColumns.length + (recordSelectionModeEnabled ? 1 : 0);
+            const v50InFiltered = filtered.filter(({ row }) => isV50Record(row)).length;
             const v45InFiltered = filtered.filter(({ row }) => isV45Record(row)).length;
-            const v40InFiltered = filtered.length - v45InFiltered;
+            const v40InFiltered = filtered.filter(({ row }) => isV40Record(row)).length;
+            const displayRows = filtered.slice(0, recordsRenderLimit);
 
             let rowsHtml = '';
-            let insertedMainBoundary = false;
+            let insertedV50Boundary = false;
+            let insertedV45Boundary = false;
 
-            filtered.forEach(({ row, index }, listPos) => {
-                const nowV45 = isV45Record(row);
-                const prevRow = listPos > 0 ? filtered[listPos - 1].row : null;
-                const prevV45 = prevRow ? isV45Record(prevRow) : false;
+            displayRows.forEach(({ row, index }, listPos) => {
+                const nowVer = classifyBenchmarkVersion(row);
+                const prevRow = listPos > 0 ? displayRows[listPos - 1].row : null;
+                const prevVer = prevRow ? classifyBenchmarkVersion(prevRow) : null;
 
-                if (activeVersionTab === 'all' && !insertedMainBoundary && prevRow && prevV45 && !nowV45) {
-                    insertedMainBoundary = true;
-                    rowsHtml += `<tr class="version-intersection-row"><td colspan="${totalColSpan}"><div class="table-intersection-gap"><span class="ver-badge ver-badge-v45">▲ Above: v4.5 (${v45InFiltered})</span><span class="text-[11px] font-mono font-semibold text-amber-200 tracking-wide">⟐ VERSION INTERSECTION GAP • v4.5 vs v4.0</span><span class="ver-badge ver-badge-v40">▼ Below: v4.0 (${v40InFiltered})</span></div></td></tr>`;
+                if (activeVersionTab === 'all' && prevVer) {
+                    if (!insertedV50Boundary && prevVer === 'v5.0' && nowVer !== 'v5.0') {
+                        insertedV50Boundary = true;
+                        const belowLabel = nowVer === 'v4.5'
+                            ? `<span class="ver-badge ver-badge-v45">▼ Below: v4.5 (${v45InFiltered})</span>`
+                            : `<span class="ver-badge ver-badge-v40">▼ Below: v4.0 (${v40InFiltered})</span>`;
+                        rowsHtml += `<tr class="version-intersection-row"><td colspan="${totalColSpan}"><div class="table-intersection-gap table-intersection-gap-v50"><span class="ver-badge ver-badge-v50">▲ Above: v5.0 (${v50InFiltered})</span><span class="text-[11px] font-mono font-semibold text-emerald-200 tracking-wide">⟐ VERSION INTERSECTION GAP • v5.0 vs ${nowVer}</span>${belowLabel}</div></td></tr>`;
+                    } else if (!insertedV45Boundary && prevVer !== 'v4.0' && nowVer === 'v4.0') {
+                        insertedV45Boundary = true;
+                        rowsHtml += `<tr class="version-intersection-row"><td colspan="${totalColSpan}"><div class="table-intersection-gap"><span class="ver-badge ver-badge-v45">▲ Above: v4.5 (${v45InFiltered})</span><span class="text-[11px] font-mono font-semibold text-amber-200 tracking-wide">⟐ VERSION INTERSECTION GAP • v4.5 vs v4.0</span><span class="ver-badge ver-badge-v40">▼ Below: v4.0 (${v40InFiltered})</span></div></td></tr>`;
+                    }
                 }
 
-                const rowVerClass = nowV45 ? 'row-v45' : 'row-v40';
+                const rowVerClass = nowVer === 'v5.0' ? 'row-v50' : (nowVer === 'v4.5' ? 'row-v45' : 'row-v40');
                 rowsHtml += `<tr class="${rowVerClass}">${unifiedColumns.map((col, colIdx) => {
                     const v = formatRecordFieldValue(row, col);
                     const cell = v && typeof v === 'object' ? JSON.stringify(v) : (v === null || v === undefined ? '' : String(v));
@@ -3669,6 +3902,26 @@
                 return `<th${titleAttr} class="cursor-help">${col.label}</th>`;
             }).join('')}${recordSelectionModeEnabled ? '<th class="record-select-col"><input id="recordsSelectAll" type="checkbox" aria-label="Select all visible benchmark records" /></th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody>`;
 
+            if (paginationBar) {
+                const remainingRows = Math.max(0, filtered.length - displayRows.length);
+                if (remainingRows > 0) {
+                    paginationBar.classList.remove('hidden');
+                    paginationBar.innerHTML = `
+                        <span>Showing ${displayRows.length} of ${filtered.length} records (low-memory mode)</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="recordsLoadMoreBtn" class="control-pill">Load ${Math.min(RECORDS_PAGE_BATCH, remainingRows)} More (${remainingRows} left)</button>
+                            <button type="button" id="recordsShowAllBtn" class="control-pill">Show All</button>
+                        </div>`;
+                    const moreBtn = document.getElementById('recordsLoadMoreBtn');
+                    const allBtn = document.getElementById('recordsShowAllBtn');
+                    if (moreBtn) moreBtn.addEventListener('click', () => { recordsRenderLimit += RECORDS_PAGE_BATCH; renderRecordsTable(records, filter, true); });
+                    if (allBtn) allBtn.addEventListener('click', () => { recordsRenderLimit = filtered.length; renderRecordsTable(records, filter, true); });
+                } else {
+                    paginationBar.innerHTML = '';
+                    paginationBar.classList.add('hidden');
+                }
+            }
+
             if (recordSelectionModeEnabled) {
                 const selectAll = document.getElementById('recordsSelectAll');
                 if (selectAll) {
@@ -3679,7 +3932,7 @@
                             else selectedRecordIndexes.delete(idx);
                         });
                         resetDeleteConfirmState();
-                        renderRecordsTable(records, filter);
+                        renderRecordsTable(records, filter, true);
                     });
                 }
 
@@ -3728,13 +3981,16 @@
 
         function renderCharts(payload) {
             chartRefs.forEach(c => c.destroy()); chartRefs = [];
+            if (typeof Chart === 'undefined') return;
             const records = (payload.records || []).slice().sort((a, b) => getRecordTimestampMs(a) - getRecordTimestampMs(b));
             const labels = records.map(r => {
                 const raw = String(r.video_title || 'Video').trim();
                 return raw.length > 16 ? raw.slice(0, 15) + '…' : raw;
             });
-            const boundaryIdx = records.findIndex(r => isV45Record(r));
-            const hasEpochBoundary = boundaryIdx > 0 && boundaryIdx < records.length;
+            const v45BoundaryIdx = records.findIndex(r => isV45Record(r));
+            const v50BoundaryIdx = records.findIndex(r => isV50Record(r));
+            const hasV45Boundary = v45BoundaryIdx > 0 && v45BoundaryIdx < records.length;
+            const hasV50Boundary = v50BoundaryIdx > 0 && v50BoundaryIdx < records.length;
             const dense = records.length > 35;
 
             const vGrad = (topColor, bottomColor) => (context) => {
@@ -3760,46 +4016,75 @@
             const versionEpochOverlayPlugin = {
                 id: 'versionEpochOverlay',
                 beforeDatasetsDraw(chart) {
-                    if (!hasEpochBoundary || chart.config.type === 'radar' || chart.config.type === 'doughnut') return;
+                    if ((!hasV45Boundary && !hasV50Boundary) || chart.config.type === 'radar' || chart.config.type === 'doughnut') return;
                     if (chart.options?.indexAxis === 'y') return;
                     const xScale = chart.scales?.x;
                     const area = chart.chartArea;
                     if (!xScale || !area) return;
-                    const xPos = xScale.getPixelForValue(boundaryIdx - 0.5);
-                    if (!Number.isFinite(xPos) || xPos < area.left || xPos > area.right) return;
                     const ctx = chart.ctx;
-                    ctx.save();
-                    const bg = ctx.createLinearGradient(xPos, area.top, area.right, area.top);
-                    bg.addColorStop(0, 'rgba(245, 158, 11, 0.10)');
-                    bg.addColorStop(1, 'rgba(6, 182, 212, 0.05)');
-                    ctx.fillStyle = bg;
-                    ctx.fillRect(xPos, area.top, area.right - xPos, area.bottom - area.top);
 
-                    ctx.beginPath();
-                    ctx.setLineDash([4, 4]);
-                    ctx.lineWidth = 1.3;
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)';
-                    ctx.moveTo(xPos, area.top);
-                    ctx.lineTo(xPos, area.bottom);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
+                    const drawEpochMarker = (idx, label, fillStart, fillEnd, lineColor, strokeColor, textColor, endX) => {
+                        const xPos = xScale.getPixelForValue(idx - 0.5);
+                        if (!Number.isFinite(xPos) || xPos < area.left || xPos > area.right) return;
+                        const spanEnd = Math.max(xPos, Math.min(endX, area.right));
+                        ctx.save();
+                        const bg = ctx.createLinearGradient(xPos, area.top, spanEnd, area.top);
+                        bg.addColorStop(0, fillStart);
+                        bg.addColorStop(1, fillEnd);
+                        ctx.fillStyle = bg;
+                        ctx.fillRect(xPos, area.top, spanEnd - xPos, area.bottom - area.top);
 
-                    const tag = 'v4.5 ▸';
-                    ctx.font = "600 9px 'JetBrains Mono', monospace";
-                    const tw = ctx.measureText(tag).width + 10;
-                    const bx = Math.min(xPos + 4, area.right - tw - 2);
-                    const by = area.top + 4;
-                    ctx.fillStyle = 'rgba(15, 15, 22, 0.85)';
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.48)';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.roundRect(bx, by, tw, 16, 8);
-                    ctx.fill();
-                    ctx.stroke();
-                    ctx.fillStyle = '#fde68a';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(tag, bx + 5, by + 8.5);
-                    ctx.restore();
+                        ctx.beginPath();
+                        ctx.setLineDash([4, 4]);
+                        ctx.lineWidth = 1.3;
+                        ctx.strokeStyle = lineColor;
+                        ctx.moveTo(xPos, area.top);
+                        ctx.lineTo(xPos, area.bottom);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.font = "600 9px 'JetBrains Mono', monospace";
+                        const tw = ctx.measureText(label).width + 10;
+                        const bx = Math.min(xPos + 4, area.right - tw - 2);
+                        const by = area.top + 4;
+                        ctx.fillStyle = 'rgba(15, 15, 22, 0.85)';
+                        ctx.strokeStyle = strokeColor;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.roundRect(bx, by, tw, 16, 8);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = textColor;
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(label, bx + 5, by + 8.5);
+                        ctx.restore();
+                    };
+
+                    const v50X = hasV50Boundary ? xScale.getPixelForValue(v50BoundaryIdx - 0.5) : area.right;
+                    if (hasV45Boundary) {
+                        drawEpochMarker(
+                            v45BoundaryIdx,
+                            'v4.5 ▸',
+                            'rgba(245, 158, 11, 0.10)',
+                            'rgba(6, 182, 212, 0.05)',
+                            'rgba(251, 191, 36, 0.72)',
+                            'rgba(251, 191, 36, 0.48)',
+                            '#fde68a',
+                            hasV50Boundary ? v50X : area.right
+                        );
+                    }
+                    if (hasV50Boundary) {
+                        drawEpochMarker(
+                            v50BoundaryIdx,
+                            'v5.0 ▸',
+                            'rgba(16, 185, 129, 0.14)',
+                            'rgba(6, 182, 212, 0.06)',
+                            'rgba(16, 185, 129, 0.82)',
+                            'rgba(16, 185, 129, 0.55)',
+                            '#a7f3d0',
+                            area.right
+                        );
+                    }
                 }
             };
 
@@ -3820,7 +4105,7 @@
                         const idx = items?.[0]?.dataIndex;
                         const rec = Number.isInteger(idx) ? records[idx] : null;
                         if (!rec) return items?.[0]?.label || '';
-                        const ver = isV45Record(rec) ? 'v4.5' : 'v4.0';
+                        const ver = classifyBenchmarkVersion(rec);
                         const fullTitle = String(rec.video_title || items[0].label || 'Run').slice(0, 42);
                         return `[${ver}] ${fullTitle}`;
                     }
@@ -3858,7 +4143,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
-                animation: { duration: 650, easing: 'easeOutQuart' },
+                animation: false,
                 plugins: {
                     title: {
                         display: true,
@@ -3980,7 +4265,7 @@
                 })
             }));
 
-            // 4. Quality Fingerprint Radar (Compares v4.5 vs v4.0 overlaid when All Results is active!)
+            // 4. Quality Fingerprint Radar (Compares v5.0 vs v4.5 vs v4.0 overlaid when All Results is active!)
             const ssimSeries = records.map(r => metricNumOrNull(r, ['ssim', 'SSIM'])).filter(Number.isFinite);
             const psnrSeries = records.map(r => metricNumOrNull(r, ['psnr', 'PSNR'])).filter(Number.isFinite);
             const radarProfile = (subset) => {
@@ -3991,14 +4276,21 @@
                 const ps = Math.min(100, avgList(subset.map(r => metricNumOrNull(r, ['psnr', 'PSNR'])).filter(Number.isFinite)) * 2.5);
                 return [vm, mt, idf, ss, ps];
             };
+            const v50Sub = records.filter(isV50Record);
             const v45Sub = records.filter(isV45Record);
-            const v40Sub = records.filter(r => !isV45Record(r));
-            const radarDatasets = (activeVersionTab === 'all' && v45Sub.length && v40Sub.length)
-                ? [
-                    { label: 'v4.5 Profile', data: radarProfile(v45Sub), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.22)', borderWidth: 2.2, pointBackgroundColor: '#fde68a', pointRadius: 3.5 },
-                    { label: 'v4.0 Profile', data: radarProfile(v40Sub), borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.16)', borderWidth: 2, borderDash: [4, 3], pointBackgroundColor: '#c4b5fd', pointRadius: 3 }
-                ]
-                : [{ label: 'Average Quality Profile', data: [avgList(vmafSeries.filter(Number.isFinite)), avgList(motaSeries.filter(Number.isFinite)), avgList(idf1Series.filter(Number.isFinite)), avgList(ssimSeries) * 100, Math.min(100, avgList(psnrSeries) * 2.5)], borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.22)', borderWidth: 2.2, pointBackgroundColor: '#fde68a', pointRadius: 3.5 }];
+            const v40Sub = records.filter(isV40Record);
+            const overlayDatasets = [];
+            if (v50Sub.length) overlayDatasets.push({ label: 'v5.0 Profile', data: radarProfile(v50Sub), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.22)', borderWidth: 2.4, pointBackgroundColor: '#a7f3d0', pointRadius: 3.5 });
+            if (v45Sub.length) overlayDatasets.push({ label: 'v4.5 Profile', data: radarProfile(v45Sub), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.20)', borderWidth: 2.2, pointBackgroundColor: '#fde68a', pointRadius: 3.5 });
+            if (v40Sub.length) overlayDatasets.push({ label: 'v4.0 Profile', data: radarProfile(v40Sub), borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.16)', borderWidth: 2, borderDash: [4, 3], pointBackgroundColor: '#c4b5fd', pointRadius: 3 });
+            const singleRadarColor = activeVersionTab === 'v50'
+                ? { border: '#10b981', bg: 'rgba(16,185,129,0.22)', pt: '#a7f3d0', lbl: 'v5.0 Quality Profile' }
+                : (activeVersionTab === 'v40'
+                    ? { border: '#8b5cf6', bg: 'rgba(139,92,246,0.20)', pt: '#c4b5fd', lbl: 'v4.0 Quality Profile' }
+                    : { border: '#f59e0b', bg: 'rgba(245,158,11,0.22)', pt: '#fde68a', lbl: activeVersionTab === 'v45' ? 'v4.5 Quality Profile' : 'Average Quality Profile' });
+            const radarDatasets = (activeVersionTab === 'all' && overlayDatasets.length >= 2)
+                ? overlayDatasets
+                : [{ label: singleRadarColor.lbl, data: [avgList(vmafSeries.filter(Number.isFinite)), avgList(motaSeries.filter(Number.isFinite)), avgList(idf1Series.filter(Number.isFinite)), avgList(ssimSeries) * 100, Math.min(100, avgList(psnrSeries) * 2.5)], borderColor: singleRadarColor.border, backgroundColor: singleRadarColor.bg, borderWidth: 2.2, pointBackgroundColor: singleRadarColor.pt, pointRadius: 3.5 }];
 
             chartRefs.push(new Chart(document.getElementById('qualityRadarChart'), {
                 type: 'radar',
@@ -4337,112 +4629,221 @@
             return mergeVideosListsByIdentity(collected);
         }
 
-        function renderVideoGallery(items) {
-            const gallery = document.getElementById('videoGallery'); const nv = document.getElementById('noVideos'); gallery.innerHTML = '';
-            const scoped = (items || []).filter(item => isRowInActiveVersion(item.benchmark || item))
-                .sort((a, b) => getRecordTimestampMs(b.benchmark || b) - getRecordTimestampMs(a.benchmark || a));
+        const BENCH_GALLERY_INITIAL_BATCH = 9;
+        const BENCH_GALLERY_PAGE_BATCH = 9;
+        let benchGalleryQueue = [];
+        let benchGalleryRenderedCount = 0;
+        let benchGalleryCounts = { v50: 0, v45: 0, v40: 0 };
+        let benchGalleryBanners = { v50: false, v45: false };
+        let benchGalleryMoreWrap = null;
+        let benchGalleryObserver = null;
+        let benchGalleryDelegatedBound = false;
 
-            if (!scoped.length) { nv.classList.remove('hidden'); return; } nv.classList.add('hidden');
-
-            const v45Count = scoped.filter(it => isV45Record(it.benchmark || it)).length;
-            const v40Count = scoped.length - v45Count;
-            let insertedMainBanner = false;
-
-            scoped.forEach((item, idx) => {
-                const rec = item.benchmark || {};
-                const verSource = rec.timestamp_iso || rec.timestamp ? rec : item;
-                const nowV45 = isV45Record(verSource);
-                const prevSource = idx > 0 ? ((scoped[idx - 1].benchmark?.timestamp || scoped[idx - 1].benchmark?.timestamp_iso) ? scoped[idx - 1].benchmark : scoped[idx - 1]) : null;
-                const prevV45 = prevSource ? isV45Record(prevSource) : false;
-
-                if (activeVersionTab === 'all' && !insertedMainBanner && prevSource && prevV45 && !nowV45) {
-                    insertedMainBanner = true;
-                    const divider = document.createElement('div');
-                    divider.className = 'version-intersection-banner flex flex-col lg:flex-row items-center justify-between gap-4';
-                    divider.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <span class="ver-badge ver-badge-v45">▲ Above: v4.5 (${v45Count} videos)</span>
-                            <span class="text-xs text-zinc-400 font-outfit hidden sm:inline">5-stage Batch-8 FP16 + 16t libvmaf</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-xs font-mono font-bold text-amber-200 tracking-wider uppercase">
-                            <svg class="ui-icon text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                                <line x1="3" y1="12" x2="21" y2="12" />
-                                <polyline points="8 7 12 3 16 7" />
-                                <polyline points="8 17 12 21 16 17" />
-                            </svg>
-                            <span>v4.5 / v4.0 Architectural Intersection Gap</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs text-zinc-400 font-outfit hidden sm:inline">Baseline Adaptive HFDR</span>
-                            <span class="ver-badge ver-badge-v40">▼ Below: v4.0 (${v40Count} videos)</span>
-                        </div>`;
-                    gallery.appendChild(divider);
-                }
-
-                const fid = resolveDriveFileId(item.googleDriveFileId, item.embedUrl, item.downloadUrl);
-                const fpsVal = getMetricNumber(rec, ['Avg_Pipeline_FPS', 'avg_fps']);
-                const latVal = getMetricNumber(rec, ['Avg_Latency_ms', 'avg_latency_ms']);
-                const card = document.createElement('div');
-                card.className = 'doc-card video-card glass-effect p-4 flex flex-col';
-                card.style.setProperty('--card-i', String(Math.min(idx, 12)));
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
-                        <div class="flex items-center gap-2 min-w-0">
-                            ${getVersionBadgeHtml(verSource)}
-                            <span class="text-[11px] text-zinc-400 mono truncate">${rec.commit_sha ? rec.commit_sha.slice(0, 7) : 'N/A'}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" class="copy-video-btn control-pill !h-7 !w-7 !p-0 justify-center text-cyan-300" title="Copy metrics" aria-label="Copy video metrics">
-                                <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="9" y="9" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.2" />
-                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                                </svg>
-                            </button>
-                            <a href="${item.downloadUrl || item.embedUrl}" target="_blank" class="control-pill !h-7 !px-3 !bg-amber-500/90 !text-black font-semibold hover:!bg-amber-400">
-                                <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                    <polyline points="15 3 21 3 21 9" />
-                                    <line x1="10" y1="14" x2="21" y2="3" />
-                                </svg>
-                                <span>Open</span>
-                            </a>
-                        </div>
-                    </div>
-                    <p class="text-zinc-100 text-sm font-semibold font-outfit truncate mb-0.5 relative z-10" title="${String(item.title || '').replace(/"/g, '&quot;')}">${item.title}</p>
-                    <p class="text-[11px] text-zinc-400 mono mb-3 relative z-10">${formatIstExact(rec.timestamp_iso || rec.timestamp || item.timestamp)}</p>
-                    <div class="mt-auto relative z-10">
-                        <div class="video-container mb-3">
-                            <div class="video-thumbnail-placeholder" data-embed-url="${item.embedUrl}" data-file-id="${fid}">
-                                <img loading="lazy" decoding="async" alt="thumb" />
-                                <div class="play-overlay">
-                                    <div class="play-glass-capsule">
-                                        <svg class="play-icon !w-6 !h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            ${videoMetricPill('FPS', fpsVal !== null ? num(fpsVal, 1) : '--', nowV45 ? 'text-amber-300 font-bold' : 'text-zinc-200', METRIC_DESCRIPTIONS.Avg_Pipeline_FPS)}
-                            ${videoMetricPill('VMAF', num(rec.vmaf, 2), 'text-emerald-300', METRIC_DESCRIPTIONS.vmaf)}
-                            ${videoMetricPill('MOTA', num(getMetricNumber(rec, ['MOTA_Score', 'mota_score', 'MOTA', 'mota']) || 0, 2), 'text-cyan-300', METRIC_DESCRIPTIONS.MOTA)}
-                            ${videoMetricPill('Latency', latVal !== null ? `${num(latVal, 1)}ms` : '--', nowV45 ? 'text-emerald-300' : 'text-zinc-300', METRIC_DESCRIPTIONS.Avg_Latency_ms)}
-                            ${videoMetricPill('SSIM', num(rec.ssim, 4), 'text-indigo-300', METRIC_DESCRIPTIONS.SSIM)}
-                            ${videoMetricPill('PSNR', num(rec.psnr, 2), 'text-violet-300', METRIC_DESCRIPTIONS.PSNR)}
-                        </div>
-                    </div>`;
-                attachRobustThumbnailFallback(card.querySelector('img'), fid);
-                card.querySelector('.video-thumbnail-placeholder').addEventListener('click', handleThumbnailClick);
-                card.querySelector('.copy-video-btn').addEventListener('click', async (event) => {
+        function bindBenchGalleryDelegation() {
+            const gallery = document.getElementById('videoGallery');
+            if (benchGalleryDelegatedBound || !gallery) return;
+            benchGalleryDelegatedBound = true;
+            gallery.addEventListener('click', async (event) => {
+                const copyBtn = event.target.closest('.copy-video-btn');
+                if (copyBtn && gallery.contains(copyBtn)) {
                     event.stopPropagation();
+                    const idx = Number(copyBtn.dataset.itemIdx);
+                    const item = Number.isInteger(idx) ? benchGalleryQueue[idx] : null;
+                    if (!item) return;
                     try {
                         await navigator.clipboard.writeText(buildSingleVideoCopyText(item));
                         showToast('Copied detailed metrics for this video.', 'success', 1600);
                     } catch (_) {
                         showToast('Copy failed. Your browser blocked clipboard access.', 'error', 2200);
                     }
-                });
-                gallery.appendChild(card);
+                    return;
+                }
+                const thumb = event.target.closest('.video-thumbnail-placeholder');
+                if (thumb && gallery.contains(thumb)) {
+                    handleThumbnailClick({ currentTarget: thumb });
+                }
             });
+        }
+
+        function appendNextBenchGalleryBatch(batchSize = BENCH_GALLERY_PAGE_BATCH) {
+            const gallery = document.getElementById('videoGallery');
+            if (!gallery) return;
+            if (benchGalleryObserver) { benchGalleryObserver.disconnect(); benchGalleryObserver = null; }
+            if (benchGalleryMoreWrap && benchGalleryMoreWrap.parentNode) benchGalleryMoreWrap.remove();
+            benchGalleryMoreWrap = null;
+
+            const end = Math.min(benchGalleryQueue.length, benchGalleryRenderedCount + batchSize);
+            if (end > benchGalleryRenderedCount) {
+                const frag = document.createDocumentFragment();
+                for (let idx = benchGalleryRenderedCount; idx < end; idx++) {
+                    const item = benchGalleryQueue[idx];
+                    const rec = item.benchmark || {};
+                    const verSource = (rec.Engine_Version || rec.engine_version || rec.V5_Profile || rec.v5_profile || rec.timestamp_iso || rec.timestamp) ? rec : item;
+                    const nowVer = classifyBenchmarkVersion(verSource);
+                    const prevItem = idx > 0 ? benchGalleryQueue[idx - 1] : null;
+                    const prevRec = prevItem?.benchmark || {};
+                    const prevSource = prevItem ? ((prevRec.Engine_Version || prevRec.engine_version || prevRec.V5_Profile || prevRec.v5_profile || prevRec.timestamp_iso || prevRec.timestamp) ? prevRec : prevItem) : null;
+                    const prevVer = prevSource ? classifyBenchmarkVersion(prevSource) : null;
+
+                    if (activeVersionTab === 'all' && prevVer) {
+                        if (!benchGalleryBanners.v50 && prevVer === 'v5.0' && nowVer !== 'v5.0') {
+                            benchGalleryBanners.v50 = true;
+                            const divider = document.createElement('div');
+                            divider.className = 'version-intersection-banner version-intersection-banner-v50 flex flex-col lg:flex-row items-center justify-between gap-4';
+                            divider.innerHTML = `
+                                <div class="flex items-center gap-3">
+                                    <span class="ver-badge ver-badge-v50">▲ Above: v5.0 (${benchGalleryCounts.v50} videos)</span>
+                                    <span class="text-xs text-zinc-400 font-outfit hidden sm:inline">Zero-Extra-NN P3+HSV · Witness Gossip · QUBO · Constellation Cut Rescue</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-mono font-bold text-emerald-200 tracking-wider uppercase">
+                                    <svg class="ui-icon text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                        <line x1="3" y1="12" x2="21" y2="12" />
+                                        <polyline points="8 7 12 3 16 7" />
+                                        <polyline points="8 17 12 21 16 17" />
+                                    </svg>
+                                    <span>v5.0 / ${nowVer} Architectural Intersection Gap</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs text-zinc-400 font-outfit hidden sm:inline">${nowVer === 'v4.5' ? '5-stage Batch-8 FP16 + 16t libvmaf' : 'Baseline Adaptive HFDR'}</span>
+                                    <span class="ver-badge ${nowVer === 'v4.5' ? 'ver-badge-v45' : 'ver-badge-v40'}">▼ Below: ${nowVer} (${nowVer === 'v4.5' ? benchGalleryCounts.v45 : benchGalleryCounts.v40} videos)</span>
+                                </div>`;
+                            frag.appendChild(divider);
+                        } else if (!benchGalleryBanners.v45 && prevVer !== 'v4.0' && nowVer === 'v4.0') {
+                            benchGalleryBanners.v45 = true;
+                            const divider = document.createElement('div');
+                            divider.className = 'version-intersection-banner flex flex-col lg:flex-row items-center justify-between gap-4';
+                            divider.innerHTML = `
+                                <div class="flex items-center gap-3">
+                                    <span class="ver-badge ver-badge-v45">▲ Above: v4.5 (${benchGalleryCounts.v45} videos)</span>
+                                    <span class="text-xs text-zinc-400 font-outfit hidden sm:inline">5-stage Batch-8 FP16 + 16t libvmaf</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-mono font-bold text-amber-200 tracking-wider uppercase">
+                                    <svg class="ui-icon text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                        <line x1="3" y1="12" x2="21" y2="12" />
+                                        <polyline points="8 7 12 3 16 7" />
+                                        <polyline points="8 17 12 21 16 17" />
+                                    </svg>
+                                    <span>v4.5 / v4.0 Architectural Intersection Gap</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs text-zinc-400 font-outfit hidden sm:inline">Baseline Adaptive HFDR</span>
+                                    <span class="ver-badge ver-badge-v40">▼ Below: v4.0 (${benchGalleryCounts.v40} videos)</span>
+                                </div>`;
+                            frag.appendChild(divider);
+                        }
+                    }
+
+                    const isModernEngine = nowVer === 'v5.0' || nowVer === 'v4.5';
+                    const fid = resolveDriveFileId(item.googleDriveFileId, item.embedUrl, item.downloadUrl);
+                    const fpsVal = getMetricNumber(rec, ['Avg_Pipeline_FPS', 'avg_fps']);
+                    const latVal = getMetricNumber(rec, ['Avg_Latency_ms', 'avg_latency_ms']);
+                    const card = document.createElement('div');
+                    card.className = 'doc-card video-card glass-effect p-4 flex flex-col';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
+                            <div class="flex items-center gap-2 min-w-0">
+                                ${getVersionBadgeHtml(verSource)}
+                                <span class="text-[11px] text-zinc-400 mono truncate">${rec.commit_sha ? rec.commit_sha.slice(0, 7) : 'N/A'}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" class="copy-video-btn control-pill !h-7 !w-7 !p-0 justify-center text-cyan-300" data-item-idx="${idx}" title="Copy metrics" aria-label="Copy video metrics">
+                                    <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="9" y="9" width="12" height="12" rx="2" fill="currentColor" fill-opacity="0.2" />
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                    </svg>
+                                </button>
+                                <a href="${item.downloadUrl || item.embedUrl}" target="_blank" class="control-pill !h-7 !px-3 !bg-amber-500/90 !text-black font-semibold hover:!bg-amber-400">
+                                    <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                        <polyline points="15 3 21 3 21 9" />
+                                        <line x1="10" y1="14" x2="21" y2="3" />
+                                    </svg>
+                                    <span>Open</span>
+                                </a>
+                            </div>
+                        </div>
+                        <p class="text-zinc-100 text-sm font-semibold font-outfit truncate mb-0.5 relative z-10" title="${String(item.title || '').replace(/"/g, '&quot;')}">${item.title}</p>
+                        <p class="text-[11px] text-zinc-400 mono mb-3 relative z-10">${formatIstExact(rec.timestamp_iso || rec.timestamp || item.timestamp)}</p>
+                        <div class="mt-auto relative z-10">
+                            <div class="video-container mb-3">
+                                <div class="video-thumbnail-placeholder" data-embed-url="${item.embedUrl}" data-file-id="${fid}">
+                                    <img loading="lazy" decoding="async" fetchpriority="low" alt="thumb" />
+                                    <div class="play-overlay">
+                                        <div class="play-glass-capsule">
+                                            <svg class="play-icon !w-6 !h-6 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${videoMetricPill('FPS', fpsVal !== null ? num(fpsVal, 1) : '--', nowVer === 'v5.0' ? 'text-emerald-300 font-bold' : (nowVer === 'v4.5' ? 'text-amber-300 font-bold' : 'text-zinc-200'), METRIC_DESCRIPTIONS.Avg_Pipeline_FPS)}
+                                ${videoMetricPill('VMAF', num(rec.vmaf, 2), 'text-emerald-300', METRIC_DESCRIPTIONS.vmaf)}
+                                ${videoMetricPill('MOTA', num(getMetricNumber(rec, ['MOTA_Score', 'mota_score', 'MOTA', 'mota']) || 0, 2), 'text-cyan-300', METRIC_DESCRIPTIONS.MOTA)}
+                                ${videoMetricPill('Latency', latVal !== null ? `${num(latVal, 1)}ms` : '--', isModernEngine ? 'text-emerald-300' : 'text-zinc-300', METRIC_DESCRIPTIONS.Avg_Latency_ms)}
+                                ${videoMetricPill('SSIM', num(rec.ssim, 4), 'text-indigo-300', METRIC_DESCRIPTIONS.SSIM)}
+                                ${videoMetricPill('PSNR', num(rec.psnr, 2), 'text-violet-300', METRIC_DESCRIPTIONS.PSNR)}
+                            </div>
+                        </div>`;
+                    attachRobustThumbnailFallback(card.querySelector('img'), fid, { size: CARD_THUMBNAIL_SIZE });
+                    frag.appendChild(card);
+                }
+                gallery.appendChild(frag);
+                benchGalleryRenderedCount = end;
+            }
+
+            const remaining = benchGalleryQueue.length - benchGalleryRenderedCount;
+            if (remaining > 0) {
+                const wrap = document.createElement('div');
+                wrap.style.gridColumn = '1 / -1';
+                wrap.className = 'flex justify-center py-4';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'control-pill px-5';
+                btn.textContent = `Load More Videos (${remaining} remaining)`;
+                btn.addEventListener('click', () => appendNextBenchGalleryBatch(BENCH_GALLERY_PAGE_BATCH));
+                wrap.appendChild(btn);
+                gallery.appendChild(wrap);
+                benchGalleryMoreWrap = wrap;
+
+                if (typeof IntersectionObserver === 'function') {
+                    benchGalleryObserver = new IntersectionObserver((entries) => {
+                        if (entries.some(e => e.isIntersecting)) {
+                            appendNextBenchGalleryBatch(BENCH_GALLERY_PAGE_BATCH);
+                        }
+                    }, { rootMargin: '260px' });
+                    benchGalleryObserver.observe(wrap);
+                }
+            }
+        }
+
+        function renderVideoGallery(items) {
+            bindBenchGalleryDelegation();
+            const gallery = document.getElementById('videoGallery'); const nv = document.getElementById('noVideos');
+            if (benchGalleryObserver) { benchGalleryObserver.disconnect(); benchGalleryObserver = null; }
+            benchGalleryMoreWrap = null;
+            gallery.innerHTML = '';
+
+            const scoped = (items || []).filter(item => isRowInActiveVersion(item.benchmark || item))
+                .sort((a, b) => getRecordTimestampMs(b.benchmark || b) - getRecordTimestampMs(a.benchmark || a));
+
+            if (!scoped.length) {
+                benchGalleryQueue = [];
+                benchGalleryRenderedCount = 0;
+                nv.classList.remove('hidden');
+                return;
+            }
+            nv.classList.add('hidden');
+
+            benchGalleryQueue = scoped;
+            benchGalleryRenderedCount = 0;
+            benchGalleryCounts = {
+                v50: scoped.filter(it => isV50Record(it.benchmark || it)).length,
+                v45: scoped.filter(it => isV45Record(it.benchmark || it)).length,
+                v40: scoped.filter(it => isV40Record(it.benchmark || it)).length
+            };
+            benchGalleryBanners = { v50: false, v45: false };
+
+            appendNextBenchGalleryBatch(BENCH_GALLERY_INITIAL_BATCH);
         }
 
         function clearDashboardData() {
@@ -4452,6 +4853,7 @@
             visibleRecordIndexes = [];
             chartRefs.forEach(c => c.destroy());
             chartRefs = [];
+            updateVersionTabStats([]);
             renderSummary(cachedPayload);
             renderAggregateTable(cachedPayload);
             renderRecordsTable([]);
@@ -4478,7 +4880,7 @@
             }
         }
 
-        // ==================== SERVER STATUS ====================
+        // SERVER STATUS
         function setServerOnlineState(on) {
             const d = document.getElementById('serverStatusDot'), p = document.getElementById('serverStatusPing'), t = document.getElementById('serverStatusText'), w = document.getElementById('serverStatusWidget');
             if (!d || !p || !t || !w) return;
@@ -4593,20 +4995,49 @@
             statusPollTimer = setTimeout(pollAndReschedule, firstDelay);
         }
 
-        // ==================== PROGRESS BAR ====================
+        // PROGRESS BAR
         function startProgress(dur = 1.4) { const b = document.getElementById('refreshProgressBar'); if (!b) return; b.style.transition = 'none'; b.style.opacity = '1'; b.style.transform = 'scaleX(0)'; void b.offsetWidth; b.style.transition = `transform ${dur}s linear, opacity .25s ease`; b.style.transform = 'scaleX(1)'; }
         function endProgress() { const b = document.getElementById('refreshProgressBar'); if (!b) return; b.style.transform = 'scaleX(1)'; setTimeout(() => { b.style.opacity = '0'; setTimeout(() => { b.style.transition = 'none'; b.style.transform = 'scaleX(0)'; }, 220); }, 120); }
 
-        // ==================== DATA LOADING ====================
+        // DATA LOADING
+        async function fetchLocalStaticBenchmarkJson(timeoutMs = 2200) {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const url = _origin ? `${_origin}/benchmark_data.json?_ts=${Date.now()}` : `./benchmark_data.json?_ts=${Date.now()}`;
+                    const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                    if (!res.ok) return null;
+                    const payload = await res.json();
+                    return (payload && (Array.isArray(payload.records) || Array.isArray(payload))) ? payload : null;
+                } finally {
+                    clearTimeout(timer);
+                }
+            } catch (_) {
+                return null;
+            }
+        }
+
         async function loadDashboard(options = {}) {
             startProgress();
-            setSummaryLoadingState(true);
-            setAggregateLoadingState(true);
+            const instantSnapshot = (!cachedPayload?.records?.length) ? loadBenchmarkSnapshot() : null;
+            if (instantSnapshot && instantSnapshot.records?.length) {
+                cachedPayload = {
+                    ...instantSnapshot,
+                    views: { summary: summarizeBenchmarkRecords(instantSnapshot.records) }
+                };
+                updateSnapshotIndicator(instantSnapshot, true);
+                applyActiveVersionView();
+            } else {
+                setSummaryLoadingState(true);
+                setAggregateLoadingState(true);
+            }
+
             let benchmarkPayload = null;
             let liveSyncTs = 0;
             const reconnectBasePayload = options.reconnectSync ? (cachedPayload?.records?.length ? cachedPayload : loadBenchmarkSnapshot()) : null;
             try {
-                const apiRes = await authenticatedFetch(BENCHMARK_API_URL, { cache: 'no-store' });
+                const apiRes = await authenticatedFetch(BENCHMARK_API_URL, { cache: 'no-store', timeoutMs: 4500 });
                 if (apiRes.ok) {
                     benchmarkPayload = await apiRes.json();
                     setServerOnlineState(true);
@@ -4627,17 +5058,30 @@
             }
             if (!benchmarkPayload) {
                 setServerOnlineState(false);
-                const offlineSnapshot = loadBenchmarkSnapshot();
+                const offlineSnapshot = instantSnapshot || loadBenchmarkSnapshot();
                 if (offlineSnapshot) {
                     benchmarkPayload = offlineSnapshot;
                     showToast('Backend offline: showing last synced benchmark snapshot.', 'success', 2200);
                     updateSnapshotIndicator(offlineSnapshot, true);
                 } else {
-                    clearDashboardData();
-                    setSummaryLoadingState(false);
-                    setAggregateLoadingState(false);
-                    endProgress();
-                    return;
+                    const staticJson = await fetchLocalStaticBenchmarkJson(2200);
+                    if (staticJson) {
+                        const staticRecords = Array.isArray(staticJson.records) ? staticJson.records : staticJson;
+                        benchmarkPayload = {
+                            records: staticRecords,
+                            aggregates: staticJson.aggregates || {},
+                            generatedAt: staticJson.generatedAt || null,
+                            _offlineSnapshot: true
+                        };
+                        showToast('Backend offline: loaded local benchmark_data.json snapshot.', 'success', 2200);
+                        updateSnapshotIndicator(benchmarkPayload, true);
+                    } else {
+                        clearDashboardData();
+                        setSummaryLoadingState(false);
+                        setAggregateLoadingState(false);
+                        endProgress();
+                        return;
+                    }
                 }
             }
 
@@ -4666,7 +5110,7 @@
             endProgress();
         }
 
-        // ==================== EVENT LISTENERS ====================
+        // EVENT LISTENERS
         document.getElementById('aggregateFilter').addEventListener('input', e => {
             const q = e.target.value || '';
             const scopedRecords = (cachedPayload.records || []).filter(isRowInActiveVersion);
@@ -4751,26 +5195,22 @@
         document.getElementById('refreshDashboardBtn').addEventListener('click', () => loadDashboard().catch(console.error));
         document.getElementById('benchmarkToggleBtn').addEventListener('click', () => toggleBenchmarking().catch(console.error));
 
-        // ==================== INIT ====================
-        lucide.createIcons();
-        const lenis = new Lenis({ duration: 1.2, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
-        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-        requestAnimationFrame(raf);
-
-        // GSAP scroll animations
-        gsap.registerPlugin(ScrollTrigger);
-        document.querySelectorAll('.doc-card').forEach(card => {
-            gsap.from(card, { scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }, y: 40, opacity: 0, duration: 0.8, ease: 'power3.out' });
-        });
-        document.querySelectorAll('.stat-card').forEach((card, i) => {
-            gsap.from(card, { scrollTrigger: { trigger: card, start: 'top 90%' }, y: 30, opacity: 0, duration: 0.6, delay: i * 0.1, ease: 'power2.out' });
-        });
+        // INIT (lightweight — zero Lenis idle RAF loop or GSAP scroll triggers)
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+        }
 
         renderSummarySkeletonCards();
 
         if (ensureAdminSession()) {
-            loadDashboard().catch(console.error);
-            refreshBenchmarkToggleState().catch(console.error);
+            loadDashboard().catch((err) => {
+                console.error(err);
+                clearDashboardData();
+                setSummaryLoadingState(false);
+                setAggregateLoadingState(false);
+                endProgress();
+            });
+            refreshBenchmarkToggleState().catch(() => setBenchmarkToggleState(false, false));
             checkServerLiveStatus().catch(() => setServerOnlineState(false));
             connectAuthEvents();
             scheduleStatusPolling();
@@ -4791,7 +5231,7 @@
                 return;
             }
             const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.key.toLowerCase() === 't') { e.preventDefault(); lenis.scrollTo(0, { duration: 1.15, easing: t => 1 - Math.pow(1 - t, 3) }); }
+            if (e.key.toLowerCase() === 't') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         });
 
         // Universal scaling fix
@@ -4801,37 +5241,8 @@
             apply(); let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(apply, 100); });
         })();
 
-        // Apple Liquid Glass specular pointer sheen & sliding rail highlight (matches index.html)
-        (function initLiquidGlassUI() {
-            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-
-            if (isFinePointer && !prefersReducedMotion) {
-                const trackPointer = (el, clientX, clientY) => {
-                    const rect = el.getBoundingClientRect();
-                    const z = parseFloat(document.documentElement.style.zoom) || 1;
-                    el.style.setProperty('--mx', `${(clientX - rect.left) / z}px`);
-                    el.style.setProperty('--my', `${(clientY - rect.top) / z}px`);
-                };
-
-                ['.hero-title', '#desktopNavRail', '#versionTabRail', '.version-dock-card'].forEach(sel => {
-                    const el = document.querySelector(sel);
-                    if (!el) return;
-                    let rafId = 0;
-                    el.addEventListener('pointermove', (e) => {
-                        const { clientX, clientY } = e;
-                        if (rafId) cancelAnimationFrame(rafId);
-                        rafId = requestAnimationFrame(() => trackPointer(el, clientX, clientY));
-                    }, { passive: true });
-                });
-
-                document.addEventListener('pointermove', (e) => {
-                    const card = e.target.closest('.video-card, .stat-card, .chart-box, .rich-table-card, .doc-card');
-                    if (!card) return;
-                    trackPointer(card, e.clientX, e.clientY);
-                }, { passive: true });
-            }
-
+        // Lightweight sliding rail highlight (zero global pointermove repaints)
+        (function initLightweightNavRails() {
             const bindSlidingRail = (railId, pillId, itemSelector) => {
                 const rail = document.getElementById(railId);
                 const pill = document.getElementById(pillId);

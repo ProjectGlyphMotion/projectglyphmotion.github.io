@@ -4,8 +4,9 @@ import json
 import logging
 import time
 import asyncio
+import subprocess
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Tuple, Optional, Callable
 from env_config import get_env
 
@@ -823,6 +824,109 @@ def get_commit_details(commit_sha: str):
         logger.error(f"Error fetching commit details for SHA {commit_sha}: {e}")
         return None
 
+def _normalize_engine_version_tag(raw_value) -> Optional[str]:
+    if raw_value is None:
+        return None
+    text = str(raw_value).strip().lower()
+    if not text:
+        return None
+    if "5.0" in text or text.startswith("v5") or text in {"5", "fast", "balanced", "full"}:
+        return "v5.0"
+    if "4.5" in text or text in {"off", "disabled"}:
+        return "v4.5"
+    if "4.2" in text:
+        return "v4.2"
+    if "4.0" in text or text.startswith("v4"):
+        return "v4.0"
+    return None
+
+
+def _resolve_video_engine_metadata(processed_video_path: Optional[str], upload_ts: int) -> Tuple[str, Optional[str]]:
+    """Resolve GlyphMotion engineVersion ('v5.0'/'v4.5'/'v4.0') and optional v5Profile for videos.json."""
+    stats = None
+    telemetry = None
+    v5_profile = None
+
+    if processed_video_path:
+        stem = os.path.splitext(processed_video_path)[0]
+        for cand in (f"{processed_video_path}.stats.json", f"{stem}.stats.json"):
+            if os.path.isfile(cand):
+                try:
+                    with open(cand, "r", encoding="utf-8") as fh:
+                        loaded = json.load(fh)
+                    if isinstance(loaded, dict):
+                        stats = loaded
+                        break
+                except Exception:
+                    pass
+        for cand in (f"{processed_video_path}.telemetry.json", f"{stem}.telemetry.json"):
+            if os.path.isfile(cand):
+                try:
+                    with open(cand, "r", encoding="utf-8") as fh:
+                        loaded = json.load(fh)
+                    if isinstance(loaded, dict):
+                        telemetry = loaded
+                        break
+                except Exception:
+                    pass
+
+    for src in (stats, telemetry, (telemetry or {}).get("v5_telemetry") if isinstance(telemetry, dict) else None):
+        if isinstance(src, dict):
+            prof = src.get("v5_profile") or src.get("V5_Profile") or src.get("v5Profile")
+            if isinstance(prof, str) and prof.strip():
+                v5_profile = prof.strip()
+                break
+
+    ot_mod = sys.modules.get("ot")
+    if ot_mod is not None and hasattr(ot_mod, "detect_engine_version_tag"):
+        try:
+            tag = ot_mod.detect_engine_version_tag(
+                v5_profile=v5_profile,
+                stats=stats,
+                telemetry=telemetry,
+                timestamp=upload_ts,
+                video_path=processed_video_path,
+            )
+            return tag, v5_profile
+        except Exception:
+            pass
+
+    for src in (stats, telemetry, (telemetry or {}).get("v5_telemetry") if isinstance(telemetry, dict) else None):
+        if not isinstance(src, dict):
+            continue
+        for key in ("Engine_Version", "engine_version", "engineVersion", "engine_epoch", "version"):
+            tag = _normalize_engine_version_tag(src.get(key))
+            if tag is not None:
+                return tag, v5_profile
+        if src.get("v5_enabled") is not None:
+            return ("v5.0" if bool(src.get("v5_enabled")) else "v4.5"), v5_profile
+
+    if processed_video_path and os.path.isfile(processed_video_path):
+        try:
+            res = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "format_tags", "-of", "json", processed_video_path],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            if res.returncode == 0 and res.stdout:
+                tags = (json.loads(res.stdout).get("format") or {}).get("tags") or {}
+                for key in ("comment", "engine_version", "glyphmotion_version", "description", "encoder"):
+                    tag = _normalize_engine_version_tag(tags.get(key))
+                    if tag is not None:
+                        return tag, v5_profile
+        except Exception:
+            pass
+
+    v5_cutoff = datetime(2026, 12, 5, 16, 0, tzinfo=timezone.utc).timestamp()   # 2026-12-05T21:30:00+05:30
+    v45_cutoff = datetime(2026, 11, 20, 8, 0, tzinfo=timezone.utc).timestamp()  # 2026-11-20T13:30:00+05:30
+    if upload_ts >= v5_cutoff:
+        return "v5.0", v5_profile
+    if upload_ts >= v45_cutoff:
+        return "v4.5", v5_profile
+    return "v4.0", v5_profile
+
+
 # Main Integration Functions
 
 async def update_github_pages_with_video(processed_video_path: str, original_video_title: str, description: str = "", progress_callback: Callable = None) -> Tuple[bool, Optional[str], Optional[str]]:
@@ -883,15 +987,20 @@ async def update_github_pages_with_video(processed_video_path: str, original_vid
             logger.error("Could not access GitHub repository. Aborting GitHub Pages update.")
             return False, None, None
 
+        upload_ts = int(time.time())
+        engine_version, engine_profile = _resolve_video_engine_metadata(processed_video_path, upload_ts)
         new_video_entry = {
             "title": original_video_title,
             "description": description,
             "embedUrl": embed_url,
             "downloadUrl": web_view_link,  # Provide webViewLink for direct download/view
-            "timestamp": int(time.time()),  # Unix timestamp for sorting
+            "timestamp": upload_ts,  # Unix timestamp for sorting
             "googleDriveFileId": file_id,  # Store for potential future management
+            "engineVersion": engine_version,
             "commitSha": ""  # Kept empty to avoid mandatory second commit backfill.
         }
+        if engine_profile:
+            new_video_entry["v5Profile"] = engine_profile
         commit_message = f"Add processed video: {original_video_title}"
 
         # Notify caller that upload is done and we're now committing to GitHub

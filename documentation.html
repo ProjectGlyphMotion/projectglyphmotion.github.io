@@ -11,7 +11,7 @@
 
     <title>Documentation | Project GlyphMotion</title>
     <meta name="description"
-        content="Project GlyphMotion Documentation - An asynchronous, multi-threaded pipeline for high-resolution audio-visual object tracking.">
+        content="Project GlyphMotion v5.0 Documentation - Zero-Extra-NN Relational Multi-Object Tracking, 2-Pass Memory-Safe 4K Pipeline, and Automated VMAF Benchmark Platform.">
     <link rel="icon" type="image/x-icon" href="images/project-glyph-motion.ico">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2666,7 +2666,7 @@
             min-width: 0;
         }
         .code-chip {
-            display: inline-block;
+            display: inline;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 0.38rem;
@@ -2674,6 +2674,27 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
             color: #e4e4e7;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            white-space: normal;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        .doc-card p,
+        .diagnostic-block p,
+        .arch-card p,
+        .spec-pill-card p,
+        .compare-table td,
+        .compare-table code,
+        .diagnostic-block code,
+        .doc-card code {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .compare-table td.sys-col {
+            white-space: normal !important;
+            min-width: 120px;
         }
         .spec-strip {
             display: grid;
@@ -2823,11 +2844,483 @@
         .border-purple-500\/30 { border-color: rgba(168, 85, 247, 0.3); }
         .border-purple-500\/35 { border-color: rgba(168, 85, 247, 0.35); }
         .border-rose-500\/35 { border-color: rgba(244, 63, 94, 0.35); }
+        .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+        .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+        .border-cyan-500\/25 { border-color: rgba(6, 182, 212, 0.25); }
+        .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.1); }
+        .bg-cyan-500\/10 { background-color: rgba(6, 182, 212, 0.1); }
+        .text-amber-200 { color: #fde68a; }
         .text-amber-300 { color: #fcd34d; }
+        .text-cyan-200 { color: #a5f3fc; }
         .text-cyan-300 { color: #67e8f9; }
+        .text-emerald-200 { color: #a7f3d0; }
         .text-emerald-300 { color: #6ee7b7; }
         .text-purple-300 { color: #d8b4fe; }
         .text-rose-300 { color: #fda4af; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .p-5 { padding: 1.25rem; }
+        .version-card-v50 {
+            background:
+                radial-gradient(320px circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 72%),
+                linear-gradient(180deg, rgba(14, 30, 26, 0.8), rgba(10, 12, 16, 0.94));
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.18), 0 16px 36px -18px rgba(16, 185, 129, 0.24);
+            border-radius: 1.15rem;
+            padding: 1.5rem;
+        }
+        .compare-table td.v50-col {
+            color: #a7f3d0;
+            font-family: 'Inter', sans-serif;
+        }
+        .hero-subtitle-accent.v50-accent {
+            background: rgba(16, 185, 129, 0.16);
+            box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.42);
+            color: #6ee7b7;
+        }
+        .stat-value.stat-emerald {
+            background: linear-gradient(135deg, #a7f3d0 0%, #34d399 52%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bench-badge {
+            display: inline-block;
+            padding: 0.1rem 0.42rem;
+            border-radius: 9999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            white-space: nowrap;
+        }
+        .bench-badge.amber {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: #fcd34d;
+        }
+        .philosophy-banner {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.08) 55%, rgba(16, 185, 129, 0.04));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 1rem;
+            padding: 1.1rem 1.35rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Interactive Architecture Map Cards & Full-Screen Modal */
+        .arch-card {
+            background: linear-gradient(180deg, rgba(18, 18, 26, 0.86), rgba(10, 10, 15, 0.94));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 1.15rem;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            transition: border-color 0.25s ease, transform 0.25s var(--ease-hover);
+        }
+        .arch-card:hover {
+            transform: translateY(-2px);
+        }
+        .arch-card.v40:hover { border-color: rgba(168, 85, 247, 0.45); }
+        .arch-card.v45:hover { border-color: rgba(245, 158, 11, 0.48); }
+        .arch-card.v50:hover { border-color: rgba(16, 185, 129, 0.52); }
+
+        .arch-thumb-wrap {
+            position: relative;
+            border-radius: 0.8rem;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            aspect-ratio: 1650 / 850;
+            cursor: zoom-in;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+        }
+        svg.lucide,
+        .ui-icon {
+            background: transparent !important;
+        }
+        .arch-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .arch-thumb-wrap:hover {
+            border-color: rgba(255, 255, 255, 0.34);
+        }
+        .arch-thumb-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 10, 16, 0.02) 45%, rgba(10, 10, 16, 0.72) 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            opacity: 0.92;
+            transition: opacity 0.22s ease;
+        }
+        .arch-thumb-wrap:hover .arch-thumb-overlay {
+            opacity: 1;
+        }
+        .arch-open-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.26rem 0.62rem;
+            border-radius: 9999px;
+            background: rgba(12, 12, 18, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f4f4f5;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            font-weight: 600;
+        }
+        .arch-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: auto;
+            padding-top: 0.25rem;
+        }
+        .arch-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.42rem 0.72rem;
+            border-radius: 0.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            background: rgba(255, 255, 255, 0.045);
+            color: #e4e4e7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .arch-action-btn:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+        }
+        .arch-action-btn.primary-v40 {
+            flex: 1 1 auto;
+            background: rgba(168, 85, 247, 0.16);
+            border-color: rgba(168, 85, 247, 0.4);
+            color: #e9d5ff;
+        }
+        .arch-action-btn.primary-v45 {
+            flex: 1 1 auto;
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+        }
+        .arch-action-btn.primary-v50 {
+            flex: 1 1 auto;
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.44);
+            color: #a7f3d0;
+        }
+
+        /* Full-Screen Architecture Lightbox Modal */
+        #arch-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9800;
+            background: rgba(6, 7, 11, 0.97);
+            display: none;
+            flex-direction: column;
+            color: #e4e4e7;
+            overscroll-behavior: contain;
+        }
+        #arch-modal.open {
+            display: flex;
+        }
+        .arch-modal-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.65rem 1rem;
+            background: rgba(14, 15, 22, 0.98);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+        .arch-modal-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .arch-ver-tab {
+            padding: 0.34rem 0.72rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #a1a1aa;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .arch-ver-tab:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.24); }
+        .arch-ver-tab.active[data-ver="v4.0"] { background: rgba(168, 85, 247, 0.22); border-color: rgba(168, 85, 247, 0.55); color: #e9d5ff; }
+        .arch-ver-tab.active[data-ver="v4.5"] { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+        .arch-ver-tab.active[data-ver="v5.0"] { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.55); color: #a7f3d0; }
+
+        .arch-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            padding: 0.34rem 0.65rem;
+            border-radius: 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: #d4d4d8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .arch-tool-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+        .arch-tool-btn.active {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+        .arch-tool-btn.close-btn {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: rgba(244, 63, 94, 0.42);
+            color: #fda4af;
+        }
+        .arch-tool-btn.close-btn:hover {
+            background: rgba(244, 63, 94, 0.28);
+            color: #ffffff;
+        }
+        .arch-scale-select {
+            background: rgba(24, 24, 34, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e4e4e7;
+            border-radius: 0.55rem;
+            padding: 0.32rem 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            cursor: pointer;
+        }
+
+        .arch-modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+        #arch-stage {
+            flex: 1 1 auto;
+            min-width: 0;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none;
+            background:
+                radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 24px 24px,
+                #0b0d14;
+        }
+        #arch-stage.dragging {
+            cursor: grabbing;
+        }
+        #arch-canvas-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: 10px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            background: #ffffff;
+        }
+        #arch-canvas-layer svg {
+            display: block;
+            border-radius: 12px;
+            user-select: none;
+        }
+        #arch-canvas-layer .arch-node {
+            cursor: pointer;
+            transition: opacity 0.32s ease, filter 0.32s ease;
+        }
+        #arch-canvas-layer .arch-node:hover rect,
+        #arch-canvas-layer .arch-node.is-selected rect {
+            stroke-width: 3 !important;
+        }
+
+        /* Anti-Clutter Spotlight Focus Mode during Video Flow Playback */
+        #arch-canvas-layer.spotlight-mode svg .arch-node {
+            opacity: 0.22;
+        }
+        #arch-canvas-layer.spotlight-mode svg .arch-node.is-visited {
+            opacity: 0.64;
+        }
+        #arch-canvas-layer.spotlight-mode svg .arch-node.is-active-step {
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.55));
+        }
+        #arch-canvas-layer.spotlight-mode svg path.flow-path {
+            opacity: 0.24;
+            transition: opacity 0.28s ease, stroke-width 0.28s ease;
+        }
+        #arch-canvas-layer.spotlight-mode svg path.flow-path.edge-visited {
+            opacity: 0.68;
+        }
+        #arch-canvas-layer.spotlight-mode svg path.flow-path.edge-active {
+            opacity: 1 !important;
+            stroke-width: 3.4 !important;
+        }
+
+        /* Animated dynamic flow along SVG connectors (only when Flow is ON) */
+        @keyframes archFlowDash {
+            from { stroke-dashoffset: 36; }
+            to { stroke-dashoffset: 0; }
+        }
+        #arch-canvas-layer.flow-animated svg path.flow-active {
+            stroke-dasharray: 9 5 !important;
+            animation: archFlowDash 1.05s linear infinite;
+        }
+        .arch-play-btn {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.2)) !important;
+            border-color: rgba(16, 185, 129, 0.62) !important;
+            color: #a7f3d0 !important;
+        }
+        .arch-play-btn:hover {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.4), rgba(5, 150, 105, 0.28)) !important;
+            color: #ffffff !important;
+        }
+        .arch-flow-progress-track {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        #arch-flow-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981, #06b6d4, #f59e0b);
+            transition: width 0.35s ease;
+        }
+        .arch-step-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.16rem 0.5rem;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.42);
+            color: #6ee7b7;
+            white-space: nowrap;
+        }
+
+        #arch-guide-panel {
+            width: 340px;
+            max-width: 88vw;
+            flex-shrink: 0;
+            background: rgba(12, 13, 20, 0.98);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            padding: 1rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        #arch-guide-panel.open {
+            display: flex;
+        }
+        @media (max-width: 960px) {
+            #arch-guide-panel.open {
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 20;
+                box-shadow: -14px 0 40px rgba(0, 0, 0, 0.75);
+            }
+        }
+        .arch-guide-item {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0.75rem;
+            padding: 0.72rem 0.85rem;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .arch-guide-item:hover {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .arch-guide-item h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+        .arch-guide-item p {
+            font-size: 0.73rem;
+            color: #a1a1aa;
+            line-height: 1.48;
+            margin-bottom: 0.35rem;
+        }
+        .arch-guide-links {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: #6ee7b7;
+            line-height: 1.4;
+        }
+
+        .arch-inspector-bar {
+            flex-shrink: 0;
+            padding: 0.62rem 1rem;
+            background: rgba(14, 15, 22, 0.98);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            min-height: 52px;
+        }
+        .arch-inspector-main {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.55rem;
+            min-width: 0;
+            flex: 1 1 320px;
+        }
+        .arch-inspector-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #ffffff;
+        }
+        .arch-inspector-role {
+            font-size: 0.76rem;
+            color: #cbd5e1;
+        }
+        .arch-inspector-links {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.18rem 0.55rem;
+            border-radius: 9999px;
+        }
         .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35), 0 4px 6px -4px rgba(0, 0, 0, 0.25); }
         .hover\:scale-105:hover { transform: scale(1.05); }
         .focus\:outline-none:focus { outline: none; }
@@ -2864,6 +3357,22 @@
         .scanlines {
             display: none !important;
         }
+        .hero-title {
+            filter: none !important;
+        }
+        .hero-horizon-rule::after,
+        .doc-card::before,
+        .desktop-nav-rail::before,
+        .desktop-nav-rail::after {
+            display: none !important;
+        }
+        .doc-card {
+            background: linear-gradient(180deg, rgba(22, 22, 30, 0.72) 0%, rgba(10, 10, 15, 0.86) 100%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        }
+        .stat-card {
+            background: linear-gradient(180deg, rgba(26, 26, 34, 0.68) 0%, rgba(12, 12, 18, 0.84) 100%) !important;
+        }
         .doc-card,
         section {
             content-visibility: visible;
@@ -2886,11 +3395,23 @@
         </div>
         <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('v4-comparison')">
             <div class="toc-dot-visual w-2 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
-            <div class="toc-tooltip absolute right-8">v4.0 vs v4.5</div>
+            <div class="toc-tooltip absolute right-8">v4.0 → v5.0</div>
         </div>
-        <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('pipeline-v45')">
+        <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('architecture-maps')">
             <div class="toc-dot-visual w-2 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
-            <div class="toc-tooltip absolute right-8">v4.5 Pipeline</div>
+            <div class="toc-tooltip absolute right-8">Architecture Maps</div>
+        </div>
+        <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('v5-tracking-core')">
+            <div class="toc-dot-visual w-2 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
+            <div class="toc-tooltip absolute right-8">v5.0 MOT Core</div>
+        </div>
+        <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('pipeline-v50')">
+            <div class="toc-dot-visual w-2 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
+            <div class="toc-tooltip absolute right-8">2-Pass Pipeline</div>
+        </div>
+        <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('benchmarks-v50')">
+            <div class="toc-dot-visual w-2 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
+            <div class="toc-tooltip absolute right-8">Benchmarks</div>
         </div>
         <div class="toc-hitbox w-9 h-9 flex items-center justify-center cursor-pointer" onclick="scrollToSection('adaptive-engine')">
             <div class="toc-dot-visual w-2 h-2 rounded-full bg-zinc-700 transition-all duration-300"></div>
@@ -2930,11 +3451,11 @@
             </h1>
             <div class="hero-horizon-rule" aria-hidden="true"></div>
             <p class="hero-subtitle-pill">
-                <svg class="ui-icon text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="ui-icon text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4.5 19.2v-14A2.4 2.4 0 0 1 6.9 2.8H19.5v18.4H6.9a2.4 2.4 0 0 1 0-4.8h12.6"/>
                 </svg>
-                <span>5-Stage Async Pipeline &amp; Architecture Reference</span>
-                <span class="hero-subtitle-accent">Engine v4.5</span>
+                <span>Zero-Extra-NN Relational MOT &amp; 2-Pass 4K Async Pipeline</span>
+                <span class="hero-subtitle-accent v50-accent">Engine v5.0</span>
             </p>
 
             <!-- APPLE LIQUID GLASS NAV RAIL -->
@@ -2972,14 +3493,6 @@
                         </svg>
                         <span>Changelogs</span>
                     </a>
-                    <a href="benchmark.html" class="nav-pill">
-                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="4" y="13" width="3.5" height="7" rx="1" fill="currentColor" fill-opacity="0.24"/>
-                            <rect x="10.25" y="9" width="3.5" height="11" rx="1" fill="currentColor" fill-opacity="0.24"/>
-                            <rect x="16.5" y="4" width="3.5" height="16" rx="1" fill="currentColor" fill-opacity="0.24"/>
-                        </svg>
-                        <span>Benchmark</span>
-                    </a>
                     <a href="about.html" class="nav-pill">
                         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14"/>
@@ -2993,70 +3506,72 @@
 
             <!-- SECTION QUICK-JUMP STRIP -->
             <div class="quick-jump-strip">
-                <a href="#v4-comparison" onclick="event.preventDefault(); scrollToSection('v4-comparison')" class="control-pill">v4.0 vs v4.5</a>
-                <a href="#pipeline-v45" onclick="event.preventDefault(); scrollToSection('pipeline-v45')" class="control-pill">5-Stage Blueprint</a>
+                <a href="#v4-comparison" onclick="event.preventDefault(); scrollToSection('v4-comparison')" class="control-pill">v4.0 → v5.0 Evolution</a>
+                <a href="#architecture-maps" onclick="event.preventDefault(); scrollToSection('architecture-maps')" class="control-pill">Architecture Maps</a>
+                <a href="#v5-tracking-core" onclick="event.preventDefault(); scrollToSection('v5-tracking-core')" class="control-pill">v5.0 Tracking Core</a>
+                <a href="#pipeline-v50" onclick="event.preventDefault(); scrollToSection('pipeline-v50')" class="control-pill">2-Pass 4K Pipeline</a>
+                <a href="#benchmarks-v50" onclick="event.preventDefault(); scrollToSection('benchmarks-v50')" class="control-pill">Benchmarks</a>
                 <a href="#adaptive-engine" onclick="event.preventDefault(); scrollToSection('adaptive-engine')" class="control-pill">Adaptive Core</a>
-                <a href="#cli-and-api" onclick="event.preventDefault(); scrollToSection('cli-and-api')" class="control-pill">CLI &amp; API Reference</a>
-                <a href="#ecosystem" onclick="event.preventDefault(); scrollToSection('ecosystem')" class="control-pill">Platform Modules</a>
-                <a href="#stack" onclick="event.preventDefault(); scrollToSection('stack')" class="control-pill">Stack</a>
+                <a href="#cli-and-api" onclick="event.preventDefault(); scrollToSection('cli-and-api')" class="control-pill">CLI &amp; API</a>
+                <a href="#ecosystem" onclick="event.preventDefault(); scrollToSection('ecosystem')" class="control-pill">Ecosystem</a>
             </div>
         </header>
 
-        <!-- SECTION 1: OVERVIEW & V4.5 PERFORMANCE STRIP -->
+        <!-- SECTION 1: OVERVIEW & V5.0 FLAGSHIP STRIP -->
         <section id="overview" class="mb-14 gs-reveal section-marker">
             <div class="doc-grid-3 mb-5">
                 <div class="doc-card p-6 flex flex-col">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center mb-4">
+                        <i data-lucide="network" class="w-5 h-5 text-emerald-400"></i>
+                    </div>
+                    <h3 class="font-outfit text-lg font-bold text-white mb-2">Zero-Extra-NN Relational MOT</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed">
+                        Self-contained inside standalone <code class="bg-zinc-800 px-1 rounded text-xs">ot.py</code> (zero extra production folders or external ReID models). Hooks YOLOv8m Stride-8 <code class="bg-zinc-800 px-1 rounded text-xs">P3+HSV</code> features with Witness Gossip, V13/V14 QUBO, and Pass 2B Constellation Cut Rescue.
+                    </p>
+                </div>
+
+                <div class="doc-card p-6 flex flex-col">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center mb-4">
                         <i data-lucide="layers-3" class="w-5 h-5 text-amber-400"></i>
                     </div>
-                    <h3 class="font-outfit text-lg font-bold text-white mb-2">Async Multi-Stage Pipeline</h3>
+                    <h3 class="font-outfit text-lg font-bold text-white mb-2">2-Pass Memory-Safe 4K Pipeline</h3>
                     <p class="text-zinc-400 text-sm leading-relaxed">
-                        Decouples frame decode, Tensor Core inference, tracking, ROI detail recovery, and FFmpeg NVENC output into independent queued threads so the GPU never waits on disk or encoder I/O.
+                        Pass 1/2 tracks metadata only with Fast Adaptive 480p GMC (<strong class="text-zinc-200">0 raw 4K frames buffered</strong>), <code class="bg-zinc-800 px-1 rounded text-xs">TrackletGraphStitcher</code> unifies IDs in &lt;50 ms, and Pass 2/2 paints canonical IDs with ROI-Slice HFDR into zero-copy NVENC <code class="bg-zinc-800 px-1 rounded text-xs">p4</code>.
                     </p>
                 </div>
 
                 <div class="doc-card p-6 flex flex-col">
-                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mb-4">
-                        <i data-lucide="brain" class="w-5 h-5 text-purple-400"></i>
-                    </div>
-                    <h3 class="font-outfit text-lg font-bold text-white mb-2">Context-Aware Intelligence</h3>
-                    <p class="text-zinc-400 text-sm leading-relaxed">
-                        Adaptive Temporal Reuse, <code class="bg-zinc-800 px-1 rounded text-xs">UnifiedModeController</code>, and PID tuning preserve perceptual 4K edge detail (HFDR) and reduce ID switches without slowing real-time throughput.
-                    </p>
-                </div>
-
-                <div class="doc-card p-6 flex flex-col">
-                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center mb-4">
                         <i data-lucide="cloud-upload" class="w-5 h-5 text-cyan-400"></i>
                     </div>
-                    <h3 class="font-outfit text-lg font-bold text-white mb-2">End-to-End Media Platform</h3>
+                    <h3 class="font-outfit text-lg font-bold text-white mb-2">Auto-Tagging &amp; 3-Epoch Platform</h3>
                     <p class="text-zinc-400 text-sm leading-relaxed">
-                        Combines Deno + CUDA 4K ingestion (<code class="bg-zinc-800 px-1 rounded text-xs">tg.py</code>), 128 MB Drive streaming (<code class="bg-zinc-800 px-1 rounded text-xs">gh.py</code>), client WebGL tracking (<code class="bg-zinc-800 px-1 rounded text-xs">playground.html</code>), and an encrypted Vault.
+                        Embeds <code class="bg-zinc-800 px-1 rounded text-xs">GlyphMotion v5.0</code> tags directly into MP4 metadata &amp; stats JSON, overlaps 128 MB Drive PUTs with 16t <code class="bg-zinc-800 px-1 rounded text-xs">libvmaf</code>, and powers the 3-epoch (<code class="bg-zinc-800 px-1 rounded text-xs">v5.0/v4.5/v4.0</code>) dashboard.
                     </p>
                 </div>
             </div>
 
-            <!-- 4 KPI Tiles -->
+            <!-- 4 Flagship KPI Tiles -->
             <div class="doc-grid-4">
                 <div class="stat-card">
-                    <div class="stat-value">90.92 FPS</div>
-                    <div class="stat-label">1080p Throughput</div>
-                    <div class="stat-delta">3.97× vs 22.90 in v4.0</div>
+                    <div class="stat-value stat-emerald">40.93 HOTA</div>
+                    <div class="stat-label">DanceTrack Val (#1)</div>
+                    <div class="stat-delta">73.90 MOTA · 43.29 IDF1</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value">51.55 FPS</div>
-                    <div class="stat-label">3440×1440 Ultrawide</div>
-                    <div class="stat-delta">2.77× vs 18.58 in v4.0</div>
+                    <div class="stat-value stat-emerald">32.29 HOTA</div>
+                    <div class="stat-label">Cut-VOS 80-Class (#1)</div>
+                    <div class="stat-delta">+2.54 vs BoT-SORT_OSNet</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value">10.7 ms</div>
-                    <div class="stat-label">Batch-8 FP16 Latency</div>
-                    <div class="stat-delta">Down from 37.4 ms in v4.0</div>
+                    <div class="stat-value">140 / 156 MB</div>
+                    <div class="stat-label">Peak Tracking VRAM</div>
+                    <div class="stat-delta">-30/-52 MB vs OSNet (0 extra NN)</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-value">VMAF 99.95</div>
-                    <div class="stat-label">Peak Quality + Eval</div>
-                    <div class="stat-delta">16t libvmaf ~12× faster</div>
+                    <div class="stat-value">VMAF 99.78</div>
+                    <div class="stat-label">Live v5.0 1080p Render</div>
+                    <div class="stat-delta">Pass 1 ~72 FPS · Pass 2 ~130+ FPS</div>
                 </div>
             </div>
 
@@ -3067,75 +3582,91 @@
                     <div class="s-v">RTX 3050 6 GB · i5-13450HX (10C/16T)</div>
                 </div>
                 <div class="spec-pill-card">
-                    <div class="s-k">Default Tracker</div>
-                    <div class="s-v">TrackTrack-Fast (gmc_method=none)</div>
+                    <div class="s-k">Flagship Default</div>
+                    <div class="s-v">GlyphMotion v5.0.0 (--v5_profile flagship)</div>
                 </div>
                 <div class="spec-pill-card">
-                    <div class="s-k">Encoder Pipe</div>
-                    <div class="s-v">hevc_nvenc p4 (CQ 24 + inline AAC)</div>
+                    <div class="s-k">Encoder + Metadata</div>
+                    <div class="s-v">hevc_nvenc p4 (CQ 24 + inline AAC + v5.0 tag)</div>
                 </div>
                 <div class="spec-pill-card">
-                    <div class="s-k">Regression Suite</div>
-                    <div class="s-v">11/11 passing (tests/test_tracking_pipeline.py)</div>
+                    <div class="s-k">Verification Gates</div>
+                    <div class="s-v">29/29 passing (16 research + 13 production)</div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 2: V4.0 VS V4.5 ARCHITECTURAL DISTINCTION -->
+        <!-- SECTION 2: V4.0 -> V4.5 -> V5.0 ARCHITECTURAL EVOLUTION -->
         <section id="v4-comparison" class="mb-14 gs-reveal section-marker">
             <div class="doc-card p-6 md:p-10">
                 <header class="section-head group/heading">
-                    <div class="section-icon-pill bg-amber-500/15 border border-amber-500/35">
-                        <i data-lucide="git-compare-arrows" class="w-6 h-6 text-amber-400"></i>
+                    <div class="section-icon-pill bg-emerald-500/15 border border-emerald-500/35">
+                        <i data-lucide="git-compare-arrows" class="w-6 h-6 text-emerald-400"></i>
                     </div>
                     <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
-                        v4.0 vs v4.5 Architecture Distinction
+                        v4.0 → v4.5 → v5.0 Architectural Evolution
                         <button class="section-anchor" onclick="copyLink('v4-comparison')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
                     </h2>
                     <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
-                        <strong class="text-zinc-200">v4.0</strong> introduced adaptive scene intelligence (UnifiedMode, PID, Temporal Reuse &amp; ROI HFDR).
-                        <strong class="text-amber-300">v4.5</strong> keeps those exact perceptual algorithms untouched while removing every serial CPU, GPU, and I/O bottleneck around them.
+                        <strong class="text-purple-300">v4.0</strong> established adaptive scene intelligence.
+                        <strong class="text-amber-300">v4.5</strong> eliminated every serial CPU, GPU, and cloud I/O bottleneck.
+                        <strong class="text-emerald-300">v5.0</strong> replaces heuristic association with a surgical zero-extra-NN relational MOT engine and memory-safe 2-pass 4K stitching.
                     </p>
                 </header>
 
-                <!-- Side-by-side summary -->
-                <div class="doc-grid-2 mb-6">
+                <!-- 3-Epoch Comparison Cards -->
+                <div class="doc-grid-3 mb-6">
                     <div class="version-card-v40">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">v4.0 Baseline</span>
-                            <span class="text-xs font-mono text-zinc-500">Adaptive Intelligence</span>
+                            <span class="text-xs font-mono text-zinc-500">Adaptive Core</span>
                         </div>
                         <h3 class="font-outfit text-lg font-bold text-white mb-2">Serial FP32 + Hybrid Sync Loop</h3>
                         <ul class="text-zinc-400 text-sm space-y-2 leading-relaxed">
-                            <li>• Ran single-frame <code class="bg-zinc-800 px-1 rounded text-xs">model.track()</code> in FP32 (<code class="bg-zinc-800 px-1 rounded text-xs">batch=1</code>, ~37.4 ms/frame).</li>
-                            <li>• Executed blocking per-frame CPU optical-flow GMC (~16 ms/frame).</li>
-                            <li>• Processed full-frame HFDR buffers, 25 MB <code class="bg-zinc-800 px-1 rounded text-xs">.tobytes()</code> copies, and 2-pass audio mux.</li>
-                            <li>• Used 5 MB Drive upload chunks and single-thread <code class="bg-zinc-800 px-1 rounded text-xs">libvmaf</code> (~50 min at 4K).</li>
+                            <li>• Single-frame FP32 <code class="bg-zinc-800 px-1 rounded text-xs">model.track()</code> (<code class="bg-zinc-800 px-1 rounded text-xs">batch=1</code>, ~37.4 ms/f).</li>
+                            <li>• Blocking per-frame full-res CPU optical-flow GMC (~16 ms/f).</li>
+                            <li>• Full-frame HFDR buffers, 25 MB <code class="bg-zinc-800 px-1 rounded text-xs">.tobytes()</code> copies, 2-pass audio mux.</li>
+                            <li>• 5 MB Drive chunks and 1-thread <code class="bg-zinc-800 px-1 rounded text-xs">libvmaf</code> (~50 min at 4K).</li>
                         </ul>
                     </div>
 
                     <div class="version-card-v45">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">v4.5 Overhaul</span>
-                            <span class="text-xs font-mono text-emerald-400">5-Stage Parallel Engine</span>
+                            <span class="text-xs font-mono text-amber-300">5-Stage Async</span>
                         </div>
-                        <h3 class="font-outfit text-lg font-bold text-white mb-2">Batch-8 FP16 + Zero-Copy Async</h3>
+                        <h3 class="font-outfit text-lg font-bold text-white mb-2">Batch-8 FP16 + Zero-Copy Pipe</h3>
                         <ul class="text-zinc-300 text-sm space-y-2 leading-relaxed">
-                            <li>• Drains up to 8 queued frames per Tensor Core <code class="bg-zinc-800 px-1 rounded text-xs">predict()</code> in FP16 (~10.7 ms/f).</li>
-                            <li>• Offloads tracking to a dedicated <strong class="text-white">TrackTrack-Fast</strong> thread (<code class="bg-zinc-800 px-1 rounded text-xs">gmc_method=none</code>, -57.5% ID switches).</li>
-                            <li>• Crops ROI HFDR to <code class="bg-zinc-800 px-1 rounded text-xs">cv2.boundingRect()</code> (~0.38 ms) and streams zero-copy <code class="bg-zinc-800 px-1 rounded text-xs">memoryview</code> to inline NVENC <code class="bg-zinc-800 px-1 rounded text-xs">p4</code>.</li>
-                            <li>• Streams 128 MB Drive PUTs in parallel with 16-thread <code class="bg-zinc-800 px-1 rounded text-xs">libvmaf</code> (~4.2 min at 4K).</li>
+                            <li>• Greedy Batch-8 FP16 Tensor Core <code class="bg-zinc-800 px-1 rounded text-xs">predict()</code> (~10.7 ms/f).</li>
+                            <li>• Decoupled <strong class="text-white">TrackTrack-Fast</strong> worker (<code class="bg-zinc-800 px-1 rounded text-xs">gmc_method=none</code>).</li>
+                            <li>• ROI-cropped HFDR via <code class="bg-zinc-800 px-1 rounded text-xs">cv2.boundingRect()</code> (~0.38 ms) + <code class="bg-zinc-800 px-1 rounded text-xs">memoryview</code> NVENC <code class="bg-zinc-800 px-1 rounded text-xs">p4</code>.</li>
+                            <li>• Parallel 128 MB Drive PUTs + 16-thread adaptive <code class="bg-zinc-800 px-1 rounded text-xs">libvmaf</code> (~4.2 min at 4K).</li>
+                        </ul>
+                    </div>
+
+                    <div class="version-card-v50">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v5.0 Flagship</span>
+                            <span class="text-xs font-mono text-cyan-300">Relational MOT</span>
+                        </div>
+                        <h3 class="font-outfit text-lg font-bold text-white mb-2">Surgical ReID + 2-Pass 4K Stitch</h3>
+                        <ul class="text-zinc-200 text-sm space-y-2 leading-relaxed">
+                            <li>• Stride-8 <code class="bg-zinc-800 px-1 rounded text-xs">P3+HSV</code> RoI-Align hook + 5-slot occlusion-frozen bank (0 extra NN).</li>
+                            <li>• Witness Gossip Graph, Occlusion-Gated V13/V14 QUBO &amp; Pass 2B Constellation Cut Rescue.</li>
+                            <li>• Fast Adaptive 480p GMC + 2-Pass <code class="bg-zinc-800 px-1 rounded text-xs">TrackletGraphStitcher</code> (0 raw 4K frames buffered).</li>
+                            <li>• Auto 4-tier <code class="bg-zinc-800 px-1 rounded text-xs">Engine_Version</code> MP4/JSON tagging &amp; 3-epoch dashboard.</li>
                         </ul>
                     </div>
                 </div>
 
-                <!-- Filterable Subsystem Diff Table -->
+                <!-- Filterable 3-Epoch Subsystem Delta Matrix -->
                 <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
-                    <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">Subsystem Delta Matrix</span>
+                    <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">3-Epoch Subsystem Delta Matrix</span>
                     <div class="tab-filter-bar" role="tablist" aria-label="Filter comparison rows">
-                        <button type="button" class="tab-filter-btn active" data-compare-filter="all">All (7)</button>
+                        <button type="button" class="tab-filter-btn active" data-compare-filter="all">All (9)</button>
+                        <button type="button" class="tab-filter-btn" data-compare-filter="tracking">Tracking &amp; ReID</button>
                         <button type="button" class="tab-filter-btn" data-compare-filter="compute">Compute &amp; GPU</button>
-                        <button type="button" class="tab-filter-btn" data-compare-filter="io">Media &amp; Cloud I/O</button>
+                        <button type="button" class="tab-filter-btn" data-compare-filter="io">Media &amp; Tagging</button>
                     </div>
                 </div>
 
@@ -3144,45 +3675,65 @@
                         <thead>
                             <tr>
                                 <th>Subsystem</th>
-                                <th>v4.0 Engine Baseline</th>
+                                <th>v4.0 Baseline</th>
                                 <th>v4.5 Async Overhaul</th>
+                                <th>v5.0 Flagship Engine</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr data-cat="compute">
-                                <td class="sys-col">YOLO Inference</td>
-                                <td class="v40-col">Serial FP32 <code class="text-xs">batch=1 model.track()</code> (~37.4 ms/f)</td>
-                                <td class="v45-col">Greedy <strong class="text-white">Batch-8 FP16</strong> Tensor Core <code class="text-xs">predict()</code> (~10.7 ms/f)</td>
+                            <tr data-cat="tracking">
+                                <td class="sys-col">Tracker Core</td>
+                                <td class="v40-col">Ultralytics single-pass + blocking CPU GMC</td>
+                                <td class="v45-col">TrackTrack-Fast worker (<code class="text-xs">gmc_method=none</code>)</td>
+                                <td class="v50-col"><strong class="text-white">BoT-SORT + Fast 480p GMC</strong> + Surgical v5.0 relational core (4 CLI profiles)</td>
+                            </tr>
+                            <tr data-cat="tracking">
+                                <td class="sys-col">Appearance ReID</td>
+                                <td class="v40-col">None (pure IoU/Kalman)</td>
+                                <td class="v45-col">None (Kalman motion only)</td>
+                                <td class="v50-col"><strong class="text-white">Stride-8 P3+HSV</strong> (784-d) 5-slot occlusion-frozen bank (0 extra NN, 140/156 MB)</td>
+                            </tr>
+                            <tr data-cat="tracking">
+                                <td class="sys-col">Crowds &amp; Hard Cuts</td>
+                                <td class="v40-col">IDs reset on cuts &amp; heavy crossings</td>
+                                <td class="v45-col">Reduced drift; hard cuts still reset IDs</td>
+                                <td class="v50-col"><strong class="text-white">V13/V14 QUBO</strong> + Witness Gossip + 3-Stage Cut Cascade (<strong class="text-white">Pass 2B Constellation</strong>)</td>
+                            </tr>
+                            <tr data-cat="tracking">
+                                <td class="sys-col">Tracklet Stitching</td>
+                                <td class="v40-col">Single-pass online only</td>
+                                <td class="v45-col">Single-pass online only</td>
+                                <td class="v50-col"><strong class="text-white">2-Pass TrackletGraphStitcher</strong> (&lt;50 ms, 60-frame window, 0 raw 4K frames buffered)</td>
                             </tr>
                             <tr data-cat="compute">
-                                <td class="sys-col">Tracking &amp; Motion</td>
-                                <td class="v40-col">Blocking per-frame CPU optical-flow GMC (~16 ms/f)</td>
-                                <td class="v45-col">Decoupled <strong class="text-white">TrackTrack-Fast</strong> worker (<code class="text-xs">gmc_method=none</code>, -57.5% ID sw)</td>
+                                <td class="sys-col">YOLO Inference</td>
+                                <td class="v40-col">Serial FP32 <code class="text-xs">batch=1</code> (~37.4 ms/f)</td>
+                                <td class="v45-col">Batch-8 FP16 Tensor Core (~10.7 ms/f)</td>
+                                <td class="v50-col"><strong class="text-white">Batch-8 FP16 + P3 Detect Hook</strong> (Pass 1 ~72 FPS; Pass 2 runs 0 YOLO calls)</td>
                             </tr>
                             <tr data-cat="compute">
                                 <td class="sys-col">Resize &amp; ROI HFDR</td>
-                                <td class="v40-col"><code class="text-xs">INTER_AREA</code> reader stall + full-frame HFDR copies</td>
-                                <td class="v45-col"><code class="text-xs">INTER_LINEAR</code> + <code class="text-xs">cv2.boundingRect()</code> ROI slice (~0.38 ms, ~27× faster)</td>
+                                <td class="v40-col"><code class="text-xs">INTER_AREA</code> + full-frame HFDR</td>
+                                <td class="v45-col"><code class="text-xs">INTER_LINEAR</code> + <code class="text-xs">boundingRect()</code> HFDR</td>
+                                <td class="v50-col">Pass 1 <code class="text-xs">FRAME_QUEUE=32</code> + Pass 2 <strong class="text-white"><code class="text-xs">INTER_NEAREST</code></strong> diff &amp; <code class="text-xs">get_nowait()</code> (~102–162 FPS)</td>
                             </tr>
                             <tr data-cat="io">
                                 <td class="sys-col">Pipe &amp; Encode</td>
-                                <td class="v40-col">25 MB <code class="text-xs">.tobytes()</code> copies + two-pass audio mux</td>
-                                <td class="v45-col">Zero-copy <code class="text-xs">memoryview</code> + single-pass inline <strong class="text-white">NVENC p4</strong> + AAC mux</td>
+                                <td class="v40-col">25 MB <code class="text-xs">.tobytes()</code> + 2-pass mux</td>
+                                <td class="v45-col"><code class="text-xs">memoryview</code> → inline NVENC <code class="text-xs">p4</code> + AAC</td>
+                                <td class="v50-col"><code class="text-xs">memoryview</code> → NVENC <code class="text-xs">p4</code> + inline AAC + <strong class="text-white">MP4 <code class="text-xs">v5.0</code> metadata tag</strong></td>
                             </tr>
                             <tr data-cat="io">
-                                <td class="sys-col">4K YouTube Ingest</td>
-                                <td class="v40-col">Standard <code class="text-xs">yt-dlp</code> + software <code class="text-xs">libx264</code> transcode</td>
-                                <td class="v45-col">Deno EJS + zero-copy <strong class="text-white">NVDEC→NVENC CQ 16 p2</strong> (16.8×–23.9× RT)</td>
+                                <td class="sys-col">Progress Streaming</td>
+                                <td class="v40-col">Single-pass log polling</td>
+                                <td class="v45-col">Single-pass tqdm percentage</td>
+                                <td class="v50-col"><strong class="text-white">2-Pass SSE &amp; in-place TTY</strong> (Pass 1 0–48% · Stitch 50% · Pass 2 50–95%)</td>
                             </tr>
                             <tr data-cat="io">
-                                <td class="sys-col">Drive Transport</td>
-                                <td class="v40-col">5 MB <code class="text-xs">googleapiclient</code> sequential chunk PUTs</td>
-                                <td class="v45-col">Persistent <code class="text-xs">requests.Session</code> <strong class="text-white">128 MB PUT</strong> + 32 MB fallback</td>
-                            </tr>
-                            <tr data-cat="io">
-                                <td class="sys-col">Quality Benchmark</td>
-                                <td class="v40-col">1-thread <code class="text-xs">libvmaf</code> @ 30 FPS (~48–55 min at 4K)</td>
-                                <td class="v45-col"><strong class="text-white">16-thread adaptive libvmaf</strong> overlapped w/ upload (~4.2 min at 4K)</td>
+                                <td class="sys-col">Benchmark &amp; Tagging</td>
+                                <td class="v40-col">1t <code class="text-xs">libvmaf</code>; date-inferred version</td>
+                                <td class="v45-col">16t adaptive <code class="text-xs">libvmaf</code> ∥ 128 MB Drive PUT</td>
+                                <td class="v50-col">16t <code class="text-xs">libvmaf</code> + <strong class="text-white">4-tier auto <code class="text-xs">Engine_Version</code></strong> + <code class="text-xs">Scene_Cuts</code> + 3-epoch UI</td>
                             </tr>
                         </tbody>
                     </table>
@@ -3190,118 +3741,361 @@
             </div>
         </section>
 
-        <!-- SECTION 3: HOW V4.5 WORKS (5-STAGE PIPELINE) -->
-        <section id="pipeline-v45" class="mb-14 gs-reveal section-marker">
+        <!-- SECTION 2B: INTERACTIVE ARCHITECTURE MAPS (V4.0 · V4.5 · V5.0) -->
+        <section id="architecture-maps" class="mb-14 gs-reveal section-marker">
+            <div class="doc-card p-6 md:p-10">
+                <header class="section-head group/heading">
+                    <div class="section-icon-pill bg-cyan-500/15 border border-cyan-500/35">
+                        <i data-lucide="map" class="w-6 h-6 text-cyan-400"></i>
+                    </div>
+                    <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
+                        Full-Screen Architecture Maps (v4.0 · v4.5 · v5.0)
+                        <button class="section-anchor" onclick="copyLink('architecture-maps')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
+                    </h2>
+                    <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
+                        Pure system blueprints stored under <code class="code-chip">arc_design/</code> showing every component, queue, bypass path, and interconnection. Touch or click any map to open the dynamic full-screen explorer with animated flow, node inspection, and local SVG / bit-perfect PNG downloads.
+                    </p>
+                </header>
+
+                <div class="doc-grid-3">
+                    <!-- v4.0 Minimized Map Card -->
+                    <article class="arch-card v40">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/35">v4.0 Architecture</span>
+                            <span class="text-xs font-mono text-zinc-500">3-Thread FIFO Pipeline</span>
+                        </div>
+                        <div class="arch-thumb-wrap" role="button" tabindex="0" aria-label="Open v4.0 Full-Screen Architecture Map"
+                            onclick="openArchModal('v4.0')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchModal('v4.0');}">
+                            <img src="arc_design/GlyphMotion_Architecture_v4.0.svg" alt="GlyphMotion v4.0 Architecture Blueprint" loading="lazy" decoding="async" />
+                            <div class="arch-thumb-overlay">
+                                <span class="arch-open-chip"><i data-lucide="play" class="w-3.5 h-3.5 text-purple-300"></i> Play Flow &amp; Explore</span>
+                                <span class="arch-open-chip">v4.0 SVG</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-zinc-400 leading-relaxed">
+                            <p class="text-zinc-200 font-semibold font-outfit text-sm">Pre-Flight Normalisation + 3-Thread Adaptive Core</p>
+                            <p>• <strong class="text-zinc-300">recon.py</strong> normalises VFR, pixel format, colour space, HDR &amp; interlace before launch.</p>
+                            <p>• <strong class="text-zinc-300">Reader → Inference → Writer</strong> decoupled by two bounded FIFO queues with native 4K ref carry.</p>
+                            <p>• <strong class="text-zinc-300">Unified Controller &amp; PID</strong> govern Mode A/B HFDR injection while source audio bypasses directly to NVENC mux.</p>
+                        </div>
+                        <div class="arch-btn-row">
+                            <button type="button" class="arch-action-btn primary-v40" onclick="openArchModal('v4.0')">
+                                <i data-lucide="expand" class="w-3.5 h-3.5"></i> Open Map
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="openArchModal('v4.0', true)" title="Launch true monitor Fullscreen view">
+                                <i data-lucide="maximize" class="w-3.5 h-3.5"></i> Fullscreen
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="downloadArchSVG('v4.0')" title="Download raw SVG locally">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> SVG
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="downloadArchPNG('v4.0', 2)" title="Export bit-perfect 2× PNG locally">
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i> PNG
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- v4.5 Minimized Map Card -->
+                    <article class="arch-card v45">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">v4.5 Architecture</span>
+                            <span class="text-xs font-mono text-zinc-500">5-Stage Async Engine</span>
+                        </div>
+                        <div class="arch-thumb-wrap" role="button" tabindex="0" aria-label="Open v4.5 Full-Screen Architecture Map"
+                            onclick="openArchModal('v4.5')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchModal('v4.5');}">
+                            <img src="arc_design/GlyphMotion_Architecture_v4.5.svg" alt="GlyphMotion v4.5 Architecture Blueprint" loading="lazy" decoding="async" />
+                            <div class="arch-thumb-overlay">
+                                <span class="arch-open-chip"><i data-lucide="play" class="w-3.5 h-3.5 text-amber-300"></i> Play Flow &amp; Explore</span>
+                                <span class="arch-open-chip">v4.5 SVG</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-zinc-400 leading-relaxed">
+                            <p class="text-zinc-200 font-semibold font-outfit text-sm">Decoupled 5-Stage Batch FP16 &amp; Zero-Copy Pipe</p>
+                            <p>• <strong class="text-zinc-300">4K GPU Ingest</strong> pre-transcodes incompatible codecs via NVDEC→NVENC before pre-flight gating.</p>
+                            <p>• <strong class="text-zinc-300">5 Independent Threads</strong> split Reader, Batch FP16 GPU, TrackTrack-Fast + Adaptive Core, ROI-Cropped HFDR, and Writer across 4 bounded FIFOs.</p>
+                            <p>• <strong class="text-zinc-300">Zero-Copy memoryview</strong> feeds single-pass NVENC + inline audio, fanning out concurrently to Drive upload &amp; quality eval.</p>
+                        </div>
+                        <div class="arch-btn-row">
+                            <button type="button" class="arch-action-btn primary-v45" onclick="openArchModal('v4.5')">
+                                <i data-lucide="expand" class="w-3.5 h-3.5"></i> Open Map
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="openArchModal('v4.5', true)" title="Launch true monitor Fullscreen view">
+                                <i data-lucide="maximize" class="w-3.5 h-3.5"></i> Fullscreen
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="downloadArchSVG('v4.5')" title="Download raw SVG locally">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> SVG
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="downloadArchPNG('v4.5', 2)" title="Export bit-perfect 2× PNG locally">
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i> PNG
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- v5.0 Minimized Map Card -->
+                    <article class="arch-card v50">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v5.0 Architecture</span>
+                            <span class="text-xs font-mono text-zinc-500">2-Pass Relational MOT</span>
+                        </div>
+                        <div class="arch-thumb-wrap" role="button" tabindex="0" aria-label="Open v5.0 Full-Screen Architecture Map"
+                            onclick="openArchModal('v5.0')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchModal('v5.0');}">
+                            <img src="arc_design/GlyphMotion_Architecture_v5.0.svg" alt="GlyphMotion v5.0 Architecture Blueprint" loading="lazy" decoding="async" />
+                            <div class="arch-thumb-overlay">
+                                <span class="arch-open-chip"><i data-lucide="play" class="w-3.5 h-3.5 text-emerald-300"></i> Play Flow &amp; Explore</span>
+                                <span class="arch-open-chip">v5.0 SVG</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-zinc-400 leading-relaxed">
+                            <p class="text-zinc-200 font-semibold font-outfit text-sm">Standalone Surgical MOT + Zero-RAM 2-Pass Stitch</p>
+                            <p>• <strong class="text-zinc-300">Pass 1/2</strong> pairs Fast Adaptive GMC &amp; Stride-8 P3+HSV hooks with 5-Slot Bank, Witness Gossip, V13/V14 QUBO &amp; Pass 2B Constellation.</p>
+                            <p>• <strong class="text-zinc-300">TrackletGraphStitcher Bridge</strong> resolves global canonical IDs strictly on metadata (bypassed in online profile).</p>
+                            <p>• <strong class="text-zinc-300">Pass 2/2</strong> re-decodes cleanly with zero YOLO, ROI-Slice HFDR, inline NVENC, and automatic 4-tier MP4/JSON version tagging.</p>
+                        </div>
+                        <div class="arch-btn-row">
+                            <button type="button" class="arch-action-btn primary-v50" onclick="openArchModal('v5.0')">
+                                <i data-lucide="expand" class="w-3.5 h-3.5"></i> Open Map
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="openArchModal('v5.0', true)" title="Launch true monitor Fullscreen view">
+                                <i data-lucide="maximize" class="w-3.5 h-3.5"></i> Fullscreen
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="downloadArchSVG('v5.0')" title="Download raw SVG locally">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> SVG
+                            </button>
+                            <button type="button" class="arch-action-btn" onclick="downloadArchPNG('v5.0', 2)" title="Export bit-perfect 2× PNG locally">
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i> PNG
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: V5.0 SURGICAL TRACKING ENGINE DEEP-DIVE -->
+        <section id="v5-tracking-core" class="mb-14 gs-reveal section-marker">
             <div class="doc-card p-6 md:p-10">
                 <header class="section-head group/heading">
                     <div class="section-icon-pill bg-emerald-500/15 border border-emerald-500/35">
-                        <i data-lucide="workflow" class="w-6 h-6 text-emerald-400"></i>
+                        <i data-lucide="radar" class="w-6 h-6 text-emerald-400"></i>
                     </div>
                     <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
-                        How v4.5 Works: 5-Stage Async Pipeline
-                        <button class="section-anchor" onclick="copyLink('pipeline-v45')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
+                        GlyphMotion v5.0 Surgical Tracking Engine
+                        <button class="section-anchor" onclick="copyLink('v5-tracking-core')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
                     </h2>
                     <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
-                        Every stage executes concurrently across bounded queues (<code class="bg-zinc-800 px-1 rounded text-xs">FRAME_QUEUE_SIZE=16</code>, <code class="bg-zinc-800 px-1 rounded text-xs">RENDER_QUEUE_SIZE=16</code>), overlapping decode, Batch-8 GPU inference, tracking, HFDR rendering, NVENC encoding, and post-publish benchmarking.
+                        Every relational, appearance, and combinatorial solver lives cleanly inside standalone <code class="bg-zinc-800 px-1 rounded text-xs">ot.py</code>—beating external-ReID trackers like <code class="bg-zinc-800 px-1 rounded text-xs">BoT-SORT_OSNet</code> while using zero extra neural networks.
+                    </p>
+                </header>
+
+                <!-- Core Design Philosophy Callout -->
+                <div class="philosophy-banner">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-1.5">
+                        <span class="text-xs font-mono uppercase tracking-wider text-emerald-300 font-bold flex items-center gap-2">
+                            <i data-lucide="crosshair" class="w-4 h-4"></i> Core Design Philosophy — Surgical Intervention Only
+                        </span>
+                        <span class="text-xs font-mono text-zinc-400">0 overhead on easy continuous frames</span>
+                    </div>
+                    <p class="text-zinc-300 text-sm leading-relaxed">
+                        Standard Kalman + Fast Adaptive 480p GMC handles clean continuous motion natively at high FPS. GlyphMotion v5.0 activates its relational &amp; combinatorial machinery <strong class="text-white">strictly where conventional trackers fail</strong>: verified hard scene cuts, crowded occlusion islands, duplicate overlapping spawns, and fragmented tracklet boundaries.
+                    </p>
+                </div>
+
+                <!-- 6 Deep-Dive Subsystem Cards -->
+                <div class="doc-grid-3 mb-6">
+                    <div class="diagnostic-block border-emerald-500/25">
+                        <h3 class="font-outfit font-semibold text-white text-base mb-2 flex items-center gap-2">
+                            <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i> 1. Stride-8 P3+HSV 5-Slot Bank
+                        </h3>
+                        <p class="text-zinc-400 text-xs leading-relaxed">
+                            Hooks YOLOv8m's Detect head P3 feature map via <code class="code-chip">2×2</code> <code class="code-chip">roi_align</code> concatenated with a 16-bin HSV histogram → <strong class="text-zinc-200">784-dim L2 descriptor</strong>. Maintains 5 diverse templates per track and <strong class="text-emerald-300">freezes bank &amp; witness updates</strong> whenever max pairwise IoU <code class="code-chip">&ge; 0.25</code> to prevent feature poisoning during occlusions.
+                        </p>
+                    </div>
+
+                    <div class="diagnostic-block border-cyan-500/25">
+                        <h3 class="font-outfit font-semibold text-white text-base mb-2 flex items-center gap-2">
+                            <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i> 2. Witness Gossip Graph
+                        </h3>
+                        <p class="text-zinc-400 text-xs leading-relaxed">
+                            Records spatial &amp; scale-ratio co-observations between non-occluded neighbors. Supports <strong class="text-zinc-200">Hop-1 direct</strong> and <strong class="text-zinc-200">Hop-2 transitive scale-chained gossip</strong> (decay <code class="code-chip">0.65</code>), symmetric <code class="code-chip">cannot-link</code> co-existence sets, Noisy-OR multi-witness consensus, and bidirectional pairwise vouching inside QUBO.
+                        </p>
+                    </div>
+
+                    <div class="diagnostic-block border-purple-500/25">
+                        <h3 class="font-outfit font-semibold text-white text-base mb-2 flex items-center gap-2">
+                            <i data-lucide="grid-2x2" class="w-4 h-4 text-purple-400"></i> 3. V13 Archipelago + V14 QUBO
+                        </h3>
+                        <p class="text-zinc-400 text-xs leading-relaxed">
+                            Clusters nearby same-class tracks into <code class="code-chip">150 px</code> connected-component islands, gated strictly on ambiguity (<code class="code-chip">IoU &ge; 0.45</code> BoT-SORT / <code class="code-chip">0.25</code> ByteTrack, lost tracks, or unmapped spawns). Solves exact permutation QUBO (SA fallback) with temporal inertia <code class="code-chip">0.35</code>, velocity <code class="code-chip">0.15</code>, and witness quadratic <code class="code-chip">0.30</code>.
+                        </p>
+                    </div>
+
+                    <div class="diagnostic-block border-amber-500/25">
+                        <h3 class="font-outfit font-semibold text-white text-base mb-2 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> 4. 3-Stage Hard-Cut &amp; Constellation
+                        </h3>
+                        <p class="text-zinc-400 text-xs leading-relaxed">
+                            Multi-object spatial veto prevents false cuts (<code class="code-chip">&ge;3</code> objs, <code class="code-chip">&ge;60%</code> IoU <code class="code-chip">&ge;0.55</code>). Verified cuts run <strong class="text-zinc-200">Pass 1</strong> strict lock → <strong class="text-zinc-200">Pass 2A</strong> Witness Gossip → <strong class="text-amber-300">Pass 2B Constellation Rescue</strong>: strips 16-bin HSV tail for tint invariance, fits 2D similarity <code class="code-chip">(s, tx, ty)</code> via LSQ + UGW (<code class="code-chip">&ge;3</code> inliers, <code class="code-chip">&ge;40%</code> cov, res <code class="code-chip">&le;0.055·diag</code>).
+                        </p>
+                    </div>
+
+                    <div class="diagnostic-block border-rose-500/25">
+                        <h3 class="font-outfit font-semibold text-white text-base mb-2 flex items-center gap-2">
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i> 5. TAI Suppression &amp; Lowe Gate
+                        </h3>
+                        <p class="text-zinc-400 text-xs leading-relaxed">
+                            <strong class="text-zinc-200">Track-Aware Overlap Suppression (TAI)</strong> drops unmapped low-confidence (<code class="code-chip">&lt; 0.50</code>) duplicate boxes overlapping confirmed same-class tracks (<code class="code-chip">IoU &ge; 0.60</code>). <strong class="text-zinc-200">Lowe's Margin Gate</strong> (<code class="code-chip">0.015</code>) blocks coin-flip ReID swaps unless <code class="code-chip">&ge; 2</code> agreeing witnesses corroborate.
+                        </p>
+                    </div>
+
+                    <div class="diagnostic-block border-emerald-500/25">
+                        <h3 class="font-outfit font-semibold text-white text-base mb-2 flex items-center gap-2">
+                            <i data-lucide="git-merge" class="w-4 h-4 text-emerald-400"></i> 6. TrackletGraphStitcher (&lt;50 ms)
+                        </h3>
+                        <p class="text-zinc-400 text-xs leading-relaxed">
+                            Post-Pass-1 bounded-window graph stitcher merges broken tracklets across occlusions and cuts (max gap <code class="code-chip">60</code> frames, <code class="code-chip">intra_tau=0.18</code>, <code class="code-chip">cross_tau=0.16</code>) enforcing bidirectional kinematics, symmetric <code class="code-chip">cannot-link</code>, and cross-shot Lowe margins before Pass 2 renders.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Key v5.0 Tracking Constants Strip -->
+                <div class="spec-strip">
+                    <div class="spec-pill-card">
+                        <div class="s-k">Descriptor &amp; Bank</div>
+                        <div class="s-v">784-d (P3+HSV) · 5 slots · IoU&ge;0.25 freeze</div>
+                    </div>
+                    <div class="spec-pill-card">
+                        <div class="s-k">QUBO Weights</div>
+                        <div class="s-v">Inertia 0.35 · Vel 0.15 · Witness 0.30</div>
+                    </div>
+                    <div class="spec-pill-card">
+                        <div class="s-k">Constellation Gates</div>
+                        <div class="s-v">&ge;3 inliers · &ge;40% cov · err &le;0.28</div>
+                    </div>
+                    <div class="spec-pill-card">
+                        <div class="s-k">Fast Adaptive GMC</div>
+                        <div class="s-v">~480p pre-resize (downscale 4/8 · OT_GMC_DOWNSCALE)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: HOW V5.0 WORKS (2-PASS MEMORY-SAFE 4K PIPELINE) -->
+        <section id="pipeline-v50" class="mb-14 gs-reveal section-marker">
+            <div class="doc-card p-6 md:p-10">
+                <header class="section-head group/heading">
+                    <div class="section-icon-pill bg-amber-500/15 border border-amber-500/35">
+                        <i data-lucide="workflow" class="w-6 h-6 text-amber-400"></i>
+                    </div>
+                    <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
+                        How v5.0 Works: 2-Pass Memory-Safe 4K Pipeline
+                        <button class="section-anchor" onclick="copyLink('pipeline-v50')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
+                    </h2>
+                    <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
+                        In <code class="bg-zinc-800 px-1 rounded text-xs">flagship</code> &amp; <code class="bg-zinc-800 px-1 rounded text-xs">fast</code> profiles, v5.0 separates metadata tracking (Pass 1/2) from final rendering (Pass 2/2) so <strong class="text-white">zero raw 4K frames are ever buffered in RAM</strong> while delivering globally stitched IDs.
                     </p>
                 </header>
 
                 <!-- Interactive Desktop + Compact Mobile SVG Diagram -->
                 <div class="diagram-container mb-8">
-                    <svg class="project-diagram hidden md:block" viewBox="0 0 1240 310" preserveAspectRatio="xMidYMid meet">
+                    <svg class="project-diagram hidden md:block" viewBox="0 0 1240 340" preserveAspectRatio="xMidYMid meet">
                         <defs>
-                            <marker id="arr-v45" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                            <marker id="arr-v50" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
                                 <path d="M0,0 L0,6 L8,3 z" fill="#94a3b8" />
                             </marker>
-                            <marker id="arr-amber45" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                            <marker id="arr-emerald50" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                                <path d="M0,0 L0,6 L8,3 z" fill="#10b981" />
+                            </marker>
+                            <marker id="arr-amber50" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
                                 <path d="M0,0 L0,6 L8,3 z" fill="#f59e0b" />
                             </marker>
                         </defs>
 
+                        <!-- Pass 1/2 Group Outline -->
+                        <rect x="12" y="42" width="716" height="152" rx="12" fill="rgba(16,185,129,0.035)" stroke="rgba(16,185,129,0.22)" stroke-dasharray="6 4" />
+                        <text x="370" y="61" class="diag-data-label" fill="#6ee7b7">PASS 1/2 — METADATA-ONLY TRACKING (0% → 48% · ~70–74 FPS @ 1080p · 0 RAW 4K FRAMES BUFFERED)</text>
+
                         <!-- Stage 1 -->
-                        <rect x="20" y="65" width="205" height="110" class="diag-node stroke-amber tooltip-trigger"
-                            data-tooltip="Stage 1: Decodes native 4K/1080p + fast INTER_LINEAR inference copy into FRAME_QUEUE_SIZE=16." />
-                        <text x="122" y="95" class="diag-text-title" fill="#fbbf24">1. Reader Thread</text>
-                        <text x="122" y="116" class="diag-text-sub">INTER_LINEAR + psutil guard</text>
-                        <text x="122" y="136" class="diag-text-sub" fill="#6ee7b7">Queue max = 16 frames</text>
-                        <text x="122" y="156" class="diag-text-sub" fill="#a1a1aa">Keeps native 4K ref</text>
+                        <rect x="24" y="74" width="205" height="108" class="diag-node stroke-amber tooltip-trigger"
+                            data-tooltip="Pass 1 Reader: Decodes inference frames into FRAME_QUEUE=32 (25 ms batch fill) + Fast Adaptive 480p GMC pre-resize." />
+                        <text x="126" y="101" class="diag-text-title" fill="#fbbf24">1. Reader + Fast GMC</text>
+                        <text x="126" y="121" class="diag-text-sub">FRAME_QUEUE = 32 (25 ms)</text>
+                        <text x="126" y="140" class="diag-text-sub" fill="#6ee7b7">~480p Adaptive GMC</text>
+                        <text x="126" y="159" class="diag-text-sub" fill="#a1a1aa">RAM check every 30 f</text>
 
                         <!-- Stage 2 -->
-                        <rect x="260" y="65" width="215" height="110" class="diag-node stroke-emerald tooltip-trigger"
-                            data-tooltip="Stage 2: Drains up to INFER_BATCH_SIZE=8 queued frames per Tensor Core FP16 forward pass (~10.7 ms/f)." />
-                        <text x="367" y="95" class="diag-text-title" fill="#34d399">2. Batch-8 FP16 GPU</text>
-                        <text x="367" y="116" class="diag-text-sub">Greedy batch predict()</text>
-                        <text x="367" y="136" class="diag-text-sub" fill="#fde68a">CUDA Tensor Cores</text>
-                        <text x="367" y="156" class="diag-text-sub" fill="#a1a1aa">Always runs (0 skipped)</text>
+                        <rect x="262" y="74" width="212" height="108" class="diag-node stroke-emerald tooltip-trigger"
+                            data-tooltip="Pass 1 GPU: Greedy Batch-8 FP16 YOLOv8m predict() with Stride-8 P3 Detect hook + 2×2 roi_align (140/156 MB peak tracking VRAM)." />
+                        <text x="368" y="101" class="diag-text-title" fill="#34d399">2. Batch-8 FP16 + P3</text>
+                        <text x="368" y="121" class="diag-text-sub">YOLOv8m Detect P3 hook</text>
+                        <text x="368" y="140" class="diag-text-sub" fill="#fde68a">784-d P3+HSV features</text>
+                        <text x="368" y="159" class="diag-text-sub" fill="#a1a1aa">0 extra ReID NN</text>
 
                         <!-- Stage 3 -->
-                        <rect x="510" y="65" width="215" height="110" class="diag-node stroke-cyan tooltip-trigger"
-                            data-tooltip="Stage 3: Decoupled TrackTrack-Fast association (gmc_method=none) + UnifiedModeController (Mode A/B) & PID." />
-                        <text x="617" y="95" class="diag-text-title" fill="#22d3ee">3. TrackTrack-Fast</text>
-                        <text x="617" y="116" class="diag-text-sub">gmc_method = none</text>
-                        <text x="617" y="136" class="diag-text-sub" fill="#c084fc">UnifiedMode + PID</text>
-                        <text x="617" y="156" class="diag-text-sub" fill="#a1a1aa">320×180 temporal diff</text>
+                        <rect x="506" y="74" width="210" height="108" class="diag-node stroke-cyan tooltip-trigger"
+                            data-tooltip="Pass 1 Surgical Core: BoT-SORT + 5-Slot Bank + Witness Gossip + Occlusion-Gated V13/V14 QUBO + 3-Stage Cut/Constellation Rescue." />
+                        <text x="611" y="101" class="diag-text-title" fill="#22d3ee">3. v5.0 Surgical MOT</text>
+                        <text x="611" y="121" class="diag-text-sub">Witness + V13/V14 QUBO</text>
+                        <text x="611" y="140" class="diag-text-sub" fill="#c084fc">Pass 2B Constellation</text>
+                        <text x="611" y="159" class="diag-text-sub" fill="#a1a1aa">Stores lightweight tracks</text>
 
-                        <!-- Stage 4 -->
-                        <rect x="760" y="65" width="215" height="110" class="diag-node stroke-purple tooltip-trigger"
-                            data-tooltip="Stage 4: Computes (9,9) HFDR strictly inside cv2.boundingRect(roi_mask) (~0.38 ms) + overlays into RENDER_QUEUE_SIZE=16." />
-                        <text x="867" y="95" class="diag-text-title" fill="#c084fc">4. ROI-Slice HFDR</text>
-                        <text x="867" y="116" class="diag-text-sub">cv2.boundingRect() crop</text>
-                        <text x="867" y="136" class="diag-text-sub" fill="#fbbf24">(9,9) Gaussian · ~0.38 ms</text>
-                        <text x="867" y="156" class="diag-text-sub" fill="#a1a1aa">RENDER_QUEUE = 16</text>
+                        <!-- Stage 4: Bridge Stitcher -->
+                        <rect x="756" y="74" width="206" height="108" class="diag-node stroke-purple tooltip-trigger"
+                            data-tooltip="50% Bridge: TrackletGraphStitcher runs in <50 ms over lightweight track metadata (gap<=60, intra 0.18, cross 0.16, cannot-link)." />
+                        <text x="859" y="101" class="diag-text-title" fill="#c084fc">4. Graph Stitcher</text>
+                        <text x="859" y="121" class="diag-text-sub">50% Milestone · &lt;50 ms</text>
+                        <text x="859" y="140" class="diag-text-sub" fill="#6ee7b7">Global canonical IDs</text>
+                        <text x="859" y="159" class="diag-text-sub" fill="#a1a1aa">Gap &le;60 · Lowe guard</text>
 
-                        <!-- Stage 5 -->
-                        <rect x="1010" y="65" width="210" height="110" class="diag-node stroke-rose tooltip-trigger"
-                            data-tooltip="Stage 5: Zero-copy memoryview stdin pipe into inline NVENC p4 + AAC mux (120s stall guard & async stderr drain)." />
-                        <text x="1115" y="95" class="diag-text-title" fill="#fb7185">5. Zero-Copy Writer</text>
-                        <text x="1115" y="116" class="diag-text-sub">memoryview → NVENC p4</text>
-                        <text x="1115" y="136" class="diag-text-sub" fill="#6ee7b7">1-pass inline AAC mux</text>
-                        <text x="1115" y="156" class="diag-text-sub" fill="#a1a1aa">120s stall guard</text>
+                        <!-- Stage 5: Pass 2/2 Render & NVENC -->
+                        <rect x="994" y="74" width="230" height="108" class="diag-node stroke-rose tooltip-trigger"
+                            data-tooltip="Pass 2/2 (50%->95%, ~102-162 FPS): Clean decode, 0 YOLO calls, get_nowait(), INTER_NEAREST 320x180 diff, ROI HFDR, memoryview -> hevc_nvenc p4 + v5.0 MP4 tag." />
+                        <text x="1109" y="101" class="diag-text-title" fill="#fb7185">5. Pass 2/2 Render</text>
+                        <text x="1109" y="121" class="diag-text-sub">0 YOLO · ROI-Slice HFDR</text>
+                        <text x="1109" y="140" class="diag-text-sub" fill="#6ee7b7">NVENC p4 + inline AAC</text>
+                        <text x="1109" y="159" class="diag-text-sub" fill="#fde68a">~102–162 FPS + MP4 Tag</text>
 
                         <!-- Concurrent Post-Pipeline Band -->
-                        <rect x="260" y="220" width="960" height="62" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.28)" stroke-width="1.4" />
-                        <text x="740" y="245" class="diag-text-title" fill="#6ee7b7">Concurrent Post-Encode Stage: 128 MB Drive PUT ∥ 16-Thread libvmaf / SSIM / PSNR + GitHub Pages Sync</text>
-                        <text x="740" y="266" class="diag-text-sub" fill="#cbd5e1">4K Evaluation + Cloud Publish finishes ~12× faster without blocking the next queue job</text>
+                        <rect x="262" y="236" width="962" height="72" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.3)" stroke-width="1.4" />
+                        <text x="743" y="264" class="diag-text-title" fill="#6ee7b7">Concurrent Post-Encode Stage (95% → 100%): 128 MB Drive PUT ∥ 16-Thread Adaptive libvmaf</text>
+                        <text x="743" y="287" class="diag-text-sub" fill="#cbd5e1">Writes Engine_Version="v5.0", V5_Profile, Scene_Cuts &amp; VMAF/SSIM/PSNR → GitHub Pages 3-Epoch Dashboard</text>
 
                         <!-- Arrows -->
-                        <path d="M 225 120 L 260 120" class="diag-arrow stroke-amber" marker-end="url(#arr-amber45)" />
-                        <path d="M 475 120 L 510 120" class="diag-arrow stroke-zinc-400" marker-end="url(#arr-v45)" />
-                        <path d="M 725 120 L 760 120" class="diag-arrow stroke-zinc-400" marker-end="url(#arr-v45)" />
-                        <path d="M 975 120 L 1010 120" class="diag-arrow stroke-zinc-400" marker-end="url(#arr-v45)" />
-                        <path d="M 1115 175 L 1115 220" class="diag-arrow stroke-emerald" marker-end="url(#arr-v45)" />
+                        <path d="M 229 128 L 262 128" class="diag-arrow stroke-amber" marker-end="url(#arr-amber50)" />
+                        <path d="M 474 128 L 506 128" class="diag-arrow stroke-emerald" marker-end="url(#arr-emerald50)" />
+                        <path d="M 716 128 L 756 128" class="diag-arrow stroke-zinc-400" marker-end="url(#arr-v50)" />
+                        <path d="M 962 128 L 994 128" class="diag-arrow stroke-zinc-400" marker-end="url(#arr-v50)" />
+                        <path d="M 1109 182 L 1109 236" class="diag-arrow stroke-emerald" marker-end="url(#arr-emerald50)" />
 
-                        <!-- Audio Bypass Line -->
-                        <path d="M 122 65 L 122 28 L 1115 28 L 1115 65" class="diag-line stroke-rose" />
-                        <text x="620" y="20" class="diag-data-label" fill="#fda4af">Direct Source Audio Mapping (-map 1:a:0 -c:a aac)</text>
+                        <!-- Direct Source Audio Bypass Line -->
+                        <path d="M 126 74 L 126 22 L 1109 22 L 1109 74" class="diag-line stroke-rose" />
+                        <text x="618" y="15" class="diag-data-label" fill="#fda4af">Direct Source Audio Mapping (-map 1:a:0 -c:a aac) + -metadata comment="GlyphMotion v5.0 (flagship)"</text>
                     </svg>
 
                     <!-- Clean Mobile Flow -->
-                    <svg class="project-diagram md:hidden" viewBox="0 0 360 460" preserveAspectRatio="xMidYMid meet">
-                        <rect x="24" y="18" width="312" height="54" class="diag-node stroke-amber" />
-                        <text x="180" y="42" class="diag-text-title" fill="#fbbf24">1. Reader Thread (INTER_LINEAR)</text>
-                        <text x="180" y="59" class="diag-text-sub">FRAME_QUEUE_SIZE = 16 · RAM guard</text>
+                    <svg class="project-diagram md:hidden" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid meet">
+                        <rect x="24" y="16" width="312" height="56" class="diag-node stroke-amber" />
+                        <text x="180" y="40" class="diag-text-title" fill="#fbbf24">1. Pass 1 Reader + Fast 480p GMC</text>
+                        <text x="180" y="57" class="diag-text-sub">FRAME_QUEUE=32 · 0 raw 4K buffered</text>
 
-                        <rect x="24" y="92" width="312" height="54" class="diag-node stroke-emerald" />
-                        <text x="180" y="116" class="diag-text-title" fill="#34d399">2. Greedy Batch-8 FP16 Predict</text>
-                        <text x="180" y="133" class="diag-text-sub">CUDA Tensor Cores (~10.7 ms/f)</text>
+                        <rect x="24" y="90" width="312" height="56" class="diag-node stroke-emerald" />
+                        <text x="180" y="114" class="diag-text-title" fill="#34d399">2. Batch-8 FP16 + P3 Detect Hook</text>
+                        <text x="180" y="131" class="diag-text-sub">784-d P3+HSV · 0 extra ReID NN</text>
 
-                        <rect x="24" y="166" width="312" height="54" class="diag-node stroke-cyan" />
-                        <text x="180" y="190" class="diag-text-title" fill="#22d3ee">3. TrackTrack-Fast Thread</text>
-                        <text x="180" y="207" class="diag-text-sub">gmc_method=none · UnifiedMode + PID</text>
+                        <rect x="24" y="164" width="312" height="56" class="diag-node stroke-cyan" />
+                        <text x="180" y="188" class="diag-text-title" fill="#22d3ee">3. v5.0 Surgical MOT Core</text>
+                        <text x="180" y="205" class="diag-text-sub">Witness · V13/V14 QUBO · Constellation</text>
 
-                        <rect x="24" y="240" width="312" height="54" class="diag-node stroke-purple" />
-                        <text x="180" y="264" class="diag-text-title" fill="#c084fc">4. ROI-Slice HFDR Renderer</text>
-                        <text x="180" y="281" class="diag-text-sub">cv2.boundingRect crop (~0.38 ms)</text>
+                        <rect x="24" y="238" width="312" height="56" class="diag-node stroke-purple" />
+                        <text x="180" y="262" class="diag-text-title" fill="#c084fc">4. TrackletGraphStitcher (50%)</text>
+                        <text x="180" y="279" class="diag-text-sub">&lt;50 ms global canonical ID resolution</text>
 
-                        <rect x="24" y="314" width="312" height="54" class="diag-node stroke-rose" />
-                        <text x="180" y="338" class="diag-text-title" fill="#fb7185">5. Zero-Copy NVENC p4 + Audio</text>
-                        <text x="180" y="355" class="diag-text-sub">memoryview stdin · 1-pass inline mux</text>
+                        <rect x="24" y="312" width="312" height="56" class="diag-node stroke-rose" />
+                        <text x="180" y="336" class="diag-text-title" fill="#fb7185">5. Pass 2/2 Render + NVENC p4</text>
+                        <text x="180" y="353" class="diag-text-sub">0 YOLO · ROI HFDR · Inline AAC + v5.0 Tag</text>
 
-                        <rect x="24" y="390" width="312" height="52" rx="9" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.35)" />
-                        <text x="180" y="413" class="diag-text-title" fill="#6ee7b7">128 MB Drive ∥ 16t libvmaf</text>
-                        <text x="180" y="430" class="diag-text-sub">Parallel upload + quality + GitHub sync</text>
+                        <rect x="24" y="390" width="312" height="62" rx="9" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.35)" />
+                        <text x="180" y="416" class="diag-text-title" fill="#6ee7b7">128 MB Drive ∥ 16t libvmaf</text>
+                        <text x="180" y="435" class="diag-text-sub">Auto Engine_Version + 3-Epoch Sync</text>
 
-                        <path d="M 180 72 L 180 92 M 180 146 L 180 166 M 180 220 L 180 240 M 180 294 L 180 314 M 180 368 L 180 390" stroke="#71717a" stroke-width="2" />
+                        <path d="M 180 72 L 180 90 M 180 146 L 180 164 M 180 220 L 180 238 M 180 294 L 180 312 M 180 368 L 180 390" stroke="#71717a" stroke-width="2" />
                     </svg>
                 </div>
 
@@ -3310,63 +4104,152 @@
                     <div class="diagnostic-block">
                         <div class="flex items-center gap-2.5 mb-2">
                             <span class="stage-badge-num bg-amber-500/20 text-amber-300 border border-amber-500/35">01</span>
-                            <h4 class="font-outfit font-semibold text-white text-sm">Ingestion &amp; Resize</h4>
+                            <h4 class="font-outfit font-semibold text-white text-sm">Pass 1 Decode &amp; GMC</h4>
                         </div>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Reads native frames and creates <code class="bg-zinc-800 px-1 rounded">INTER_LINEAR</code> detection frames without blocking inference, respecting rotation &amp; <code class="bg-zinc-800 px-1 rounded">psutil</code> limits.</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Pre-resizes 1080p/4K BGR to ~480p before grayscale sparse optical flow (<code class="bg-zinc-800 px-1 rounded">downscale=4/8</code>), keeping Pass 1 at ~70–74 FPS with <code class="bg-zinc-800 px-1 rounded">FRAME_QUEUE=32</code>.</p>
                     </div>
                     <div class="diagnostic-block">
                         <div class="flex items-center gap-2.5 mb-2">
                             <span class="stage-badge-num bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">02</span>
-                            <h4 class="font-outfit font-semibold text-white text-sm">Batch-8 GPU Pass</h4>
+                            <h4 class="font-outfit font-semibold text-white text-sm">Batch-8 + P3 Hook</h4>
                         </div>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Drains up to 8 frames (<code class="bg-zinc-800 px-1 rounded">OT_BATCH_SIZE=8</code>) per CUDA FP16 call, removing Python/GPU launch stalls.</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Drains up to 8 frames (<code class="bg-zinc-800 px-1 rounded">25 ms</code> fill timeout) per CUDA FP16 call while capturing Stride-8 P3 RoI-Align features at zero extra backbone cost.</p>
                     </div>
                     <div class="diagnostic-block">
                         <div class="flex items-center gap-2.5 mb-2">
                             <span class="stage-badge-num bg-cyan-500/20 text-cyan-300 border border-cyan-500/35">03</span>
-                            <h4 class="font-outfit font-semibold text-white text-sm">TrackTrack-Fast</h4>
+                            <h4 class="font-outfit font-semibold text-white text-sm">Surgical v5.0 Core</h4>
                         </div>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Runs decoupled Kalman/IoU tracking with <code class="bg-zinc-800 px-1 rounded">gmc_method=none</code> + 320×180 motion scoring for UnifiedMode gating.</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Runs BoT-SORT + TAI + Occlusion-Frozen 5-Slot Bank, firing Witness Gossip, V13/V14 QUBO, and Constellation Rescue strictly on collisions &amp; cuts.</p>
                     </div>
                     <div class="diagnostic-block">
                         <div class="flex items-center gap-2.5 mb-2">
                             <span class="stage-badge-num bg-purple-500/20 text-purple-300 border border-purple-500/35">04</span>
-                            <h4 class="font-outfit font-semibold text-white text-sm">ROI-Slice HFDR</h4>
+                            <h4 class="font-outfit font-semibold text-white text-sm">Graph Stitcher</h4>
                         </div>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Reinjects (9,9) detail only inside <code class="bg-zinc-800 px-1 rounded">cv2.boundingRect(roi_mask)</code> (~0.38 ms) and paints crisp detection boxes.</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Resolves fragmented tracklets globally in &lt;50 ms on lightweight box/feature metadata before discarding Pass 1 state.</p>
                     </div>
                     <div class="diagnostic-block">
                         <div class="flex items-center gap-2.5 mb-2">
                             <span class="stage-badge-num bg-rose-500/20 text-rose-300 border border-rose-500/35">05</span>
-                            <h4 class="font-outfit font-semibold text-white text-sm">NVENC + Cloud</h4>
+                            <h4 class="font-outfit font-semibold text-white text-sm">Pass 2 Render &amp; Tag</h4>
                         </div>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Pipes via <code class="bg-zinc-800 px-1 rounded">memoryview</code> to 1-pass <code class="bg-zinc-800 px-1 rounded">hevc_nvenc p4</code> (inline audio), then overlaps 128 MB Drive PUT w/ 16t VMAF.</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Clean decode with 0 YOLO calls, <code class="bg-zinc-800 px-1 rounded">get_nowait()</code>, <code class="bg-zinc-800 px-1 rounded">INTER_NEAREST</code> diff, ROI HFDR, and zero-copy <code class="bg-zinc-800 px-1 rounded">memoryview</code> → NVENC <code class="bg-zinc-800 px-1 rounded">p4</code> + MP4 tag.</p>
                     </div>
                 </div>
 
-                <!-- Thread Queues & Backpressure Constants -->
+                <!-- Thread Queues & Speed Constants -->
                 <div class="spec-strip">
                     <div class="spec-pill-card">
-                        <div class="s-k">Inference Width</div>
-                        <div class="s-v">1920px internal · Native 4K output</div>
+                        <div class="s-k">Live 1080p Speed</div>
+                        <div class="s-v">Pass 1 ~70–74 FPS · Pass 2 ~102–162 FPS</div>
                     </div>
                     <div class="spec-pill-card">
-                        <div class="s-k">FIFO Capacities</div>
-                        <div class="s-v">FRAME=16 · RENDER=16 · OUTPUT=12</div>
+                        <div class="s-k">4K Memory Footprint</div>
+                        <div class="s-v">0 raw 4K frames buffered · FRAME_QUEUE=32</div>
                     </div>
                     <div class="spec-pill-card">
                         <div class="s-k">Watchdog Guard</div>
                         <div class="s-v">ENCODER_STALL_TIMEOUT = 120s</div>
                     </div>
                     <div class="spec-pill-card">
-                        <div class="s-k">Pipe Format</div>
-                        <div class="s-v">memoryview(bgr24) + drain_ffmpeg_stderr</div>
+                        <div class="s-k">Single-Pass Mode</div>
+                        <div class="s-v">--v5_profile online (0-frame lookahead)</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- SECTION 4: ADAPTIVE INTELLIGENCE CORE -->
+        <!-- SECTION 5: VERIFIED BENCHMARKS & PRODUCTION METRICS -->
+        <section id="benchmarks-v50" class="mb-14 gs-reveal section-marker">
+            <div class="doc-card p-6 md:p-10">
+                <header class="section-head group/heading">
+                    <div class="section-icon-pill bg-cyan-500/15 border border-cyan-500/35">
+                        <i data-lucide="bar-chart-3" class="w-6 h-6 text-cyan-400"></i>
+                    </div>
+                    <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
+                        Verified Benchmarks &amp; Live Production Metrics
+                        <button class="section-anchor" onclick="copyLink('benchmarks-v50')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
+                    </h2>
+                    <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
+                        All tracking benchmarks run under a strict same-detector protocol (<code class="bg-zinc-800 px-1 rounded text-xs">YOLOv8m FP16</code>, <code class="bg-zinc-800 px-1 rounded text-xs">conf=0.25</code>) on RTX 3050 6 GB, complemented by live 1080p production VMAF renders.
+                    </p>
+                </header>
+
+                <div class="compare-table-wrap mb-6">
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>Benchmark / Regime</th>
+                                <th>Scope</th>
+                                <th>Primary Metrics</th>
+                                <th>Delta / Standing</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="sys-col">DanceTrack Val</td>
+                                <td class="v40-col">25 seqs · 204,057 dets (dense uniform dancers)</td>
+                                <td class="v50-col"><strong class="text-white">40.93 HOTA</strong> · 26.33 AssA · 73.90 MOTA · 43.29 IDF1 · 2,815 IDSW</td>
+                                <td class="v45-col"><span class="bench-badge">#1 Overall</span> · 741 UniqIDs · 140/156 MB VRAM</td>
+                            </tr>
+                            <tr>
+                                <td class="sys-col">Cut-VOS Multi-Class</td>
+                                <td class="v40-col">100 seqs · 80 COCO classes · 41,591 dets</td>
+                                <td class="v50-col"><strong class="text-white">32.29 HOTA</strong> · 33.10 AssA · 30.20 IDF1 · 11.45% XShotRec · 20.78 RawHOTA</td>
+                                <td class="v45-col"><span class="bench-badge">#1 Overall</span> · +2.54 HOTA vs <code class="text-xs">BoT-SORT_OSNet</code> (29.75 @ 170/208 MB)</td>
+                            </tr>
+                            <tr>
+                                <td class="sys-col">Stress: dense_hardcut</td>
+                                <td class="v40-col">Adversarial dense crowd + hard cuts (seed=42)</td>
+                                <td class="v50-col"><strong class="text-white">28.28 HOTA</strong> · 39.30% XShotRec · 82.56 MOTA</td>
+                                <td class="v45-col"><span class="bench-badge">#1 MOTA</span> · +4.12 HOTA &amp; +21.14 pp XShotRec from Pass 2B</td>
+                            </tr>
+                            <tr>
+                                <td class="sys-col">Stress: soft_transitions</td>
+                                <td class="v40-col">Cross-dissolves, fades &amp; whip transitions</td>
+                                <td class="v50-col"><strong class="text-white">34.55 HOTA</strong> · 89.8% clean-baseline retention</td>
+                                <td class="v45-col"><span class="bench-badge">+6.31 HOTA</span> vs standard BoT-SORT</td>
+                            </tr>
+                            <tr>
+                                <td class="sys-col">Stress: noisy_degraded</td>
+                                <td class="v40-col">Heavy noise, motion blur &amp; low-bitrate artifacts</td>
+                                <td class="v50-col"><strong class="text-white">32.49 HOTA</strong> · 84.4% retention</td>
+                                <td class="v45-col"><span class="bench-badge">#1 Overall</span> vs <code class="text-xs">BoT-SORT_OSNet</code> (32.47)</td>
+                            </tr>
+                            <tr>
+                                <td class="sys-col">Live 1080p Production</td>
+                                <td class="v40-col"><em>Monkey Man</em> Official Trailer 1 &amp; 2 (RTX 3050)</td>
+                                <td class="v50-col"><strong class="text-white">VMAF 99.66 / 99.78</strong> · SSIM 0.9506 / 0.9586 · PSNR 30.71 / 31.47 dB</td>
+                                <td class="v45-col"><span class="bench-badge amber">v5.0 Tagged</span> · Pass 1 70–74 FPS · Pass 2 102–162 FPS</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 4 Verification Gates Strip -->
+                <div class="spec-strip">
+                    <div class="spec-pill-card">
+                        <div class="s-k">Research Unit Gate</div>
+                        <div class="s-v">16/16 passing (core v5.0 solvers)</div>
+                    </div>
+                    <div class="spec-pill-card">
+                        <div class="s-k">Production v5 Gate</div>
+                        <div class="s-v">8/8 passing (tests/test_v5_production.py)</div>
+                    </div>
+                    <div class="spec-pill-card">
+                        <div class="s-k">Pipeline Regression</div>
+                        <div class="s-v">5/5 passing (TrackerPipelineTests)</div>
+                    </div>
+                    <div class="spec-pill-card">
+                        <div class="s-k">Bit-Exact Parity</div>
+                        <div class="s-v">dancetrack0004 (4,176 / 4,176 lines)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: ADAPTIVE SCENE INTELLIGENCE -->
         <section id="adaptive-engine" class="mb-14 gs-reveal section-marker">
             <div class="doc-card p-6 md:p-10">
                 <header class="section-head group/heading">
@@ -3378,7 +4261,7 @@
                         <button class="section-anchor" onclick="copyLink('adaptive-engine')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
                     </h2>
                     <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
-                        Shared logic across v4.0 and v4.5 that balances perceptual fidelity, bitrate entropy, and tracking continuity dynamically per scene.
+                        Shared perceptual logic carried across v4.0, v4.5, and v5.0 Pass 2—preserving 4K edge detail (HFDR) and high VMAF (&gt;99.6) without sacrificing render throughput.
                     </p>
                 </header>
 
@@ -3388,7 +4271,7 @@
                             <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i> Temporal Reuse Gate
                         </h3>
                         <p class="text-zinc-400 text-sm leading-relaxed">
-                            Computes <code class="bg-zinc-800 px-1 rounded text-xs">should_reuse_frame(0.003)</code> on 320×180 grayscale deltas. Ultra-static frames reuse cached HF detail—while <strong class="text-zinc-200">YOLO inference always runs</strong> so track IDs stay continuous.
+                            Computes <code class="bg-zinc-800 px-1 rounded text-xs">should_reuse_frame(0.003)</code> on fast <code class="bg-zinc-800 px-1 rounded text-xs">INTER_NEAREST</code> 320×180 grayscale deltas. Ultra-static frames reuse cached HF detail while Pass 1 tracking always runs on every frame.
                         </p>
                     </div>
 
@@ -3426,7 +4309,7 @@
                                 <span class="text-xs font-mono text-zinc-500">Low motion / Few objects</span>
                             </div>
                             <p class="text-zinc-300 text-xs leading-relaxed">
-                                Skips per-frame ROI HFDR masking and prioritizes temporal stability and maximum frame rate.
+                                Skips per-frame ROI HFDR masking and prioritizes temporal stability and peak Pass 2 frame rate.
                             </p>
                         </div>
                         <div class="p-4 rounded-xl bg-black/40 border border-amber-500/25">
@@ -3454,7 +4337,7 @@
                         <div class="text-xs font-mono text-emerald-400 uppercase mb-1">Filter Complexity Tiers</div>
                         <div class="text-xs text-white font-semibold mb-1">Low &le;0.008 &middot; Med &le;0.025 &middot; High &gt;0.025</div>
                         <p class="text-xs text-zinc-400 leading-relaxed">
-                            Optical-flow motion tiers scale laplacian alpha (<code class="code-chip">la=1.0</code>, <code class="code-chip">1.5</code>, <code class="code-chip">2.0</code>) while temporal reuse clamps at delta <code class="code-chip">0.003</code> / keyframe <code class="code-chip">30</code>.
+                            Motion tiers scale laplacian alpha (<code class="code-chip">la=1.0</code>, <code class="code-chip">1.5</code>, <code class="code-chip">2.0</code>) while temporal reuse clamps at delta <code class="code-chip">0.003</code> / keyframe <code class="code-chip">30</code>.
                         </p>
                     </div>
                     <div class="spec-pill-card">
@@ -3475,21 +4358,51 @@
             </div>
         </section>
 
-        <!-- SECTION 5: CLI, ENV, ROUTES & BENCHMARK API -->
+        <!-- SECTION 7: CLI PROFILES, RUNTIME FLAGS, AUTO-TAGGING & BACKEND API -->
         <section id="cli-and-api" class="mb-14 gs-reveal section-marker">
             <div class="doc-card p-6 md:p-10">
-                <div class="section-head">
-                    <span class="section-icon-pill">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
-                    </span>
-                    <div class="flex-1">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-2xl md:text-3xl font-bold text-white tracking-tight">CLI, Runtime Flags &amp; Backend API</h2>
-                            <a href="#cli-and-api" class="section-anchor text-zinc-500 hover:text-amber-400 transition-colors" aria-label="Link to CLI &amp; API">#</a>
+                <header class="section-head group/heading">
+                    <div class="section-icon-pill bg-amber-500/15 border border-amber-500/35">
+                        <i data-lucide="terminal" class="w-6 h-6 text-amber-400"></i>
+                    </div>
+                    <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
+                        CLI Profiles, Runtime Flags &amp; Backend API
+                        <button class="section-anchor" onclick="copyLink('cli-and-api')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
+                    </h2>
+                    <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
+                        Production invocation profiles for <code class="code-chip">ot.py</code>, 2-pass progress &amp; REST/SSE routes in <code class="code-chip">tg.py</code>, and automatic 4-tier version tagging in <code class="code-chip">production_benchmark.py</code>.
+                    </p>
+                </header>
+
+                <!-- 4 Production CLI Profiles -->
+                <div class="doc-grid-4 mb-6">
+                    <div class="diagnostic-block border-emerald-500/35">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-mono text-xs font-bold text-emerald-300">--v5_profile flagship</span>
+                            <span class="bench-badge">Default</span>
                         </div>
-                        <p class="text-zinc-400 text-sm mt-1">
-                            Direct invocation surface for <code class="code-chip">ot.py</code> headless jobs, <code class="code-chip">tg.py</code> SSE/REST endpoints, and <code class="code-chip">production_benchmark.py</code> quality evaluation rules.
-                        </p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">BoT-SORT + Fast Adaptive 480p GMC + full v5.0 relational core + 2-pass <code class="code-chip">TrackletGraphStitcher</code>. Best HOTA &amp; IDF1.</p>
+                    </div>
+                    <div class="diagnostic-block border-cyan-500/30">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-mono text-xs font-bold text-cyan-300">--v5_profile fast</span>
+                            <span class="text-xs font-mono text-zinc-500">Max Speed</span>
+                        </div>
+                        <p class="text-zinc-400 text-xs leading-relaxed">ByteTrack + full v5.0 relational core + 2-pass stitcher without GMC overhead for static/locked cameras.</p>
+                    </div>
+                    <div class="diagnostic-block border-purple-500/30">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-mono text-xs font-bold text-purple-300">--v5_profile online</span>
+                            <span class="text-xs font-mono text-zinc-500">0-Lookahead</span>
+                        </div>
+                        <p class="text-zinc-400 text-xs leading-relaxed">BoT-SORT + full v5.0 in a single streaming pass (no Pass 2 stitcher) for live feeds and low-latency jobs.</p>
+                    </div>
+                    <div class="diagnostic-block border-amber-500/30">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-mono text-xs font-bold text-amber-300">--legacy_v45</span>
+                            <span class="text-xs font-mono text-zinc-500">v4.5 Fallback</span>
+                        </div>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Switches to TrackTrack-Fast v4.5 single-pass engine and automatically stamps <code class="code-chip">Engine_Version="v4.5"</code>.</p>
                     </div>
                 </div>
 
@@ -3507,34 +4420,44 @@
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td><code class="code-chip">--input_video</code> / <code class="code-chip">--output_video</code></td>
-                                        <td>Required</td>
-                                        <td>Source video path (supports NVDEC) &amp; target H.265/HEVC output path.</td>
+                                        <td><code class="code-chip">--v5_profile</code></td>
+                                        <td><code class="code-chip">flagship</code></td>
+                                        <td>Selects <code class="code-chip">flagship</code>, <code class="code-chip">fast</code>, or <code class="code-chip">online</code> v5.0 execution profile.</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">--model</code> / <code class="code-chip">--tracker</code></td>
-                                        <td><code class="code-chip">yolov8m.pt</code> / <code class="code-chip">tracktrack_fast</code></td>
-                                        <td>Weights path and tracker profile (<code class="code-chip">DEFAULT_TRACKER_CONFIG</code> / <code class="code-chip">OT_TRACKER</code>).</td>
+                                        <td><code class="code-chip">--v5_tracklet_stitch</code></td>
+                                        <td><code class="code-chip">auto</code></td>
+                                        <td>Controls 2-pass <code class="code-chip">TrackletGraphStitcher</code> (<code class="code-chip">auto</code> / <code class="code-chip">true</code> / <code class="code-chip">false</code>).</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">--allowed_classes</code> / <code class="code-chip">--confidence_threshold</code></td>
-                                        <td>42 COCO classes / <code class="code-chip">0.25</code></td>
-                                        <td>Class filter list and detection confidence cutoff before tracking.</td>
+                                        <td><code class="code-chip">--v5_witness_gossip</code> / <code class="code-chip">--v5_constellation_cut_rescue</code></td>
+                                        <td><code class="code-chip">true</code> / <code class="code-chip">true</code></td>
+                                        <td>Toggle Witness Gossip consensus and Pass 2B Constellation Cut Rescue independently.</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">--codec</code> / <code class="code-chip">--preset</code> / <code class="code-chip">--crf</code></td>
-                                        <td><code class="code-chip">libx264</code> / <code class="code-chip">ultrafast</code> / <code class="code-chip">24</code></td>
-                                        <td>Auto-upgrades to <code class="code-chip">hevc_nvenc</code> + <code class="code-chip">p4</code> (<code class="code-chip">OT_NVENC_PRESET</code>) when NVENC is detected.</td>
+                                        <td><code class="code-chip">--legacy_v45</code></td>
+                                        <td><code class="code-chip">False</code></td>
+                                        <td>Reverts to v4.5 TrackTrack-Fast pipeline and tags output metadata as <code class="code-chip">v4.5</code>.</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">--roi_enabled</code> &amp; <code class="code-chip">--roi_x/y/width/height</code></td>
-                                        <td><code class="code-chip">False</code> / Box</td>
-                                        <td>Restricts obfuscation to manual coordinates; supports <code class="code-chip">--roi_show_overlay</code> &amp; <code class="code-chip">--roi_overlay_opacity</code>.</td>
+                                        <td><code class="code-chip">OT_GMC_DOWNSCALE</code></td>
+                                        <td>Auto (<code class="code-chip">4</code> / <code class="code-chip">8</code>)</td>
+                                        <td>Overrides Fast Adaptive ~480p GMC pre-resize factor (1080p→4, 4K→8).</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">OT_BATCH_SIZE</code> / <code class="code-chip">OT_PIPE_PIX_FMT</code></td>
-                                        <td><code class="code-chip">8</code> / <code class="code-chip">bgr24</code></td>
-                                        <td>Controls Batch-N tensor size and FFmpeg rawvideo stdin pipe pixel layout.</td>
+                                        <td><code class="code-chip">OT_BATCH_SIZE</code> / <code class="code-chip">OT_NVENC_PRESET</code></td>
+                                        <td><code class="code-chip">8</code> / <code class="code-chip">p4</code></td>
+                                        <td>Controls Batch-N FP16 tensor size and hardware <code class="code-chip">hevc_nvenc</code> preset.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="code-chip">--model</code> / <code class="code-chip">--allowed_classes</code></td>
+                                        <td><code class="code-chip">yolov8m.pt</code> / 42 COCO</td>
+                                        <td>Detection weights, class whitelist, and <code class="code-chip">--confidence_threshold</code> (<code class="code-chip">0.25</code>).</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="code-chip">--roi_enabled</code> &amp; <code class="code-chip">--roi_x/y/w/h</code></td>
+                                        <td><code class="code-chip">False</code></td>
+                                        <td>Restricts obfuscation to manual ROI box with optional overlay opacity.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -3542,7 +4465,7 @@
                     </div>
 
                     <div>
-                        <h3 class="text-sm font-mono uppercase text-emerald-400 mb-3">2. tg.py Routes &amp; Benchmark Subsampling</h3>
+                        <h3 class="text-sm font-mono uppercase text-emerald-400 mb-3">2. tg.py Routes, Streaming &amp; Auto-Tagging</h3>
                         <div class="compare-table-wrap mb-4">
                             <table class="compare-table">
                                 <thead>
@@ -3556,35 +4479,41 @@
                                     <tr>
                                         <td><code class="code-chip">/status</code> &amp; <code class="code-chip">/events/status</code></td>
                                         <td>REST / SSE</td>
-                                        <td>Heartbeat telemetry, worker readiness, and active job progress stream.</td>
+                                        <td>Streams live Pass 1/2 (<code class="code-chip">0→48%</code>), Stitch (<code class="code-chip">50%</code>), and Pass 2/2 (<code class="code-chip">50→95%</code>) status with in-place TTY updates.</td>
                                     </tr>
                                     <tr>
                                         <td><code class="code-chip">/upload_chunk</code> &amp; <code class="code-chip">/complete_chunked_upload</code></td>
                                         <td>POST</td>
-                                        <td>Resumable chunked media ingest + <code class="code-chip">/get_video_preview</code> / <code class="code-chip">/cancel_preview</code>.</td>
+                                        <td>Resumable chunked ingest + <code class="code-chip">/get_video_preview</code> / <code class="code-chip">/cancel_preview</code>.</td>
                                     </tr>
                                     <tr>
                                         <td><code class="code-chip">/process_web_video</code> &amp; <code class="code-chip">/cancel_video_processing</code></td>
                                         <td>POST</td>
-                                        <td>Dispatches <code class="code-chip">ot.py</code> subprocess jobs, manages termination &amp; <code class="code-chip">/delete_video</code>.</td>
+                                        <td>Dispatches <code class="code-chip">ot.py</code> v5.0 subprocesses cleanly and supports safe mid-pass cancellation.</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">/benchmark_data</code>, <code class="code-chip">.csv</code>, <code class="code-chip">.json</code></td>
-                                        <td>REST / Export</td>
-                                        <td>Serves persisted runs, <code class="code-chip">/benchmark_settings</code>, and <code class="code-chip">/benchmark_data/delete_records</code>.</td>
+                                        <td><code class="code-chip">/get_github_commit_info</code></td>
+                                        <td>REST</td>
+                                        <td>Resolves synchronized GitHub Pages release commit metadata for gallery items.</td>
                                     </tr>
                                     <tr>
-                                        <td><code class="code-chip">/events/admin_tracker_data</code> &amp; <code class="code-chip">/events/admin_uptime_data</code></td>
-                                        <td>SSE + Auth</td>
-                                        <td>Live admin telemetry paired with <code class="code-chip">/login</code>, <code class="code-chip">/logout</code>, <code class="code-chip">/logout_all_admins</code>, <code class="code-chip">/events/admin_auth</code>.</td>
+                                        <td><code class="code-chip">Admin &amp; Telemetry APIs</code></td>
+                                        <td>REST / SSE (JWT)</td>
+                                        <td>Operator telemetry, system uptime streams, and offline VMAF benchmark evaluation routes.</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="diagnostic-block">
-                            <div class="text-xs font-mono text-cyan-400 uppercase mb-1">production_benchmark.py &middot; _choose_quality_eval_params()</div>
+                        <div class="diagnostic-block border-emerald-500/25 mb-3">
+                            <div class="text-xs font-mono text-emerald-400 uppercase mb-1">4-Tier Automatic Engine Version Tagging</div>
                             <p class="text-xs text-zinc-300 leading-relaxed">
-                                Adaptive <code class="code-chip">libvmaf</code> threading sets <code class="code-chip">n_threads=min(32, os.cpu_count() or 8)</code> (overridable via <code class="code-chip">BENCHMARK_VMAF_THREADS</code>) and automatically picks <code class="code-chip">n_subsample</code>: <code class="code-chip">1</code> for clips &le;45s, <code class="code-chip">6</code> for 2K/4K (&ge;2560px or &ge;3.6M px), <code class="code-chip">3</code> for 1080p &gt;60s, and <code class="code-chip">2</code> for durations &gt;120s (or explicit <code class="code-chip">BENCHMARK_VMAF_SUBSAMPLE</code>).
+                                <code class="code-chip">ot.py</code> embeds <code class="code-chip">-metadata comment="GlyphMotion v5.0 (flagship)"</code> into MP4s and writes <code class="code-chip">Engine_Version</code>, <code class="code-chip">engine_semver</code>, &amp; <code class="code-chip">v5_profile</code> into <code class="code-chip">.stats.json</code>/<code class="code-chip">.telemetry.json</code>. <code class="code-chip">production_benchmark.py</code> resolves version via <strong>CLI → JSON → ffprobe MP4 tag → epoch fallback</strong> and exports <code class="code-chip">reid_scene_cuts</code> as <code class="code-chip">Scene_Cuts</code>.
+                            </p>
+                        </div>
+                        <div class="diagnostic-block">
+                            <div class="text-xs font-mono text-cyan-400 uppercase mb-1">production_benchmark.py &middot; Adaptive 16t libvmaf</div>
+                            <p class="text-xs text-zinc-300 leading-relaxed">
+                                Sets <code class="code-chip">n_threads=min(32, os.cpu_count() or 8)</code> (<code class="code-chip">BENCHMARK_VMAF_THREADS</code>) and auto-picks <code class="code-chip">n_subsample</code>: <code class="code-chip">1</code> (&le;45s), <code class="code-chip">6</code> (2K/4K), <code class="code-chip">3</code> (1080p &gt;60s), or <code class="code-chip">2</code> (&gt;120s).
                             </p>
                         </div>
                     </div>
@@ -3592,7 +4521,7 @@
             </div>
         </section>
 
-        <!-- SECTION 6: PLATFORM ECOSYSTEM & REPOSITORIES -->
+        <!-- SECTION 8: PLATFORM ECOSYSTEM & REPOSITORIES -->
         <section id="ecosystem" class="mb-14 gs-reveal section-marker">
             <div class="doc-card p-6 md:p-10">
                 <header class="section-head group/heading">
@@ -3600,38 +4529,38 @@
                         <i data-lucide="blocks" class="w-6 h-6 text-cyan-400"></i>
                     </div>
                     <h2 class="font-outfit text-2xl md:text-3xl font-bold text-white mb-3">
-                        Web Platform, Playground &amp; Deployment
+                        Web Platform, 3-Epoch Dashboard &amp; Deployment
                         <button class="section-anchor" onclick="copyLink('ecosystem')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
                     </h2>
                     <p class="text-zinc-400 max-w-2xl text-sm md:text-base font-outfit leading-relaxed">
-                        Cross-platform runtime combining a low-RAM Apple Liquid Glass frontend, browser-side inference, live SSE telemetry, and encrypted remote Vault access.
+                        Low-RAM Apple Liquid Glass frontend with zero heavy scroll/animation libraries, a 3-epoch benchmark observatory, browser-side inference, and encrypted remote Vault access.
                     </p>
                 </header>
 
                 <div class="doc-grid-3 mb-6">
                     <div class="diagnostic-block">
                         <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-amber-400"></i> Liquid Glass Web Gallery</h4>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Static precompiled Tailwind CSS + windowed gallery rendering (<code class="bg-zinc-800 px-1 rounded">index.html</code>), opaque mobile processing dock, and Drive preview streaming under 100 MB tab RAM.</p>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Static precompiled Tailwind CSS + windowed gallery (<code class="bg-zinc-800 px-1 rounded">index.html</code>), opaque mobile processing dock, and Drive preview streaming under 100 MB tab RAM.</p>
+                    </div>
+                    <div class="diagnostic-block border-emerald-500/25">
+                        <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="line-chart" class="w-4 h-4 text-emerald-400"></i> 3-Epoch Benchmark Observatory</h4>
+                        <p class="text-zinc-400 text-xs leading-relaxed"><code class="bg-zinc-800 px-1 rounded">benchmark.html</code> compares <strong class="text-emerald-300">v5.0</strong> / <strong class="text-amber-300">v4.5</strong> / <strong class="text-purple-300">v4.0</strong> with dual intersection markers, 3-way Radar overlay, and paginated 300+ video gallery &amp; records table.</p>
                     </div>
                     <div class="diagnostic-block">
                         <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="flask-conical" class="w-4 h-4 text-purple-400"></i> Browser AI Playground</h4>
                         <p class="text-zinc-400 text-xs leading-relaxed">Off-thread WebGL Worker inference (<code class="bg-zinc-800 px-1 rounded">playground.html</code>) with critically damped spring camera/target tracking for zero-backend client demos.</p>
                     </div>
                     <div class="diagnostic-block">
-                        <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="line-chart" class="w-4 h-4 text-emerald-400"></i> Live Tracker &amp; Benchmarks</h4>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Real-time SSE telemetry (<code class="bg-zinc-800 px-1 rounded">admin_tracker.html</code>) plus automated 16-thread VMAF/SSIM/PSNR analytics (<code class="bg-zinc-800 px-1 rounded">benchmark.html</code>).</p>
-                    </div>
-                    <div class="diagnostic-block">
                         <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-rose-400"></i> Encrypted Vault Server</h4>
                         <p class="text-zinc-400 text-xs leading-relaxed">Standalone AIOHTTP server (<code class="bg-zinc-800 px-1 rounded">vault_server.py</code>) using <code class="bg-zinc-800 px-1 rounded">HttpOnly</code> IP-locked session cookies and ECDH + AES-GCM encrypted WebSockets.</p>
                     </div>
                     <div class="diagnostic-block">
-                        <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="youtube" class="w-4 h-4 text-cyan-400"></i> 4K CUDA Ingestion</h4>
-                        <p class="text-zinc-400 text-xs leading-relaxed"><code class="bg-zinc-800 px-1 rounded">tg.py</code> extracts 4K streams via <code class="bg-zinc-800 px-1 rounded">yt-dlp</code> + Deno EJS and hardware pre-transcodes via <code class="bg-zinc-800 px-1 rounded">NVDEC→NVENC CQ 16 p2</code>.</p>
+                        <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="youtube" class="w-4 h-4 text-cyan-400"></i> 4K CUDA &amp; Telegram Bot</h4>
+                        <p class="text-zinc-400 text-xs leading-relaxed"><code class="bg-zinc-800 px-1 rounded">tg.py</code> extracts 4K streams via <code class="bg-zinc-800 px-1 rounded">yt-dlp</code> + Deno EJS, pre-transcodes via <code class="bg-zinc-800 px-1 rounded">NVDEC→NVENC CQ 16 p2</code>, and streams live Pass 1/2 progress.</p>
                     </div>
                     <div class="diagnostic-block">
-                        <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4 text-indigo-400"></i> Headless CLI &amp; Desktop GUI</h4>
-                        <p class="text-zinc-400 text-xs leading-relaxed">Supports server batch pipelines via standalone CLI flags (<code class="bg-zinc-800 px-1 rounded">ot.py</code>) and a native Python GUI companion app.</p>
+                        <h4 class="font-outfit font-semibold text-white mb-1.5 flex items-center gap-2"><i data-lucide="terminal" class="w-4 h-4 text-indigo-400"></i> Standalone Single-File CLI</h4>
+                        <p class="text-zinc-400 text-xs leading-relaxed">Entire v5.0.0 engine deploys cleanly in a single <code class="bg-zinc-800 px-1 rounded">ot.py</code> file (zero extra production folders) alongside the native Python GUI companion app.</p>
                     </div>
                 </div>
 
@@ -3650,7 +4579,7 @@
             </div>
         </section>
 
-        <!-- SECTION 6: CORE STACK -->
+        <!-- SECTION 9: CORE RUNTIME STACK -->
         <section id="stack" class="gs-reveal section-marker">
             <div class="doc-card p-6 md:p-10">
                 <header class="section-head group/heading">
@@ -3661,35 +4590,35 @@
                         Core Runtime Stack
                         <button class="section-anchor" onclick="copyLink('stack')" aria-label="Copy link"><i data-lucide="link" class="w-4 h-4"></i></button>
                     </h2>
-                    <p class="text-zinc-400 max-w-2xl text-sm font-outfit">Key libraries and engines powering GlyphMotion v4.5.</p>
+                    <p class="text-zinc-400 max-w-2xl text-sm font-outfit">Key libraries and engines powering Project GlyphMotion v5.0.</p>
                 </header>
 
                 <div class="doc-grid-4">
                     <div class="diagnostic-block">
                         <h3 class="font-outfit font-semibold text-emerald-400 text-sm mb-3 uppercase tracking-wider">Vision &amp; Tracking</h3>
                         <ul class="space-y-2 font-mono text-xs text-zinc-400">
-                            <li>• ultralytics (YOLOv8 FP16)</li>
-                            <li>• torch / torchvision (cu128)</li>
-                            <li>• boxmot (TrackTrack-Fast)</li>
-                            <li>• opencv-python</li>
+                            <li>• ultralytics (YOLOv8m FP16)</li>
+                            <li>• torch / torchvision (RoI-Align cu128)</li>
+                            <li>• BoT-SORT / ByteTrack + Fast GMC</li>
+                            <li>• opencv-python (ROI HFDR)</li>
                         </ul>
                     </div>
                     <div class="diagnostic-block">
                         <h3 class="font-outfit font-semibold text-amber-400 text-sm mb-3 uppercase tracking-wider">Media &amp; Hardware</h3>
                         <ul class="space-y-2 font-mono text-xs text-zinc-400">
-                            <li>• FFmpeg + NVDEC / NVENC</li>
-                            <li>• libvmaf (16-thread eval)</li>
-                            <li>• yt-dlp + Deno EJS</li>
-                            <li>• pymediainfo</li>
+                            <li>• FFmpeg + NVDEC / NVENC p4</li>
+                            <li>• libvmaf (16-thread adaptive)</li>
+                            <li>• yt-dlp + Deno EJS (4K ingest)</li>
+                            <li>• ffprobe (MP4 v5.0 tag reader)</li>
                         </ul>
                     </div>
                     <div class="diagnostic-block">
-                        <h3 class="font-outfit font-semibold text-cyan-400 text-sm mb-3 uppercase tracking-wider">Telemetry &amp; Math</h3>
+                        <h3 class="font-outfit font-semibold text-cyan-400 text-sm mb-3 uppercase tracking-wider">Solvers &amp; Telemetry</h3>
                         <ul class="space-y-2 font-mono text-xs text-zinc-400">
+                            <li>• POT / scipy (UGW &amp; QUBO/LSQ)</li>
                             <li>• numpy (zero-copy views)</li>
-                            <li>• scipy</li>
                             <li>• psutil / pynvml</li>
-                            <li>• tqdm / rich</li>
+                            <li>• tqdm (2-pass progress bars)</li>
                         </ul>
                     </div>
                     <div class="diagnostic-block">
@@ -3697,7 +4626,7 @@
                         <ul class="space-y-2 font-mono text-xs text-zinc-400">
                             <li>• aiohttp / cryptography</li>
                             <li>• PyJWT / bcrypt</li>
-                            <li>• requests (128 MB PUT)</li>
+                            <li>• requests (128 MB Drive PUT)</li>
                             <li>• PyGithub / google-api</li>
                         </ul>
                     </div>
@@ -3707,12 +4636,88 @@
 
     </main>
 
+    <!-- FULL-SCREEN INTERACTIVE ARCHITECTURE EXPLORER MODAL -->
+    <div id="arch-modal" role="dialog" aria-modal="true" aria-labelledby="archModalTitle">
+        <div class="arch-modal-toolbar">
+            <div class="arch-modal-group">
+                <span id="archModalTitle" class="font-outfit font-bold text-sm text-white mr-1">Architecture Map</span>
+                <button type="button" class="arch-ver-tab" data-ver="v4.0" onclick="switchArchVersion('v4.0')">v4.0</button>
+                <button type="button" class="arch-ver-tab" data-ver="v4.5" onclick="switchArchVersion('v4.5')">v4.5</button>
+                <button type="button" class="arch-ver-tab" data-ver="v5.0" onclick="switchArchVersion('v5.0')">v5.0</button>
+            </div>
+
+            <div class="arch-modal-group">
+                <button type="button" id="archPlayBtn" class="arch-tool-btn arch-play-btn" onclick="toggleVideoFlowPlayback()" title="Play or pause animated end-to-end video flow">
+                    ▶ Play Video Flow
+                </button>
+                <button type="button" class="arch-tool-btn" onclick="stepVideoFlow(-1)" title="Previous stage" aria-label="Previous stage">‹</button>
+                <span id="archStepCounter" class="arch-step-badge">1 / 8</span>
+                <button type="button" class="arch-tool-btn" onclick="stepVideoFlow(1)" title="Next stage" aria-label="Next stage">›</button>
+                <select id="archSpeedSelect" class="arch-scale-select" onchange="setFlowSpeed(this.value)" aria-label="Video flow speed" title="Playback speed">
+                    <option value="0.6">0.6×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.8">1.8×</option>
+                </select>
+                <button type="button" id="archSpotlightToggle" class="arch-tool-btn active" onclick="toggleArchSpotlight()" title="Dim inactive stages during playback to eliminate clutter">
+                    Spotlight: ON
+                </button>
+                <button type="button" id="archFlowToggle" class="arch-tool-btn active" onclick="toggleArchFlow()" title="Toggle continuous dashed arrow flow">
+                    Dashes: ON
+                </button>
+                <button type="button" id="archGuideToggle" class="arch-tool-btn" onclick="toggleArchGuide()" title="Toggle component &amp; linkage overview panel">
+                    Guide
+                </button>
+            </div>
+
+            <div class="arch-modal-group">
+                <button type="button" class="arch-tool-btn" onclick="zoomArchBy(0.84)" aria-label="Zoom out">−</button>
+                <span id="archZoomLabel" class="font-mono text-xs text-zinc-400 px-1">100%</span>
+                <button type="button" class="arch-tool-btn" onclick="zoomArchBy(1.2)" aria-label="Zoom in">+</button>
+                <button type="button" class="arch-tool-btn" onclick="fitArchView()">Fit</button>
+                <button type="button" id="archFullscreenBtn" class="arch-tool-btn" onclick="toggleArchFullscreen()" title="Toggle native monitor Fullscreen (F)">
+                    ⛶ Fullscreen
+                </button>
+                <button type="button" class="arch-tool-btn" onclick="downloadArchSVG(currentArchVer)" title="Download clean SVG locally">
+                    SVG
+                </button>
+                <select id="archPngScale" class="arch-scale-select" aria-label="PNG export resolution">
+                    <option value="1">PNG 1×</option>
+                    <option value="2" selected>PNG 2× HiDPI</option>
+                    <option value="3">PNG 3× Ultra</option>
+                </select>
+                <button type="button" id="archPngBtn" class="arch-tool-btn active" onclick="downloadArchPNG(currentArchVer, parseInt(document.getElementById('archPngScale').value, 10) || 2)" title="Render &amp; download bit-perfect PNG locally">
+                    Export PNG
+                </button>
+                <button type="button" class="arch-tool-btn close-btn" onclick="closeArchModal()" aria-label="Close architecture modal">
+                    ✕ Close
+                </button>
+            </div>
+        </div>
+        <div class="arch-flow-progress-track"><div id="arch-flow-progress-fill"></div></div>
+
+        <div class="arch-modal-body">
+            <div id="arch-stage">
+                <div id="arch-canvas-layer" class="flow-animated"></div>
+            </div>
+            <aside id="arch-guide-panel" aria-label="Architecture Modules &amp; Linkages"></aside>
+        </div>
+
+        <div class="arch-inspector-bar">
+            <div class="arch-inspector-main" id="arch-inspector">
+                <span class="arch-inspector-title">Interactive Blueprint Ready</span>
+                <span class="arch-inspector-role">Press Play Video Flow to watch a video travel stage-by-stage, or hover/tap any block to inspect its role and links.</span>
+            </div>
+            <span class="font-mono text-xs text-zinc-500 hidden sm:inline">Space Play/Pause · ←/→ Step · F Fullscreen · +/- Zoom · Esc Close</span>
+        </div>
+    </div>
+
+    <script src="arc_design/arch_svgs.js"></script>
     <footer class="relative z-10 pb-12 pt-2 px-4">
         <div class="doc-footer-pill flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
             <div class="flex items-center gap-2">
-                <i data-lucide="terminal-square" class="w-4 h-4 text-amber-400"></i>
+                <i data-lucide="terminal-square" class="w-4 h-4 text-emerald-400"></i>
                 <p class="text-zinc-400 text-xs sm:text-sm font-mono">
-                    Maintained by <span class="text-zinc-200 font-semibold">Project GlyphMotion</span>
+                    Maintained by <span class="text-zinc-200 font-semibold">Project GlyphMotion</span> · <span class="text-emerald-400">v5.0.0</span>
                 </p>
             </div>
             <span class="hidden sm:block w-px h-4 bg-zinc-700"></span>
@@ -3785,15 +4790,799 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function showDocToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5 inline mr-1"></i> ${message}`;
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                lucide.createIcons({ attrs: { class: 'w-3.5 h-3.5 inline mr-1' } });
+            }
+            toast.classList.add('show');
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
         function copyLink(id) {
             const url = window.location.origin + window.location.pathname + '#' + id;
             navigator.clipboard.writeText(url).then(() => {
-                const toast = document.getElementById('toast');
-                if (!toast) return;
-                toast.classList.add('show');
-                setTimeout(() => toast.classList.remove('show'), 2200);
+                showDocToast('Section Link Copied');
             });
         }
+
+        // =========================================================================
+        // INTERACTIVE FULL-SCREEN ARCHITECTURE MAPS & LIVE VIDEO FLOW ENGINE
+        // =========================================================================
+        const ARCH_MAPS = {
+            'v4.0': {
+                title: 'GlyphMotion v4.0 Architecture',
+                file: 'arc_design/GlyphMotion_Architecture_v4.0.svg',
+                downloadBase: 'GlyphMotion_Architecture_v4.0',
+                vbW: 1650,
+                vbH: 850,
+                flowSteps: [
+                    { step: 'recon', edges: [], color: '#1e40af', title: '1. Pre-Flight Normalisation (recon.py)', role: 'Inspects incoming video via FFprobe for VFR, pixel format, colour space, HDR & interlacing and normalises to CFR / yuv420p / BT.709.', links: 'Raw Video → recon.py → Clean Stream' },
+                    { step: 'reader-in', edges: ['e-v40-recon-reader'], color: '#059669', title: '2. Reader Thread: 4K Video Input', role: 'Opens the normalised stream via cv2.VideoCapture and splits original source audio onto the direct bypass lane.', links: 'Clean Stream → Video Input + Audio Bypass' },
+                    { step: 'reader-diff', edges: ['e-v40-in-diff'], color: '#0891b2', title: '3. Temporal Diff & Motion Scoring', role: 'Evaluates should_reuse_frame() static-frame gating and spatial_complexity() motion hints for the mode controller.', links: '4K Input → Temporal Diff → Motion Score' },
+                    { step: 'reader-ref', edges: ['e-v40-diff-ref'], color: '#7c3aed', title: '4. 4K Ref Cache & RAM Safeguard', role: 'Retains native 4K reference frames for HFDR detail extraction while psutil guards host memory.', links: 'Motion Score → 4K Ref Cache → FIFO 1' },
+                    { step: 'q1', edges: ['e-v40-ref-q1'], color: '#d97706', title: '5. Bounded FIFO Queue 1', role: 'Decouples frame decoding from GPU inference so disk I/O never stalls YOLO compute.', links: '① Reader Thread → FIFO 1 → ② Inference' },
+                    { step: 'yolo', edges: ['e-v40-q1-yolo'], color: '#059669', title: '6. YOLOv8m + ByteTrack (CUDA)', role: 'Pulls frames from FIFO 1 and executes persistent single-frame detection and tracking on every frame.', links: 'FIFO 1 → YOLOv8m + ByteTrack → Controller' },
+                    { step: 'mode', edges: ['e-v40-yolo-ctrl'], color: '#7c3aed', title: '7. Unified Controller & Mode A / B', role: 'Uses motion hints, queue depth, and hysteresis to choose Mode A (full-frame) or Mode B (ROI-masked) HFDR.', links: 'YOLOv8m → MODE? → Mode A / Mode B' },
+                    { step: 'hfdr', edges: ['e-v40-modeA-hfdr', 'e-v40-modeB-hfdr', 'e-v40-ref-hfdr', 'e-v40-pid-fb'], color: '#d97706', title: '8. HFDR Engine & PID Feedback Loop', role: 'Blends native 4K high-frequency edges back into the frame scaled by PID-regulated alpha (α) and pushes to FIFO 2.', links: 'Mode A/B + 4K Ref + PID α → FIFO 2' },
+                    { step: 'q2', edges: ['e-v40-inf-q2'], color: '#d97706', title: '9. Bounded FIFO Queue 2', role: 'Decouples annotated frame output from FFmpeg encoding so pipe writes never block inference.', links: '② Inference → FIFO 2 → ③ Writer' },
+                    { step: 'pipe', edges: ['e-v40-q2-pipe'], color: '#7c3aed', title: '10. FFmpeg Byte Pipe & Upscale', role: 'Streams BGR24 frames into FFmpeg stdin for target upscaling, adaptive unsharp, rotation, and watermark.', links: 'FIFO 2 → FFmpeg Pipe → Upscale' },
+                    { step: 'encode', edges: ['e-v40-up-nvenc', 'e-v40-up-audio', 'e-v40-audio-bypass'], color: '#e11d48', title: '11. NVENC H.265 + Direct Audio Bypass', role: 'Encodes video on GPU hardware while untouched source audio arrives via the bypass line for AV-synced muxing.', links: 'Upscale + Audio Bypass → NVENC ∥ Audio Mux' },
+                    { step: 'output', edges: ['e-v40-nvenc-out', 'e-v40-audio-out'], color: '#059669', title: '12. Final 4K HEVC Output', role: 'Video processing complete: tracked HEVC video with HFDR detail recovery and original source audio.', links: 'NVENC + Audio Mux → Final 4K Output' }
+                ]
+            },
+            'v4.5': {
+                title: 'GlyphMotion v4.5 Architecture',
+                file: 'arc_design/GlyphMotion_Architecture_v4.5.svg',
+                downloadBase: 'GlyphMotion_Architecture_v4.5',
+                vbW: 1800,
+                vbH: 920,
+                flowSteps: [
+                    { step: 'ingest', edges: [], color: '#1e40af', title: '1. Ingest, GPU Pre-Transcode & Pre-Flight', role: 'Resolves 4K URLs (yt-dlp + Deno EJS) or uploads, hardware-converts incompatible codecs via NVDEC→NVENC, and normalises CFR / yuv420p / BT.709.', links: 'Ingest → NVDEC/NVENC → recon.py → Clean Stream' },
+                    { step: 'reader', edges: ['e-v45-ingest-reader'], color: '#0891b2', title: '2. ① Reader Thread & Fast Resize', role: 'Decodes native video, builds fast INTER_LINEAR detection copies, holds native references for HFDR, and pushes frame packets to FIFO Q1.', links: 'Clean Stream → Reader → FIFO Q1 + Native Ref' },
+                    { step: 'gpu', edges: ['e-v45-reader-gpu'], color: '#059669', title: '3. ② Isolated Greedy Batch FP16 GPU', role: 'Drains queued frames into mini-batches on CUDA Tensor Cores with zero skips, filters COCO classes, and pushes detection packets to FIFO Q2.', links: 'FIFO Q1 → Batch FP16 YOLOv8 → FIFO Q2' },
+                    { step: 'track', edges: ['e-v45-gpu-track'], color: '#7c3aed', title: '4. ③ TrackTrack-Fast & Adaptive Control', role: 'Runs decoupled Kalman/IoU tracking (gmc=none), scores temporal motion diffs, switches Mode A/B via UnifiedModeController, and tunes PID α.', links: 'FIFO Q2 → TrackTrack-Fast → UnifiedMode + PID → FIFO Q3' },
+                    { step: 'hfdr', edges: ['e-v45-track-hfdr', 'e-v45-ref-hfdr'], color: '#ea580c', title: '5. ④ ROI-Slice HFDR & Overlay Painter', role: 'Crops HFDR strictly to cv2.boundingRect(roi_mask) using the carried native ref + PID α, paints boxes/IDs, and hands contiguous BGR24 to FIFO Q4.', links: 'FIFO Q3 + Native Ref → ROI HFDR → Overlay → FIFO Q4' },
+                    { step: 'writer', edges: ['e-v45-hfdr-writer', 'e-v45-audio-bypass'], color: '#e11d48', title: '6. ⑤ Zero-Copy NVENC + Inline Audio Bypass', role: 'Streams memoryview(bgr24) into single-pass hevc_nvenc while untouched source audio arrives on the bypass line to produce the final video.', links: 'FIFO Q4 + Audio Bypass → Single-Pass NVENC Output' },
+                    { step: 'cloud', edges: ['e-v45-out-post'], color: '#059669', title: '7. Concurrent Drive Upload ∥ Quality Eval', role: 'Overlaps resumable Drive PUT uploads in parallel with multi-threaded libvmaf/SSIM evaluation and publishes to the web gallery & dashboard.', links: 'Final Video → Drive PUT ∥ Quality Eval → Web Sync' }
+                ]
+            },
+            'v5.0': {
+                title: 'GlyphMotion v5.0 Architecture',
+                file: 'arc_design/GlyphMotion_Architecture_v5.0.svg',
+                downloadBase: 'GlyphMotion_Architecture_v5.0',
+                vbW: 1800,
+                vbH: 920,
+                flowSteps: [
+                    { step: 'router', edges: [], color: '#059669', title: '1. Standalone Engine (ot.py) & Profile Router', role: 'Normalises incoming media and selects execution profile (flagship default, fast ByteTrack, online 0-lookahead, or legacy_v45) with live 2-Pass SSE progress.', links: 'Ingest → Profile Router → Pass 1/2 + Pass 2/2 Source' },
+                    { step: 'p1-reader', edges: ['e-v50-router-reader'], color: '#0891b2', title: '2. Pass 1A: Video Decode & Fast Adaptive GMC', role: 'Decodes frames, computes camera motion compensation on pre-resized low-res frames, feeds the bounded GPU FIFO, and drops raw pixels post-extraction.', links: 'Source → Fast Adaptive GMC → Frame FIFO + Camera Warp' },
+                    { step: 'p1-p3', edges: ['e-v50-reader-gpu'], color: '#059669', title: '3. Pass 1B: Batch FP16 + Stride-8 P3 Hook & TAI', role: 'Runs batched YOLOv8m FP16, hooks Stride-8 P3 backbone features via roi_align (zero extra ReID NN), appends a strippable HSV tail, and suppresses duplicate spawns (TAI).', links: 'Frame FIFO → YOLOv8m → P3+HSV → TAI Gate → Surgical Core' },
+                    { step: 'p1-bank', edges: ['e-v50-p3-core'], color: '#0891b2', title: '4. Pass 1C: Base Motion Tracker & 5-Slot Bank', role: 'Clean continuous frames stay on fast BoT-SORT/ByteTrack. The 5-Slot Feature Bank stores diverse appearance templates and freezes updates under box overlap.', links: 'Detections + Warp → Base Tracker + 5-Slot Bank' },
+                    { step: 'p1-witness', edges: ['e-v50-bank-witness'], color: '#0284c7', title: '5. Witness Gossip Graph (Relational Memory)', role: 'Maintains Hop-1 direct and Hop-2 transitive scale-chained neighbor co-observations, symmetric cannot-link sets, and Noisy-OR consensus.', links: '5-Slot Bank → Witness Gossip → Surgical Branches' },
+                    { step: 'p1-surgical', edges: ['e-v50-witness-qubo', 'e-v50-witness-cut'], color: '#7c3aed', title: '6. Surgical Solvers: V13/V14 QUBO ∥ Hard-Cut Constellation', role: 'Crowded islands trigger V13 Archipelago + V14 QUBO + Lowe Margin Gate; verified cuts run Spatial Cut Veto → Pass 1/2A → Pass 2B pure-P3 Constellation Rescue.', links: 'Witness Graph → QUBO Branch ∥ Cut Cascade → Metadata' },
+                    { step: 'p1-meta', edges: ['e-v50-qubo-meta', 'e-v50-cut-meta'], color: '#059669', title: '7. Lightweight Track Metadata Store (Zero Raw Frames)', role: 'Pass 1 finishes holding only compact boxes, candidate IDs, cut flags, and cannot-link sets — zero decoded 4K video frames retained in RAM.', links: 'Surgical Solvers → Metadata Store → Stitch Bridge' },
+                    { step: 'bridge', edges: ['e-v50-meta-bridge'], color: '#7c3aed', title: '8. Global Stitch Bridge (TrackletGraphStitcher)', role: 'Pairs fragmented tracklets across occlusions and cuts via bounded gap matching, bidirectional kinematics, cannot-link exclusions & Lowe margin into Canonical Global IDs.', links: 'Metadata Store → TrackletGraphStitcher → Canonical IDs' },
+                    { step: 'p2-render', edges: ['e-v50-bridge-pass2', 'e-v50-source-pass2', 'e-v50-online-bypass'], color: '#d97706', title: '9. Pass 2/2: Zero-YOLO Clean Decode & ROI-Slice HFDR', role: 'Re-opens clean source with zero YOLO inference, applies stitched Canonical IDs, runs INTER_NEAREST Adaptive Intelligence + ROI-Slice HFDR, and paints crisp overlays.', links: 'Clean Source + Canonical IDs → Adaptive HFDR → Output FIFO' },
+                    { step: 'p2-encode', edges: ['e-v50-render-writer', 'e-v50-audio-bypass'], color: '#e11d48', title: '10. Zero-Copy NVENC, Audio Bypass & Auto Version Tagging', role: 'Pipes memoryview(bgr24) into single-pass hevc_nvenc + bypassed source audio and stamps MP4 container metadata & .stats/.telemetry JSON with v5.0 provenance.', links: 'Output FIFO + Audio Bypass → Tagged Production Video' },
+                    { step: 'p2-cloud', edges: ['e-v50-out-post'], color: '#059669', title: '11. Concurrent Drive Upload ∥ 3-Epoch Observatory Sync', role: 'Runs resumable Drive PUT uploads in parallel with adaptive multi-thread libvmaf & ffprobe tag verification, publishing cleanly to the 3-epoch dashboard.', links: 'Tagged Video → Drive Upload ∥ 3-Epoch Observatory' }
+                ]
+            }
+        };
+
+        let currentArchVer = 'v5.0';
+        const archSvgCache = {};
+        let archFlowDashesOn = true;
+        let archSpotlightOn = true;
+        let archGuideOpen = false;
+        let archScale = 1;
+        let archPanX = 0;
+        let archPanY = 0;
+        let archIsDragging = false;
+        let archDragStartX = 0;
+        let archDragStartY = 0;
+        let archTouchPinchDist = 0;
+        let archTouchStartScale = 1;
+        let archTouchMidX = 0;
+        let archTouchMidY = 0;
+
+        // Real Video Flow Simulation State
+        let flowPlaying = false;
+        let flowStepIdx = 0;
+        let flowSpeed = 1;
+        let flowTimer = null;
+        let flowRafId = null;
+
+        const archModal = document.getElementById('arch-modal');
+        const archStage = document.getElementById('arch-stage');
+        const archCanvasLayer = document.getElementById('arch-canvas-layer');
+        const archGuidePanel = document.getElementById('arch-guide-panel');
+        const archInspector = document.getElementById('arch-inspector');
+        const archZoomLabel = document.getElementById('archZoomLabel');
+        const archPlayBtn = document.getElementById('archPlayBtn');
+        const archStepCounter = document.getElementById('archStepCounter');
+        const archFlowProgress = document.getElementById('arch-flow-progress-fill');
+
+        function getActiveSvgDims() {
+            const meta = ARCH_MAPS[currentArchVer] || ARCH_MAPS['v5.0'];
+            return { w: meta.vbW, h: meta.vbH };
+        }
+
+        function applyArchTransform() {
+            if (!archCanvasLayer) return;
+            const { w, h } = getActiveSvgDims();
+            const targetW = Math.max(120, Math.round(w * archScale));
+            const targetH = Math.max(60, Math.round(h * archScale));
+            const svg = archCanvasLayer.querySelector('svg');
+            const img = !svg ? archCanvasLayer.querySelector('img') : null;
+            const targetEl = svg || img;
+            if (targetEl) {
+                targetEl.style.width = `${targetW}px`;
+                targetEl.style.height = `${targetH}px`;
+            }
+            archCanvasLayer.style.width = `${targetW}px`;
+            archCanvasLayer.style.height = `${targetH}px`;
+            // Integer translate only (no CSS transform: scale) so Chromium rasterizes the vector SVG at true HiDPI resolution at every zoom level!
+            archCanvasLayer.style.transform = `translate(${Math.round(archPanX)}px, ${Math.round(archPanY)}px)`;
+            if (archZoomLabel) archZoomLabel.textContent = `${Math.round(archScale * 100)}%`;
+        }
+
+        function fitArchView() {
+            if (!archStage) return;
+            const { w, h } = getActiveSvgDims();
+            const rect = archStage.getBoundingClientRect();
+            const isFs = Boolean(document.fullscreenElement);
+            const pad = isFs ? 10 : 18;
+            const availW = Math.max(200, rect.width - pad * 2);
+            const availH = Math.max(160, rect.height - pad * 2);
+            const fit = Math.min(availW / w, availH / h);
+            archScale = Math.max(0.2, Math.min(3.5, fit));
+            archPanX = (rect.width - w * archScale) / 2;
+            archPanY = (rect.height - h * archScale) / 2;
+            applyArchTransform();
+        }
+
+        function zoomArchAt(factor, clientX, clientY) {
+            if (!archStage) return;
+            const rect = archStage.getBoundingClientRect();
+            const cx = (typeof clientX === 'number') ? (clientX - rect.left) : rect.width / 2;
+            const cy = (typeof clientY === 'number') ? (clientY - rect.top) : rect.height / 2;
+            const nextScale = Math.max(0.2, Math.min(3.5, archScale * factor));
+            const ratio = nextScale / archScale;
+            archPanX = cx - (cx - archPanX) * ratio;
+            archPanY = cy - (cy - archPanY) * ratio;
+            archScale = nextScale;
+            applyArchTransform();
+        }
+
+        function zoomArchBy(factor) { zoomArchAt(factor); }
+
+        function setArchInspector(title, role, links, stepLabel) {
+            if (!archInspector) return;
+            archInspector.innerHTML = '';
+            if (stepLabel) {
+                const badge = document.createElement('span');
+                badge.className = 'arch-step-badge';
+                badge.textContent = stepLabel;
+                archInspector.appendChild(badge);
+            }
+            const tEl = document.createElement('span');
+            tEl.className = 'arch-inspector-title';
+            tEl.textContent = title;
+            const rEl = document.createElement('span');
+            rEl.className = 'arch-inspector-role';
+            rEl.textContent = role;
+            archInspector.appendChild(tEl);
+            archInspector.appendChild(rEl);
+            if (links) {
+                const lEl = document.createElement('span');
+                lEl.className = 'arch-inspector-links';
+                lEl.textContent = links;
+                archInspector.appendChild(lEl);
+            }
+        }
+
+        function stopVideoFlowPlayback() {
+            flowPlaying = false;
+            if (flowTimer) { clearTimeout(flowTimer); flowTimer = null; }
+            if (flowRafId) { cancelAnimationFrame(flowRafId); flowRafId = null; }
+            if (archPlayBtn) archPlayBtn.textContent = '▶ Play Video Flow';
+        }
+
+        function clearFlowPackets() {
+            const svg = archCanvasLayer ? archCanvasLayer.querySelector('svg') : null;
+            if (!svg) return;
+            const layer = svg.querySelector('#arch-packet-layer');
+            if (layer) layer.innerHTML = '';
+        }
+
+        function animatePacketsAlongEdges(edgeIds, color, durationMs, onDone) {
+            if (flowRafId) { cancelAnimationFrame(flowRafId); flowRafId = null; }
+            const svg = archCanvasLayer ? archCanvasLayer.querySelector('svg') : null;
+            if (!svg || !edgeIds || edgeIds.length === 0) {
+                if (onDone) onDone();
+                return;
+            }
+            let layer = svg.querySelector('#arch-packet-layer');
+            if (!layer) {
+                layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                layer.setAttribute('id', 'arch-packet-layer');
+                layer.setAttribute('pointer-events', 'none');
+                svg.appendChild(layer);
+            }
+            layer.innerHTML = '';
+
+            const tracks = [];
+            edgeIds.forEach(eid => {
+                const pathEl = svg.querySelector(`#${eid}`);
+                if (!pathEl || typeof pathEl.getTotalLength !== 'function') return;
+                const totalLen = pathEl.getTotalLength();
+                if (!totalLen || totalLen < 2) return;
+
+                const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                halo.setAttribute('r', '14');
+                halo.setAttribute('fill', color || '#10b981');
+                halo.setAttribute('fill-opacity', '0.28');
+                layer.appendChild(halo);
+
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('r', '7');
+                dot.setAttribute('fill', color || '#10b981');
+                dot.setAttribute('stroke', '#ffffff');
+                dot.setAttribute('stroke-width', '2.5');
+                layer.appendChild(dot);
+
+                tracks.push({ pathEl, totalLen, halo, dot });
+            });
+
+            if (tracks.length === 0) {
+                if (onDone) onDone();
+                return;
+            }
+
+            const startTime = performance.now();
+            function tick(now) {
+                const t = Math.min(1, (now - startTime) / durationMs);
+                // Smooth ease-in-out cubic
+                const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                for (const tr of tracks) {
+                    const pt = tr.pathEl.getPointAtLength(eased * tr.totalLen);
+                    tr.halo.setAttribute('cx', pt.x.toFixed(1));
+                    tr.halo.setAttribute('cy', pt.y.toFixed(1));
+                    tr.dot.setAttribute('cx', pt.x.toFixed(1));
+                    tr.dot.setAttribute('cy', pt.y.toFixed(1));
+                }
+                if (t < 1) {
+                    flowRafId = requestAnimationFrame(tick);
+                } else {
+                    flowRafId = null;
+                    if (onDone) onDone();
+                }
+            }
+            flowRafId = requestAnimationFrame(tick);
+        }
+
+        function applyFlowStepVisuals(idx, animateTravel = true) {
+            const meta = ARCH_MAPS[currentArchVer];
+            if (!meta || !meta.flowSteps || meta.flowSteps.length === 0) return;
+            const steps = meta.flowSteps;
+            flowStepIdx = Math.max(0, Math.min(steps.length - 1, idx));
+            const cur = steps[flowStepIdx];
+
+            if (archStepCounter) archStepCounter.textContent = `${flowStepIdx + 1} / ${steps.length}`;
+            if (archFlowProgress) archFlowProgress.style.width = `${((flowStepIdx + 1) / steps.length) * 100}%`;
+
+            const svg = archCanvasLayer ? archCanvasLayer.querySelector('svg') : null;
+            if (svg) {
+                const visitedSteps = new Set(steps.slice(0, flowStepIdx).map(s => s.step));
+                const visitedEdges = new Set();
+                steps.slice(0, flowStepIdx).forEach(s => (s.edges || []).forEach(e => visitedEdges.add(e)));
+                const activeEdges = new Set(cur.edges || []);
+
+                svg.querySelectorAll('.arch-node').forEach(node => {
+                    const st = node.getAttribute('data-step');
+                    node.classList.toggle('is-active-step', st === cur.step);
+                    node.classList.toggle('is-visited', visitedSteps.has(st));
+                });
+
+                svg.querySelectorAll('path.flow-path').forEach(p => {
+                    const pid = p.getAttribute('id') || '';
+                    const isAct = activeEdges.has(pid);
+                    const isVis = visitedEdges.has(pid);
+                    p.classList.toggle('edge-active', isAct);
+                    p.classList.toggle('edge-visited', isVis);
+                });
+            }
+
+            // Highlight matching card in Overview Guide
+            if (archGuidePanel) {
+                archGuidePanel.querySelectorAll('.arch-guide-item').forEach((card, i) => {
+                    card.style.borderColor = (i === flowStepIdx) ? 'rgba(16, 185, 129, 0.7)' : '';
+                    card.style.background = (i === flowStepIdx) ? 'rgba(16, 185, 129, 0.12)' : '';
+                });
+            }
+
+            setArchInspector(cur.title, cur.role, cur.links, `STEP ${flowStepIdx + 1}/${steps.length}`);
+
+            if (archCanvasLayer) {
+                archCanvasLayer.classList.toggle('spotlight-mode', archSpotlightOn);
+            }
+
+            const travelMs = Math.round(920 / flowSpeed);
+            const holdMs = Math.round(1650 / flowSpeed);
+
+            if (animateTravel && cur.edges && cur.edges.length > 0) {
+                animatePacketsAlongEdges(cur.edges, cur.color, travelMs, () => {
+                    if (flowPlaying) {
+                        flowTimer = setTimeout(() => {
+                            const nextIdx = (flowStepIdx + 1) % steps.length;
+                            applyFlowStepVisuals(nextIdx, true);
+                        }, holdMs);
+                    }
+                });
+            } else {
+                clearFlowPackets();
+                if (flowPlaying) {
+                    flowTimer = setTimeout(() => {
+                        const nextIdx = (flowStepIdx + 1) % steps.length;
+                        applyFlowStepVisuals(nextIdx, true);
+                    }, holdMs);
+                }
+            }
+        }
+
+        function startVideoFlowPlayback(fromIndex) {
+            stopVideoFlowPlayback();
+            flowPlaying = true;
+            if (archPlayBtn) archPlayBtn.textContent = '⏸ Pause Flow';
+            if (!archSpotlightOn) toggleArchSpotlight(true);
+            const startIdx = (typeof fromIndex === 'number') ? fromIndex : flowStepIdx;
+            applyFlowStepVisuals(startIdx, true);
+        }
+
+        function toggleVideoFlowPlayback() {
+            if (flowPlaying) {
+                stopVideoFlowPlayback();
+            } else {
+                const steps = ARCH_MAPS[currentArchVer]?.flowSteps || [];
+                const nextStart = (flowStepIdx >= steps.length - 1) ? 0 : flowStepIdx;
+                startVideoFlowPlayback(nextStart);
+            }
+        }
+
+        function stepVideoFlow(delta) {
+            stopVideoFlowPlayback();
+            const steps = ARCH_MAPS[currentArchVer]?.flowSteps || [];
+            if (!steps.length) return;
+            const nextIdx = (flowStepIdx + delta + steps.length) % steps.length;
+            applyFlowStepVisuals(nextIdx, true);
+        }
+
+        function setFlowSpeed(val) {
+            flowSpeed = Math.max(0.4, Math.min(3, parseFloat(val) || 1));
+        }
+
+        function toggleArchSpotlight(forceVal) {
+            archSpotlightOn = (typeof forceVal === 'boolean') ? forceVal : !archSpotlightOn;
+            const btn = document.getElementById('archSpotlightToggle');
+            if (btn) {
+                btn.classList.toggle('active', archSpotlightOn);
+                btn.textContent = `Spotlight: ${archSpotlightOn ? 'ON' : 'OFF'}`;
+            }
+            if (archCanvasLayer) {
+                archCanvasLayer.classList.toggle('spotlight-mode', archSpotlightOn);
+            }
+        }
+
+        function toggleArchFlow() {
+            archFlowDashesOn = !archFlowDashesOn;
+            const btn = document.getElementById('archFlowToggle');
+            if (btn) {
+                btn.classList.toggle('active', archFlowDashesOn);
+                btn.textContent = `Dashes: ${archFlowDashesOn ? 'ON' : 'OFF'}`;
+            }
+            if (archCanvasLayer) {
+                archCanvasLayer.classList.toggle('flow-animated', archFlowDashesOn);
+            }
+        }
+
+        function toggleArchGuide() {
+            archGuideOpen = !archGuideOpen;
+            if (archGuidePanel) archGuidePanel.classList.toggle('open', archGuideOpen);
+            const btn = document.getElementById('archGuideToggle');
+            if (btn) btn.classList.toggle('active', archGuideOpen);
+            requestAnimationFrame(() => fitArchView());
+        }
+
+        function renderArchGuide(ver) {
+            const meta = ARCH_MAPS[ver];
+            if (!archGuidePanel || !meta) return;
+            archGuidePanel.innerHTML = `
+                <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                    <div>
+                        <div class="font-mono text-xs uppercase text-emerald-400">Step-by-Step Flow Guide</div>
+                        <div class="font-outfit font-bold text-white text-sm">${meta.title}</div>
+                    </div>
+                    <button type="button" class="arch-tool-btn" onclick="toggleArchGuide()" aria-label="Hide guide">Hide</button>
+                </div>
+            `;
+            meta.flowSteps.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'arch-guide-item';
+                card.innerHTML = `<h4></h4><p></p><div class="arch-guide-links"></div>`;
+                card.querySelector('h4').textContent = item.title;
+                card.querySelector('p').textContent = item.role;
+                card.querySelector('.arch-guide-links').textContent = item.links;
+                card.addEventListener('click', () => {
+                    stopVideoFlowPlayback();
+                    applyFlowStepVisuals(idx, true);
+                });
+                archGuidePanel.appendChild(card);
+            });
+        }
+
+        async function fetchArchSvgText(ver) {
+            const meta = ARCH_MAPS[ver];
+            if (!meta) throw new Error('Unknown architecture version');
+            // 1. Prefer inline JS bundle (works 100% on file://, http://, and GitHub Pages with ZERO CORS issues)
+            if (window.GLYPHMOTION_ARCH_SVGS && window.GLYPHMOTION_ARCH_SVGS[ver]) {
+                return window.GLYPHMOTION_ARCH_SVGS[ver];
+            }
+            if (archSvgCache[ver]) return archSvgCache[ver];
+            const res = await fetch(meta.file, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            archSvgCache[ver] = text;
+            return text;
+        }
+
+        function wireInteractiveSvg(svgEl, ver) {
+            const meta = ARCH_MAPS[ver];
+            if (!svgEl || !meta) return;
+            svgEl.setAttribute('width', String(meta.vbW));
+            svgEl.setAttribute('height', String(meta.vbH));
+
+            svgEl.querySelectorAll('path.flow-path, path[marker-end]').forEach(p => {
+                p.classList.add('flow-active');
+            });
+
+            svgEl.querySelectorAll('.arch-node').forEach(node => {
+                const stepKey = node.getAttribute('data-step');
+                const matchedIdx = meta.flowSteps.findIndex(s => s.step === stepKey);
+                node.addEventListener('mouseenter', () => {
+                    if (flowPlaying) return;
+                    setArchInspector(
+                        node.getAttribute('data-node-title') || 'Module',
+                        node.getAttribute('data-node-role') || '',
+                        node.getAttribute('data-node-links') || '',
+                        matchedIdx >= 0 ? `STEP ${matchedIdx + 1}/${meta.flowSteps.length}` : ''
+                    );
+                });
+                node.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    stopVideoFlowPlayback();
+                    if (matchedIdx >= 0) {
+                        applyFlowStepVisuals(matchedIdx, true);
+                    } else {
+                        setArchInspector(
+                            node.getAttribute('data-node-title') || 'Module',
+                            node.getAttribute('data-node-role') || '',
+                            node.getAttribute('data-node-links') || ''
+                        );
+                    }
+                });
+            });
+        }
+
+        async function switchArchVersion(ver, autoPlay = true) {
+            if (!ARCH_MAPS[ver]) return;
+            stopVideoFlowPlayback();
+            currentArchVer = ver;
+            flowStepIdx = 0;
+            const meta = ARCH_MAPS[ver];
+            const titleEl = document.getElementById('archModalTitle');
+            if (titleEl) titleEl.textContent = meta.title;
+            document.querySelectorAll('.arch-ver-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-ver') === ver);
+            });
+            renderArchGuide(ver);
+
+            if (!archCanvasLayer) return;
+            try {
+                const svgText = await fetchArchSvgText(ver);
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(svgText, 'image/svg+xml');
+                const svgEl = doc.documentElement;
+                if (!svgEl || svgEl.nodeName.toLowerCase() !== 'svg') {
+                    throw new Error('Invalid SVG document');
+                }
+                archCanvasLayer.innerHTML = '';
+                const imported = document.importNode(svgEl, true);
+                wireInteractiveSvg(imported, ver);
+                archCanvasLayer.appendChild(imported);
+            } catch (err) {
+                archCanvasLayer.innerHTML = `<img src="${meta.file}" alt="${meta.title}" style="width:${meta.vbW}px;height:${meta.vbH}px;display:block;border-radius:12px;user-select:none;" draggable="false" />`;
+            }
+
+            archCanvasLayer.classList.toggle('flow-animated', archFlowDashesOn);
+            archCanvasLayer.classList.toggle('spotlight-mode', archSpotlightOn);
+            requestAnimationFrame(() => {
+                fitArchView();
+                if (autoPlay) {
+                    startVideoFlowPlayback(0);
+                } else {
+                    applyFlowStepVisuals(0, false);
+                }
+            });
+        }
+
+        function updateFullscreenBtnUI() {
+            const btn = document.getElementById('archFullscreenBtn');
+            if (!btn) return;
+            const isFs = Boolean(document.fullscreenElement);
+            btn.classList.toggle('active', isFs);
+            btn.textContent = isFs ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
+        }
+
+        function toggleArchFullscreen() {
+            if (!archModal) return;
+            if (!document.fullscreenElement) {
+                const req = archModal.requestFullscreen || archModal.webkitRequestFullscreen;
+                if (typeof req === 'function') {
+                    Promise.resolve(req.call(archModal)).catch(() => {
+                        showDocToast('Browser blocked fullscreen — press F11 for fullscreen');
+                    });
+                }
+            } else {
+                const ex = document.exitFullscreen || document.webkitExitFullscreen;
+                if (typeof ex === 'function') {
+                    Promise.resolve(ex.call(document)).catch(() => {});
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            updateFullscreenBtnUI();
+            if (archModal && archModal.classList.contains('open')) {
+                requestAnimationFrame(() => fitArchView());
+            }
+        });
+
+        function openArchModal(ver, enterFullscreen = false) {
+            if (!archModal) return;
+            // Force native 1:1 display zoom inside the full-screen modal for razor-sharp HiDPI vector clarity
+            document.documentElement.style.zoom = '1';
+            archModal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            updateFullscreenBtnUI();
+            if (enterFullscreen && !document.fullscreenElement) {
+                const req = archModal.requestFullscreen || archModal.webkitRequestFullscreen;
+                if (typeof req === 'function') {
+                    Promise.resolve(req.call(archModal)).catch(() => {});
+                }
+            }
+            switchArchVersion(ver || 'v5.0', true);
+        }
+
+        function closeArchModal() {
+            stopVideoFlowPlayback();
+            if (document.fullscreenElement) {
+                const ex = document.exitFullscreen || document.webkitExitFullscreen;
+                if (typeof ex === 'function') {
+                    Promise.resolve(ex.call(document)).catch(() => {});
+                }
+            }
+            if (!archModal) return;
+            archModal.classList.remove('open');
+            document.body.style.overflow = '';
+            if (typeof window.applyDocPageScaling === 'function') {
+                window.applyDocPageScaling();
+            }
+        }
+
+        function triggerLocalDownload(blobOrUrl, filename, isObjectUrl) {
+            const a = document.createElement('a');
+            a.href = isObjectUrl ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            if (isObjectUrl) {
+                setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            }
+        }
+
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return btoa(bin);
+        }
+
+        async function downloadArchSVG(ver) {
+            const meta = ARCH_MAPS[ver];
+            if (!meta) return;
+            const filename = `${meta.downloadBase}.svg`;
+            try {
+                const svgText = await fetchArchSvgText(ver);
+                const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+                triggerLocalDownload(blob, filename, true);
+                showDocToast(`Downloaded ${filename}`);
+            } catch (err) {
+                triggerLocalDownload(meta.file, filename, false);
+                showDocToast(`Downloading ${filename}`);
+            }
+        }
+
+        async function downloadArchPNG(ver, scale = 2) {
+            const meta = ARCH_MAPS[ver];
+            if (!meta) return;
+            const safeScale = Math.max(1, Math.min(3, Number(scale) || 2));
+            const outW = meta.vbW * safeScale;
+            const outH = meta.vbH * safeScale;
+            const filename = `${meta.downloadBase}_${outW}x${outH}.png`;
+
+            try {
+                const svgText = await fetchArchSvgText(ver);
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(svgText, 'image/svg+xml');
+                const svgEl = doc.documentElement;
+                svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+                svgEl.setAttribute('width', String(outW));
+                svgEl.setAttribute('height', String(outH));
+                svgEl.setAttribute('viewBox', `0 0 ${meta.vbW} ${meta.vbH}`);
+                const serialized = new XMLSerializer().serializeToString(svgEl);
+                // Base64 Data URI is 100% same-origin clean on file://, http://, and GitHub Pages (never taints canvas)
+                const dataUri = `data:image/svg+xml;base64,${utf8ToBase64(serialized)}`;
+
+                await new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.onload = () => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = outW;
+                            canvas.height = outH;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, outW, outH);
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(img, 0, 0, outW, outH);
+                            if (typeof canvas.toBlob === 'function') {
+                                canvas.toBlob((pngBlob) => {
+                                    if (!pngBlob) {
+                                        const dataUrl = canvas.toDataURL('image/png');
+                                        triggerLocalDownload(dataUrl, filename, false);
+                                    } else {
+                                        triggerLocalDownload(pngBlob, filename, true);
+                                    }
+                                    showDocToast(`Exported bit-perfect PNG (${outW}×${outH})`);
+                                    resolve();
+                                }, 'image/png');
+                            } else {
+                                const dataUrl = canvas.toDataURL('image/png');
+                                triggerLocalDownload(dataUrl, filename, false);
+                                showDocToast(`Exported bit-perfect PNG (${outW}×${outH})`);
+                                resolve();
+                            }
+                        } catch (canvasErr) {
+                            reject(canvasErr);
+                        }
+                    };
+                    img.onerror = () => reject(new Error('SVG rasterization failed'));
+                    img.src = dataUri;
+                });
+            } catch (err) {
+                console.error('PNG export failed:', err);
+                showDocToast('PNG export failed — check arc_design/arch_svgs.js');
+            }
+        }
+
+        // Pan, Wheel-Zoom & Touch Pinch-Zoom inside #arch-stage
+        if (archStage) {
+            archStage.addEventListener('wheel', (e) => {
+                if (!archModal || !archModal.classList.contains('open')) return;
+                e.preventDefault();
+                const factor = e.deltaY < 0 ? 1.14 : 0.88;
+                zoomArchAt(factor, e.clientX, e.clientY);
+            }, { passive: false });
+
+            archStage.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                archIsDragging = true;
+                archDragStartX = e.clientX - archPanX;
+                archDragStartY = e.clientY - archPanY;
+                archStage.classList.add('dragging');
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!archIsDragging) return;
+                archPanX = e.clientX - archDragStartX;
+                archPanY = e.clientY - archDragStartY;
+                applyArchTransform();
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!archIsDragging) return;
+                archIsDragging = false;
+                archStage.classList.remove('dragging');
+            });
+
+            archStage.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    archIsDragging = true;
+                    archDragStartX = e.touches[0].clientX - archPanX;
+                    archDragStartY = e.touches[0].clientY - archPanY;
+                } else if (e.touches.length === 2) {
+                    archIsDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    archTouchPinchDist = Math.hypot(dx, dy) || 1;
+                    archTouchStartScale = archScale;
+                    archTouchMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                    archTouchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                }
+            }, { passive: true });
+
+            archStage.addEventListener('touchmove', (e) => {
+                if (!archModal || !archModal.classList.contains('open')) return;
+                if (e.touches.length === 1 && archIsDragging) {
+                    e.preventDefault();
+                    archPanX = e.touches[0].clientX - archDragStartX;
+                    archPanY = e.touches[0].clientY - archDragStartY;
+                    applyArchTransform();
+                } else if (e.touches.length === 2 && archTouchPinchDist > 0) {
+                    e.preventDefault();
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const desired = Math.max(0.2, Math.min(3.5, archTouchStartScale * (dist / archTouchPinchDist)));
+                    const factor = desired / archScale;
+                    zoomArchAt(factor, archTouchMidX, archTouchMidY);
+                }
+            }, { passive: false });
+
+            archStage.addEventListener('touchend', () => {
+                archIsDragging = false;
+                archTouchPinchDist = 0;
+            }, { passive: true });
+        }
+
+        // Keyboard Navigation for Full-Screen Architecture Modal
+        document.addEventListener('keydown', (e) => {
+            if (!archModal || !archModal.classList.contains('open')) return;
+            if (e.key === 'Escape') {
+                closeArchModal();
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                toggleVideoFlowPlayback();
+            } else if (e.key === 'f' || e.key === 'F') {
+                e.preventDefault();
+                toggleArchFullscreen();
+            } else if (e.key === '+' || e.key === '=') {
+                zoomArchBy(1.18);
+            } else if (e.key === '-' || e.key === '_') {
+                zoomArchBy(0.84);
+            } else if (e.key === '0') {
+                fitArchView();
+            } else if (e.key === 'ArrowRight') {
+                stepVideoFlow(1);
+            } else if (e.key === 'ArrowLeft') {
+                stepVideoFlow(-1);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (archModal && archModal.classList.contains('open')) {
+                fitArchView();
+            }
+        });
 
         // Comparison Table Filter Tabs
         document.querySelectorAll('[data-compare-filter]').forEach(btn => {
@@ -3842,36 +5631,8 @@
             });
         }
 
-        // Apple Liquid Glass Specular Pointer Sheen & Sliding Nav Pill
-        (function initLiquidGlassUI() {
-            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-
-            if (isFinePointer && !prefersReducedMotion) {
-                const trackPointer = (el, clientX, clientY) => {
-                    const rect = el.getBoundingClientRect();
-                    const z = parseFloat(document.documentElement.style.zoom) || 1;
-                    el.style.setProperty('--mx', `${(clientX - rect.left) / z}px`);
-                    el.style.setProperty('--my', `${(clientY - rect.top) / z}px`);
-                };
-
-                ['.hero-title', '#desktopNavRail'].forEach(sel => {
-                    const el = document.querySelector(sel);
-                    if (!el) return;
-                    let rafId = 0;
-                    el.addEventListener('pointermove', (e) => {
-                        const { clientX, clientY } = e;
-                        if (rafId) cancelAnimationFrame(rafId);
-                        rafId = requestAnimationFrame(() => trackPointer(el, clientX, clientY));
-                    }, { passive: true });
-                });
-
-                document.addEventListener('pointermove', (e) => {
-                    const card = e.target.closest('.doc-card, .stat-card');
-                    if (card) trackPointer(card, e.clientX, e.clientY);
-                }, { passive: true });
-            }
-
+        // Lightweight Sliding Nav Pill (Zero global pointermove repaints)
+        (function initNavSlidingPill() {
             const rail = document.getElementById('desktopNavRail');
             const pill = document.getElementById('navSlidingPill');
             if (rail && pill) {
@@ -3919,6 +5680,11 @@
             const MAX_ZOOM = 1.0;
 
             function applyScaling() {
+                // Keep native 1:1 display pixels whenever the Full-Screen Architecture Modal is open
+                if (archModal && archModal.classList.contains('open')) {
+                    document.documentElement.style.zoom = '1';
+                    return;
+                }
                 const viewportWidth = window.innerWidth;
                 if (viewportWidth <= 1024) {
                     document.documentElement.style.zoom = '1';
@@ -3927,6 +5693,7 @@
                 const zoomLevel = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, viewportWidth / REFERENCE_WIDTH));
                 document.documentElement.style.zoom = zoomLevel;
             }
+            window.applyDocPageScaling = applyScaling;
             applyScaling();
             let resizeTimeout;
             window.addEventListener('resize', () => {
