@@ -180,7 +180,7 @@ if _TELEGRAM_AVAILABLE:
 
 # Global variable for web server status and tracking data
 _current_processing_status: Union[str, None] = None
-_status_lock = threading.Lock()  # To protect _current_processing_status from race conditions
+_status_lock = threading.RLock()  # Re-entrant lock protects status + inline progress guard against same-thread self-deadlock
 _tracking_data: list = []  # List to hold processed video tracking data
 _tracking_data_lock = threading.RLock()  # Re-entrant lock to avoid deadlocks in nested save paths
 _uptime_data: dict = {}
@@ -1421,6 +1421,7 @@ def clear_all_sessions():
 
 
 _inline_progress_active = False
+_inline_guard_tls = threading.local()
 _status_update_counter = 0
 
 
@@ -1431,19 +1432,25 @@ def _clear_inline_progress_line():
         if not _inline_progress_active:
             return
         _inline_progress_active = False
-    try:
-        sys.stdout.write("\r\033[K")
-        sys.stdout.flush()
-    except Exception:
-        pass
+        try:
+            sys.stdout.write("\r\033[K")
+            sys.stdout.flush()
+        except Exception:
+            pass
 
 
 class _InlineProgressLogGuard(logging.Filter):
     """Ensures any log record breaks/clears an active in-place Progress line before printing."""
 
     def filter(self, record):
+        if getattr(_inline_guard_tls, "active", False):
+            return True
         if record.levelno >= logging.getLogger().getEffectiveLevel():
-            _clear_inline_progress_line()
+            _inline_guard_tls.active = True
+            try:
+                _clear_inline_progress_line()
+            finally:
+                _inline_guard_tls.active = False
         return True
 
 
@@ -1592,15 +1599,29 @@ def reset_status_after_delay(delay_seconds: int = 5):
         current_counter = _status_update_counter
     
     def delayed_reset():
-        global _current_processing_status, _status_update_counter
+        global _current_processing_status, _status_update_counter, _inline_progress_active
+        job_active = bool(_snapshot_active_processing_job().get("isActive"))
+        did_reset = False
+        had_inline = False
         with _status_lock:
-            # Only reset if the status hasn't been updated since we started the timer
-            if _status_update_counter == current_counter:
+            # Only reset if the status hasn't been updated since we started the timer and no job is running.
+            if (not job_active) and _status_update_counter == current_counter:
                 _current_processing_status = None
                 _status_update_counter += 1
-                logger.info("Global Status Reset to None.")
-            else:
-                logger.info("Global Status Reset cancelled: new status was set in the meantime.")
+                had_inline = bool(_inline_progress_active)
+                _inline_progress_active = False
+                if had_inline:
+                    try:
+                        sys.stdout.write("\r\033[K")
+                        sys.stdout.flush()
+                    except Exception:
+                        pass
+                did_reset = True
+
+        if did_reset:
+            logger.info("Global Status Reset to None.")
+        else:
+            logger.info("Global Status Reset cancelled: new status was set in the meantime.")
 
     timer = threading.Timer(delay_seconds, delayed_reset)
     timer.daemon = True
