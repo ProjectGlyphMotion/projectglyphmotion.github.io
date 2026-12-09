@@ -2573,13 +2573,20 @@ def _ffmpeg_subprocess_env() -> dict:
     return env
 
 
-async def ensure_h264_codec(video_path: str, progress_message_obj=None) -> tuple[bool, str]:
+async def ensure_h264_codec(
+    video_path: str,
+    progress_message_obj=None,
+    preserve_original: bool = False,
+) -> tuple[bool, str]:
     """
     Checks if the video uses a codec/pixel format compatible with OpenCV (8-bit H.264).
     If it's AV1, VP9, 10-bit HDR, or other incompatible format (e.g., 4K YouTube streams),
     transcodes to 8-bit yuv420p H.264 using zero-copy CUDA NVDEC->NVENC first (high-quality
     VBR CQ 16, preset p2, no faststart double-write), falling back to hybrid CUDA->NVENC
     and multi-threaded CPU libx264 (-threads 0), while streaming real-time progress.
+    When preserve_original=True, writes the OpenCV-safe working file to a sibling
+    `.h264_work.mp4` path so the untouched source file remains intact for accurate
+    original-vs-processed benchmarking (size, bitrate, codec, resolution, VMAF).
     Returns (success, final_video_path).
     """
     INCOMPATIBLE_CODECS = {'av1', 'av01', 'vp9', 'vp09', 'vp8', 'hevc', 'h265'}
@@ -2641,7 +2648,7 @@ async def ensure_h264_codec(video_path: str, progress_message_obj=None) -> tuple
             await progress_message_obj.edit_text(start_msg)
         set_processing_status(start_msg)
 
-        temp_path = video_path + '.transcode_tmp.mp4'
+        temp_path = video_path + ('.h264_work.part.mp4' if preserve_original else '.transcode_tmp.mp4')
 
         # 1. Zero-copy CUDA decode + NVENC encode (8-bit yuv420p/nv12 sources: no CPU decode/PCIe copy)
         # 2. Hybrid CUDA NVDEC decode + 8-bit yuv420p NVENC encode (handles 10-bit/HDR/non-420 formats)
@@ -2776,18 +2783,22 @@ async def ensure_h264_codec(video_path: str, progress_message_obj=None) -> tuple
                             await progress_message_obj.edit_text(done_txt)
                         except Exception:
                             pass
-                    target_mp4 = os.path.splitext(video_path)[0] + '.mp4'
+                    stem_no_ext = os.path.splitext(video_path)[0]
+                    target_mp4 = f"{stem_no_ext}.h264_work.mp4" if preserve_original else f"{stem_no_ext}.mp4"
                     try:
                         os.replace(temp_path, target_mp4)
-                        if os.path.abspath(target_mp4) != os.path.abspath(video_path) and os.path.exists(video_path):
+                        if (not preserve_original) and os.path.abspath(target_mp4) != os.path.abspath(video_path) and os.path.exists(video_path):
                             try:
                                 os.remove(video_path)
                             except OSError:
                                 pass
                     except OSError as e:
-                        logger.error(f"Could not replace original file after transcode: {e}")
+                        logger.error(f"Could not place H.264 working file after transcode: {e}")
                         return False, video_path
-                    logger.info(f"Transcode to H.264 successful using {encoder}. File updated: {target_mp4}")
+                    logger.info(
+                        f"Transcode to H.264 successful using {encoder}. "
+                        f"Working file: {target_mp4} (preserve_original={preserve_original})"
+                    )
                     return True, target_mp4
                 else:
                     err_msg = stderr_bytes.decode('utf-8', errors='ignore').strip()
@@ -3528,9 +3539,30 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
         reset_status_after_delay()  # Reset status after failure
         return False
 
-    # Codec Compatibility Check (must run before frame count and tracking)
-    # OpenCV cannot decode AV1 or VP9. Transcode to H.264 if needed.
-    codec_ok, local_input_path = await ensure_h264_codec(local_input_path, progress_message_obj)
+    # Preserve the untouched original file for accurate benchmark probing (true size/bitrate/codec/res/VMAF),
+    # while transcoding only a separate working copy to H.264 if OpenCV cannot decode AV1/VP9/10-bit directly.
+    original_source_path = local_input_path
+    input_filename = os.path.basename(original_source_path)
+    output_filename = f"{os.path.splitext(input_filename)[0]}.mp4"
+    local_output_path = os.path.join(OUTPUT_SUBDIRECTORY, output_filename)
+
+    codec_ok, processing_input_path = await ensure_h264_codec(
+        original_source_path, progress_message_obj, preserve_original=True
+    )
+    transcoded_work_path = (
+        processing_input_path
+        if os.path.abspath(processing_input_path) != os.path.abspath(original_source_path)
+        else None
+    )
+
+    def _cleanup_work_transcode() -> None:
+        if transcoded_work_path and os.path.exists(transcoded_work_path):
+            try:
+                os.remove(transcoded_work_path)
+                logger.info(f"Cleaned up temporary H.264 working file: {transcoded_work_path}")
+            except OSError as work_cleanup_err:
+                logger.warning(f"Could not remove temporary H.264 working file '{transcoded_work_path}': {work_cleanup_err}")
+
     if not codec_ok:
         message = "Video codec is not supported and transcoding failed. Please try a different video or format."
         logger.error(message)
@@ -3538,15 +3570,13 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
             await progress_message_obj.edit_text(message)
         set_processing_status(message)
         reset_status_after_delay()
-        if os.path.exists(local_input_path):
+        _cleanup_work_transcode()
+        if os.path.exists(original_source_path):
             try:
-                os.remove(local_input_path)
+                os.remove(original_source_path)
             except OSError:
                 pass
         return False
-    input_filename = os.path.basename(local_input_path)
-    output_filename = f"{os.path.splitext(input_filename)[0]}.mp4"
-    local_output_path = os.path.join(OUTPUT_SUBDIRECTORY, output_filename)
 
     # Frame Restriction Check
     if FRAME_RESTRICTION_ENABLED:
@@ -3554,7 +3584,7 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
             await progress_message_obj.edit_text("Checking video frame count...")
             set_processing_status("Checking video frame count...")
 
-        frame_count = await get_video_frame_count(local_input_path)
+        frame_count = await get_video_frame_count(processing_input_path)
         if frame_count is None:
             message = "Could not determine video frame count within timeout. This video may be too large or problematic for processing."
             logger.warning(message)
@@ -3562,12 +3592,13 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
                 await progress_message_obj.edit_text(message)
             set_processing_status(message)
             reset_status_after_delay()
-            if os.path.exists(local_input_path):
+            _cleanup_work_transcode()
+            if os.path.exists(original_source_path):
                 try:
-                    os.remove(local_input_path)
-                    logger.info(f"Cleaned up problematic video file: {local_input_path}")
+                    os.remove(original_source_path)
+                    logger.info(f"Cleaned up problematic video file: {original_source_path}")
                 except OSError as e:
-                    logger.warning(f"Error deleting problematic video file '{local_input_path}': {e}")
+                    logger.warning(f"Error deleting problematic video file '{original_source_path}': {e}")
             return False  # Stop processing due to ffprobe failure/timeout
         elif frame_count > FRAME_RESTRICTION_VALUE:
             message = f"Video rejected: The video has {frame_count} frames, which exceeds the limit of {FRAME_RESTRICTION_VALUE} frames. Please try a shorter video."
@@ -3576,12 +3607,13 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
                 await progress_message_obj.edit_text(message)
             set_processing_status(message)
             reset_status_after_delay()
-            if os.path.exists(local_input_path):
+            _cleanup_work_transcode()
+            if os.path.exists(original_source_path):
                 try:
-                    os.remove(local_input_path)
-                    logger.info(f"Cleaned up rejected video file: {local_input_path}")
+                    os.remove(original_source_path)
+                    logger.info(f"Cleaned up rejected video file: {original_source_path}")
                 except OSError as e:
-                    logger.warning(f"Error deleting rejected video file '{local_input_path}': {e}")
+                    logger.warning(f"Error deleting rejected video file '{original_source_path}': {e}")
             return False
         else:
             message = f"Video has {frame_count} frames (within limit of {FRAME_RESTRICTION_VALUE}). Proceeding with processing."
@@ -3593,15 +3625,16 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
         await progress_message_obj.edit_text("Video downloaded/saved. Starting object tracking...")
         set_processing_status("Video downloaded/saved. Starting object tracking...")
     
-    # Pass the correctly determined local_input_path for processing, along with ROI params, classes, and confidence
+    # Pass the OpenCV-compatible working file for tracking, while keeping original_source_path untouched
     tracking_success = await run_tracking_script_and_stream_output(
-        local_input_path, local_output_path, progress_message_obj, telegram_context,
+        processing_input_path, local_output_path, progress_message_obj, telegram_context,
         roi_params=roi_params,
         allowed_classes=allowed_classes,
         confidence_threshold=confidence_threshold
     )
 
     if not tracking_success:
+        _cleanup_work_transcode()
         cancel_snapshot = _snapshot_active_processing_job()
         if cancel_snapshot.get("cancelRequested"):
             set_processing_status("⛔ Processing cancelled. Server is ready for the next video.")
@@ -3715,7 +3748,7 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
 
                         stats_path = f"{local_output_path}.stats.json"
                         benchmark_result = await run_production_benchmark(
-                            original_video_path=local_input_path,
+                            original_video_path=original_source_path,
                             processed_video_path=local_output_path,
                             video_title=video_title_for_gh,
                             google_drive_url=drive_download_url or "",
@@ -3726,13 +3759,12 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
                         )
 
                         vmaf_value = benchmark_result.get("vmaf", benchmark_result.get("VMAF", "")) if isinstance(benchmark_result, dict) else ""
-                        mota_value = benchmark_result.get("MOTA_Score", benchmark_result.get("mota_score", "")) if isinstance(benchmark_result, dict) else ""
                         try:
                             update_recon_index_scores(
                                 project_root=BASE_DIR,
-                                video_filename=os.path.basename(local_input_path),
+                                video_filename=os.path.basename(original_source_path),
                                 vmaf_score=vmaf_value,
-                                mota_score=mota_value,
+                                mota_score="",
                                 stage="post_process",
                             )
                         except Exception as recon_score_error:
@@ -3763,6 +3795,7 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
                         )
                         reset_status_after_delay(8)
                     finally:
+                        _cleanup_work_transcode()
                         with _benchmark_lock:
                             _benchmark_in_progress = False
                         _clear_active_benchmark_task(asyncio.current_task())
@@ -3827,6 +3860,7 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
                 logger.info(f"Added tracking entry for video '{video_title_for_gh}' from IP {client_ip}")
 
             if not is_benchmarking_enabled():
+                _cleanup_work_transcode()
                 reset_status_after_delay()  # Reset status after success only when benchmark mode is off
 
             if on_publish_complete:
@@ -3841,6 +3875,7 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
                     logger.warning(f"Failed post-publish callback: {publish_callback_error}")
             return True
         else:
+            _cleanup_work_transcode()
             if progress_message_obj:
                 await progress_message_obj.edit_text("⚠️ Object tracking complete, but GitHub Pages update failed. Check bot logs.")
             set_processing_status("⚠️ Object tracking complete, but GitHub Pages update failed.")
@@ -3848,6 +3883,7 @@ async def process_video_unified(video_source: Union[str, MultipartField], is_fil
             reset_status_after_delay()  # Reset status after failure
             return False
     else:
+        _cleanup_work_transcode()
         if progress_message_obj:
             await progress_message_obj.edit_text(f"🎉 Object tracking complete! Output saved locally: {local_output_path}")
         set_processing_status(f"🎉 Object tracking complete! Output saved locally: {local_output_path}")
@@ -5087,19 +5123,21 @@ def _latest_video_message() -> str:
     benchmark_lines = "\n• <b>Latest benchmark:</b> <code>not found yet</code>"
     if isinstance(benchmark_record, dict):
         vmaf = _first_present_number(benchmark_record, ["vmaf", "VMAF"])
-        mota = _first_present_number(benchmark_record, ["MOTA_Score", "mota_score", "MOTA", "mota"])
         ssim = _first_present_number(benchmark_record, ["ssim", "SSIM"])
         psnr = _first_present_number(benchmark_record, ["psnr", "PSNR"])
-        pipeline_fps = _first_present_number(benchmark_record, ["Avg_Pipeline_FPS", "avg_fps"])
-        latency_ms = _first_present_number(benchmark_record, ["Avg_Latency_ms", "avg_latency_ms"])
+        pipeline_fps = _first_present_number(benchmark_record, ["avg_fps", "Avg_Pipeline_FPS"])
+        latency_ms = _first_present_number(benchmark_record, ["avg_inference_latency_ms", "avg_latency_ms", "Avg_Latency_ms"])
+        comp_ratio = _first_present_number(benchmark_record, ["compression_ratio", "Compression_Ratio"])
+        peak_vram = _first_present_number(benchmark_record, ["peak_vram_mb", "Peak_VRAM_MB"])
         benchmark_lines = (
             "\n• <b>Latest benchmark:</b>"
             f"\n  - VMAF: <code>{_format_metric_value(vmaf, 3)}</code>"
-            f"\n  - MOTA: <code>{_format_metric_value(mota, 3)}</code>"
             f"\n  - SSIM: <code>{_format_metric_value(ssim, 4)}</code>"
-            f"\n  - PSNR: <code>{_format_metric_value(psnr, 3)}</code>"
-            f"\n  - Avg Pipeline FPS: <code>{_format_metric_value(pipeline_fps, 3)}</code>"
-            f"\n  - Avg Latency (ms): <code>{_format_metric_value(latency_ms, 3)}</code>"
+            f"\n  - PSNR: <code>{_format_metric_value(psnr, 3)} dB</code>"
+            f"\n  - Avg Pipeline FPS: <code>{_format_metric_value(pipeline_fps, 2)}</code>"
+            f"\n  - Inference Latency: <code>{_format_metric_value(latency_ms, 2)} ms</code>"
+            f"\n  - Compression Ratio: <code>{_format_metric_value(comp_ratio, 3)}x</code>"
+            f"\n  - Peak GPU VRAM: <code>{_format_metric_value(peak_vram, 1)} MB</code>"
         )
 
     return (
@@ -5154,25 +5192,25 @@ def _benchmark_message() -> str:
         except Exception:
             return None
 
-    vmaf = _agg_avg("VMAF") or _agg_avg("vmaf")
-    mota = _agg_avg("MOTA_Score") or _agg_avg("mota_score")
-    ssim = _agg_avg("SSIM") or _agg_avg("ssim")
-    psnr = _agg_avg("PSNR") or _agg_avg("psnr")
-    map50 = _agg_avg("mAP@0.5") or _agg_avg("mAP@50")
-    avg_jitter = _agg_avg("Latency_Jitter_ms")
-    avg_pipeline_fps = _agg_avg("Avg_Pipeline_FPS")
+    vmaf = _agg_avg("vmaf") or _agg_avg("VMAF")
+    ssim = _agg_avg("ssim") or _agg_avg("SSIM")
+    psnr = _agg_avg("psnr") or _agg_avg("PSNR")
+    avg_jitter = _agg_avg("latency_jitter_ms") or _agg_avg("Latency_Jitter_ms")
+    avg_pipeline_fps = _agg_avg("avg_fps") or _agg_avg("Avg_Pipeline_FPS")
+    avg_inf_ms = _agg_avg("avg_inference_latency_ms") or _agg_avg("avg_latency_ms")
+    avg_comp = _agg_avg("compression_ratio") or _agg_avg("Compression_Ratio")
 
     return (
         "📊 <b>Overall Benchmark (Dashboard Aggregate)</b>\n"
         f"• <b>Generated:</b> <code>{html.escape(generated_at)}</code>\n"
         f"• <b>Records:</b> <code>{record_count}</code>\n"
         f"• <b>VMAF avg:</b> <code>{_format_metric_value(vmaf, 3)}</code>\n"
-        f"• <b>MOTA avg:</b> <code>{_format_metric_value(mota, 3)}</code>\n"
         f"• <b>SSIM avg:</b> <code>{_format_metric_value(ssim, 4)}</code>\n"
-        f"• <b>PSNR avg:</b> <code>{_format_metric_value(psnr, 3)}</code>\n"
-        f"• <b>mAP@50 avg:</b> <code>{_format_metric_value(map50, 4)}</code>\n"
-        f"• <b>Avg Latency Jitter (ms):</b> <code>{_format_metric_value(avg_jitter, 3)}</code>\n"
-        f"• <b>Avg Pipeline FPS:</b> <code>{_format_metric_value(avg_pipeline_fps, 3)}</code>"
+        f"• <b>PSNR avg:</b> <code>{_format_metric_value(psnr, 3)} dB</code>\n"
+        f"• <b>Avg Pipeline FPS:</b> <code>{_format_metric_value(avg_pipeline_fps, 2)}</code>\n"
+        f"• <b>Avg Inference Latency:</b> <code>{_format_metric_value(avg_inf_ms, 2)} ms</code>\n"
+        f"• <b>Avg Latency Jitter:</b> <code>{_format_metric_value(avg_jitter, 2)} ms</code>\n"
+        f"• <b>Avg Compression Ratio:</b> <code>{_format_metric_value(avg_comp, 3)}x</code>"
     )
 
 

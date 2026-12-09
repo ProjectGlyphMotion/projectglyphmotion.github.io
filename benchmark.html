@@ -129,6 +129,10 @@
         .stat-card {
             position: relative;
             overflow: visible;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 7.4rem;
             background:
                 radial-gradient(200px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.085), transparent 68%),
                 linear-gradient(180deg, rgba(28, 28, 36, 0.58) 0%, rgba(13, 13, 19, 0.72) 100%);
@@ -140,9 +144,204 @@
                 inset 0 0 0 1px rgba(255, 255, 255, 0.085),
                 inset 0 1px 0 rgba(255, 255, 255, 0.16);
             border-radius: 1.15rem;
-            padding: 1.35rem 1rem;
+            padding: 1.15rem 0.75rem;
             text-align: center;
+            cursor: help;
             transition: transform 0.36s var(--ease-hover), box-shadow 0.36s var(--ease-hover);
+        }
+
+        .stat-sub-line {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            line-height: 1.3;
+            color: #71717a;
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #summarySection {
+            margin-bottom: 2.25rem;
+        }
+
+        #v5SummarySection {
+            margin-top: 0.5rem;
+            margin-bottom: 3.75rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .drive-open-pill {
+            background: rgba(245, 158, 11, 0.14);
+            box-shadow:
+                0 6px 18px -10px rgba(0, 0, 0, 0.6),
+                inset 0 0 0 1px rgba(245, 158, 11, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        .records-pagination-dock {
+            margin-top: 0.9rem;
+            padding: 0.78rem 1.05rem;
+            border-radius: 0.95rem;
+            background: linear-gradient(180deg, rgba(18, 18, 26, 0.95) 0%, rgba(11, 11, 16, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.085);
+            box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+
+        .records-pagination-dock.hidden {
+            display: none !important;
+        }
+
+        .pagination-meta-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            min-width: 14rem;
+            flex: 1 1 18rem;
+        }
+
+        .pagination-meta-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: #d4d4d8;
+        }
+
+        .pagination-count-strong {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .pagination-mode-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            padding: 0.16rem 0.55rem;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            color: #6ee7b7;
+            font-size: 0.64rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .pagination-mode-dot {
+            width: 0.36rem;
+            height: 0.36rem;
+            border-radius: 9999px;
+            background: #34d399;
+        }
+
+        .pagination-progress-track {
+            width: 100%;
+            max-width: 24rem;
+            height: 0.34rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.07);
+            overflow: hidden;
+        }
+
+        .pagination-progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #f59e0b 0%, #34d399 100%);
+            transition: width 0.28s var(--ease-hover);
+        }
+
+        .pagination-actions-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .pagination-btn-primary {
+            background: rgba(245, 158, 11, 0.16) !important;
+            color: #fde68a !important;
+            box-shadow:
+                0 8px 20px -10px rgba(245, 158, 11, 0.45),
+                inset 0 0 0 1px rgba(245, 158, 11, 0.44),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+        }
+
+        .pagination-btn-primary:hover {
+            background: rgba(245, 158, 11, 0.26) !important;
+            color: #fffbeb !important;
+        }
+
+        .pagination-btn-badge {
+            padding: 0.1rem 0.42rem;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.66rem;
+            color: #d4d4d8;
+        }
+
+        #summaryCards,
+        #v5SummaryCards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            #summaryCards,
+            #v5SummaryCards {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 1200px) {
+            #summaryCards,
+            #v5SummaryCards {
+                grid-template-columns: repeat(8, minmax(0, 1fr));
+            }
+        }
+
+        .tile-hover-tooltip {
+            position: fixed;
+            z-index: 99999;
+            width: min(19rem, calc(100vw - 24px));
+            padding: 0.78rem 0.92rem;
+            border-radius: 0.9rem;
+            background: rgba(10, 10, 16, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.95);
+            text-align: left;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.76rem;
+            line-height: 1.48;
+            color: #d4d4d8;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+        }
+
+        .tile-hover-tooltip.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tile-hover-tooltip.accent-emerald {
+            border-color: rgba(16, 185, 129, 0.42);
+        }
+
+        .tile-hover-tooltip.accent-amber {
+            border-color: rgba(245, 158, 11, 0.42);
         }
 
         .stat-card.stat-card-skeleton {
@@ -187,6 +386,23 @@
             transform: translateY(-2px);
         }
 
+        .stat-card.stat-card-v5 {
+            background:
+                radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(16, 185, 129, 0.11), transparent 70%),
+                linear-gradient(180deg, rgba(16, 36, 30, 0.54) 0%, rgba(11, 15, 20, 0.78) 100%);
+            box-shadow:
+                0 14px 32px -16px rgba(0, 0, 0, 0.8),
+                inset 0 0 0 1px rgba(16, 185, 129, 0.22),
+                inset 0 1px 0 rgba(167, 243, 208, 0.14);
+        }
+
+        .stat-card.stat-card-v5:hover {
+            box-shadow:
+                0 18px 36px -16px rgba(16, 185, 129, 0.28),
+                inset 0 0 0 1px rgba(52, 211, 153, 0.42),
+                inset 0 1px 0 rgba(167, 243, 208, 0.2);
+        }
+
         .stat-value {
             font-family: 'Outfit', sans-serif;
             font-size: 2.5rem;
@@ -218,9 +434,33 @@
             background: rgba(0, 0, 0, 0.30);
             border: 1px solid rgba(255, 255, 255, 0.10);
             border-radius: .85rem;
-            padding: .75rem;
-            height: 300px;
+            padding: .85rem;
+            min-height: 345px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
             position: relative;
+        }
+
+        .chart-canvas-wrap {
+            position: relative;
+            height: 270px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .chart-tile-caption {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.74rem;
+            line-height: 1.42;
+            color: #a1a1aa;
+            padding-top: 0.48rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .chart-tile-caption strong {
+            color: #e4e4e7;
+            font-weight: 600;
         }
 
         .diagnostic-block {
@@ -875,8 +1115,12 @@
             }
 
             .chart-box {
-                height: 230px;
-                padding: 0.55rem;
+                min-height: 280px;
+                padding: 0.65rem;
+            }
+
+            .chart-canvas-wrap {
+                height: 215px;
             }
 
             .data-table {
@@ -1975,10 +2219,24 @@
             transform: translateY(-2px);
             box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(245, 158, 11, 0.34) !important;
         }
+        .stat-card.stat-card-v5 {
+            background: rgba(12, 26, 22, 0.95) !important;
+            box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(16, 185, 129, 0.24) !important;
+        }
+        .stat-card.stat-card-v5:hover {
+            box-shadow: 0 10px 22px -10px rgba(16, 185, 129, 0.26), inset 0 0 0 1px rgba(52, 211, 153, 0.44) !important;
+        }
         .chart-box {
             background: rgba(15, 15, 22, 0.96) !important;
             box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+            height: auto !important;
+            min-height: 345px;
+            overflow: visible !important;
             transition: none !important;
+        }
+        .chart-box.xl\:col-span-2 {
+            height: auto !important;
+            min-height: 365px;
         }
         .chart-box:hover {
             transform: none !important;
@@ -2279,8 +2537,21 @@
             </div>
         </section>
 
-        <!-- HERO STATS -->
-        <section id="summaryCards" class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4 mb-16"></section>
+        <!-- HERO STATS: CORE PIPELINE QUALITY, SPEED & HARDWARE -->
+        <section id="summarySection" class="mb-10 section-marker">
+            <section id="summaryCards" class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4"></section>
+        </section>
+
+        <!-- V5.0 HERO STATS: IDENTITY CONTINUITY & SURGICAL CORE -->
+        <section id="v5SummarySection" class="mb-16 section-marker">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="ver-badge ver-badge-v50">GlyphMotion v5.0 Surgical &amp; ID Continuity</span>
+                    <span class="text-xs text-zinc-500 font-mono">Hover any tile for full definition</span>
+                </div>
+            </div>
+            <div id="v5SummaryCards" class="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-8 gap-4"></div>
+        </section>
 
         <!-- CHARTS -->
         <section id="chartsSection" class="mb-16 section-marker">
@@ -2300,24 +2571,58 @@
                     <h2 class="font-outfit text-3xl md:text-4xl font-bold text-white mb-4">Quality + Pipeline Trends
                     </h2>
                     <p class="text-zinc-400 max-w-2xl mx-auto font-outfit">VMAF, SSIM, PSNR quality scores, pipeline
-                        FPS, MOTA tracking quality, adaptive mode distribution, and file size comparisons across the
-                        selected epoch.</p>
+                        FPS, inference latency, paired input/output size &amp; bitrate, and v5.0 surgical tracking telemetry across the
+                        selected epoch. Every chart tile below explains both axes and how to read it.</p>
                 </header>
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                    <div class="chart-box"><canvas id="qualityChart"></canvas></div>
-                    <div class="chart-box"><canvas id="speedChart"></canvas></div>
-                    <div class="chart-box"><canvas id="motaVmafChart"></canvas></div>
-                    <div class="chart-box"><canvas id="qualityRadarChart"></canvas></div>
-                    <div class="chart-box"><canvas id="trackingHealthChart"></canvas></div>
-                    <div class="chart-box"><canvas id="latencySpreadChart"></canvas></div>
-                    <div class="chart-box"><canvas id="modeChart"></canvas></div>
-                    <div class="chart-box"><canvas id="sizeChart"></canvas></div>
-                    <div class="chart-box"><canvas id="resourceStressChart"></canvas></div>
-                    <div class="chart-box"><canvas id="compressionEfficiencyChart"></canvas></div>
-                    <div class="chart-box"><canvas id="hfdrBehaviorChart"></canvas></div>
-                    <div class="chart-box"><canvas id="detectionQualityChart"></canvas></div>
-                    <div class="chart-box xl:col-span-2"><canvas id="perfScatterChart"></canvas></div>
-                    <div class="chart-box xl:col-span-2"><canvas id="classChart"></canvas></div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="qualityChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Perceptual Quality:</strong> Compares FFmpeg libvmaf (left, 0–100) and PSNR (dB) with SSIM structural similarity (right, 0.7–1.0) against the source video. Closer to 100 / 1.0 means zero visual degradation.</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="speedChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Speed &amp; Inference Latency:</strong> Plots true end-to-end Pass 1+2 Pipeline FPS (left, higher is faster) against per-frame YOLO GPU inference latency in ms (right, lower is snappier).</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="qualityRadarChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Quality &amp; Throughput Fingerprint:</strong> Overlays v5.0, v4.5, and v4.0 averages across VMAF, SSIM ×100, scaled PSNR, YOLO Conf %, and normalized FPS (capped at 100) for generational comparison.</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="latencySpreadChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Frame Latency Envelope &amp; Jitter:</strong> Shows Min, Avg, and Max frame processing times plus Jitter spread (Max − Min ms). Smaller jitter indicates smooth, predictable real-time frame pacing.</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="modeChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Adaptive Controller Mode Split:</strong> Share of frames routed to lightweight temporal reuse (Mode A) versus ROI-guided High-Frequency Detail Reconstruction (Mode B).</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="sizeChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Paired File Size Comparison:</strong> Side-by-side Original input MB vs. Processed output MB per video under HEVC NVENC / H.264 encoding.</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="resourceStressChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>System Compute &amp; PyTorch VRAM:</strong> Tracks peak CPU and GPU utilization % (left) alongside host RAM, NVML VRAM, and PyTorch allocator reserved VRAM MB (right).</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="compressionEfficiencyChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Paired Bitrate &amp; Compression Ratio:</strong> Directly pairs true Input Mbps vs. Output Mbps from FFprobe (left) with Compression Ratio (Output/Input size, right; below 1.0× saves storage).</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="hfdrBehaviorChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>HFDR Cache &amp; Gate Behavior:</strong> Stacked breakdown of frames that extracted Fresh HF detail, reused Cached detail maps, or Gated sharpening dynamically.</p>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-canvas-wrap"><canvas id="detectionQualityChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Detection Volume &amp; Scene Density:</strong> Total YOLOv8 bounding boxes processed (left) paired with mean YOLO confidence % and peak concurrent objects per frame (right).</p>
+                    </div>
+                    <div class="chart-box xl:col-span-2">
+                        <div class="chart-canvas-wrap"><canvas id="perfScatterChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>GlyphMotion v5.0 Surgical Core Timeline:</strong> Direct execution telemetry across runs — hard Scene Cuts, Intra-Shot &amp; Cross-Cut tracklet stitches, TAI duplicate-spawn suppressions, QUBO island solves, Constellation cut rescues, Witness multi-agree accepts, and Observed ID Switches.</p>
+                    </div>
+                    <div class="chart-box xl:col-span-2">
+                        <div class="chart-canvas-wrap"><canvas id="classChart"></canvas></div>
+                        <p class="chart-tile-caption"><strong>Top Detected Object Classes:</strong> Aggregate sum of all YOLOv8 class labels counted across the active benchmark slice.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2423,7 +2728,7 @@
                 <div id="recordsTableShell" class="table-shell max-h-[34rem] overflow-auto">
                     <table class="data-table records-table" id="recordsTable"></table>
                 </div>
-                <div id="recordsPaginationBar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-3 text-xs font-mono text-zinc-400"></div>
+                <div id="recordsPaginationBar" class="records-pagination-dock hidden"></div>
             </div>
         </section>
 
@@ -2819,27 +3124,38 @@
         function summarizeBenchmarkRecords(records = []) {
             const summary = {
                 count: 0,
+                v5Count: 0,
                 vmaf: { sum: 0, count: 0 },
-                mota: { sum: 0, count: 0 },
-                deta: { sum: 0, count: 0 },
                 ssim: { sum: 0, count: 0 },
                 psnr: { sum: 0, count: 0 },
                 detections: { sum: 0, count: 0 },
                 fps: { sum: 0, count: 0 },
-                latency: { sum: 0, count: 0 }
+                latency: { sum: 0, count: 0 },
+                compRatio: { sum: 0, count: 0 },
+                peakVram: { sum: 0, count: 0 },
+                sceneCuts: { sum: 0, count: 0 },
+                idsConsolidated: { sum: 0, count: 0 },
+                idConsolRate: { sum: 0, count: 0 },
+                observedIdSwitches: { sum: 0, count: 0 },
+                intraStitches: { sum: 0, count: 0 },
+                crossStitches: { sum: 0, count: 0 },
+                taiSuppressed: { sum: 0, count: 0 },
+                cutRescues: { sum: 0, count: 0 },
+                quboSolves: { sum: 0, count: 0 },
+                quboMatches: { sum: 0, count: 0 },
+                quboSkips: { sum: 0, count: 0 },
+                witnessVouches: { sum: 0, count: 0 },
+                witnessAccepts: { sum: 0, count: 0 },
+                meanTrackLen: { sum: 0, count: 0 },
+                longTracksPct: { sum: 0, count: 0 }
             };
 
             for (const row of records || []) {
                 summary.count += 1;
+                if (typeof isV50Record === 'function' && isV50Record(row)) summary.v5Count += 1;
 
                 const vmaf = getMetricNumber(row, ['vmaf', 'VMAF']);
                 if (vmaf !== null) { summary.vmaf.sum += vmaf; summary.vmaf.count += 1; }
-
-                const mota = getMetricNumber(row, ['MOTA_Score', 'mota_score', 'MOTA', 'mota']);
-                if (mota !== null) { summary.mota.sum += mota; summary.mota.count += 1; }
-
-                const deta = getMetricNumber(row, ['DetA_Score', 'deta_score', 'DetA', 'deta']);
-                if (deta !== null) { summary.deta.sum += deta; summary.deta.count += 1; }
 
                 const ssim = getMetricNumber(row, ['ssim', 'SSIM']);
                 if (ssim !== null) { summary.ssim.sum += ssim; summary.ssim.count += 1; }
@@ -2847,14 +3163,40 @@
                 const psnr = getMetricNumber(row, ['psnr', 'PSNR']);
                 if (psnr !== null) { summary.psnr.sum += psnr; summary.psnr.count += 1; }
 
-                const detections = getMetricNumber(row, ['Total_Detections', 'total_detections', 'YOLO_Count']);
+                const detections = getMetricNumber(row, ['total_detections', 'Total_Detections', 'YOLO_Count']);
                 if (detections !== null) { summary.detections.sum += detections; summary.detections.count += 1; }
 
-                const fps = getMetricNumber(row, ['Avg_Pipeline_FPS', 'avg_fps']);
+                const fps = getMetricNumber(row, ['avg_fps', 'Avg_Pipeline_FPS']);
                 if (fps !== null) { summary.fps.sum += fps; summary.fps.count += 1; }
 
-                const latency = getMetricNumber(row, ['Avg_Latency_ms', 'avg_latency_ms']);
+                const latency = getMetricNumber(row, ['avg_inference_latency_ms', 'avg_latency_ms', 'Avg_Latency_ms']);
                 if (latency !== null) { summary.latency.sum += latency; summary.latency.count += 1; }
+
+                const compRatio = getMetricNumber(row, ['compression_ratio', 'Compression_Ratio']);
+                if (compRatio !== null) { summary.compRatio.sum += compRatio; summary.compRatio.count += 1; }
+
+                const peakVram = getMetricNumber(row, ['peak_vram_mb', 'Peak_VRAM_MB', 'peak_vram_reserved_mb']);
+                if (peakVram !== null) { summary.peakVram.sum += peakVram; summary.peakVram.count += 1; }
+
+                const addStat = (bucket, keys) => {
+                    const val = getMetricNumber(row, keys);
+                    if (val !== null) { bucket.sum += val; bucket.count += 1; }
+                };
+                addStat(summary.sceneCuts, ['reid_scene_cuts', 'scene_cuts_count']);
+                addStat(summary.idsConsolidated, ['ids_consolidated']);
+                addStat(summary.idConsolRate, ['id_consolidation_rate_pct']);
+                addStat(summary.observedIdSwitches, ['observed_id_switches']);
+                addStat(summary.intraStitches, ['tracklet_stitches_intra', 'reentry_stitches_intra']);
+                addStat(summary.crossStitches, ['tracklet_stitches_cross', 'reentry_stitches_cross']);
+                addStat(summary.taiSuppressed, ['tai_suppressed_spawns', 'tai_suppressed_count']);
+                addStat(summary.cutRescues, ['constellation_cut_rescues']);
+                addStat(summary.quboSolves, ['qubo_solve_count', 'qubo_solves_count']);
+                addStat(summary.quboMatches, ['qubo_match_count']);
+                addStat(summary.quboSkips, ['qubo_gated_skips']);
+                addStat(summary.witnessVouches, ['witness_vouches_cast']);
+                addStat(summary.witnessAccepts, ['witness_multi_agree_accepts']);
+                addStat(summary.meanTrackLen, ['mean_track_length_frames']);
+                addStat(summary.longTracksPct, ['long_tracks_pct']);
             }
 
             return summary;
@@ -2871,7 +3213,7 @@
             const keyHint = canonical || normalizeText(aliases[0] || '');
             const lowerHint = String(keyHint || '').toLowerCase();
 
-            if (lowerHint.includes('detections') || lowerHint.includes('count') || lowerHint.includes('switches')) {
+            if (lowerHint.includes('detections') || lowerHint.includes('count')) {
                 const numeric = Number(value);
                 return Number.isFinite(numeric) ? compactNumber(numeric, 1) : value;
             }
@@ -2891,18 +3233,21 @@
         function buildSingleVideoCopyText(item) {
             const rec = item?.benchmark || {};
             const verSource = (rec.Engine_Version || rec.engine_version || rec.timestamp_iso || rec.timestamp) ? rec : item;
+            const inSize = getMetricValue(rec, ['orig_file_size_mb', 'Original_Size_MB']) || 'N/A';
+            const outSize = getMetricValue(rec, ['proc_file_size_mb', 'Output_Size_MB']) || 'N/A';
             return [
                 `Title: ${item?.title || rec.video_title || 'Processed Video'}`,
                 `Engine Version: ${classifyBenchmarkVersion(verSource)}`,
                 `Commit SHA: ${rec.commit_sha || item?.commitSha || 'N/A'}`,
                 `Time (IST): ${formatIstExact(rec.timestamp_iso || rec.timestamp || item?.timestamp)}`,
                 `VMAF: ${getMetricValue(rec, ['vmaf', 'VMAF']) || 'N/A'}`,
-                `MOTA: ${getMetricValue(rec, ['MOTA_Score', 'mota_score', 'MOTA', 'mota']) || 'N/A'}`,
                 `SSIM: ${getMetricValue(rec, ['ssim', 'SSIM']) || 'N/A'}`,
                 `PSNR: ${getMetricValue(rec, ['psnr', 'PSNR']) || 'N/A'}`,
-                `Total Detections: ${getMetricValue(rec, ['Total_Detections', 'total_detections', 'YOLO_Count']) || 'N/A'}`,
-                `Pipeline FPS: ${getMetricValue(rec, ['Avg_Pipeline_FPS', 'avg_fps']) || 'N/A'}`,
-                `Avg Latency (ms): ${getMetricValue(rec, ['Avg_Latency_ms', 'avg_latency_ms']) || 'N/A'}`,
+                `Input / Output Size (MB): ${inSize} -> ${outSize} (Ratio: ${getMetricValue(rec, ['compression_ratio', 'Compression_Ratio']) || 'N/A'})`,
+                `Total Detections: ${getMetricValue(rec, ['total_detections', 'Total_Detections', 'YOLO_Count']) || 'N/A'}`,
+                `Pipeline FPS: ${getMetricValue(rec, ['avg_fps', 'Avg_Pipeline_FPS']) || 'N/A'}`,
+                `Infer Latency (ms): ${getMetricValue(rec, ['avg_inference_latency_ms', 'avg_latency_ms', 'Avg_Latency_ms']) || 'N/A'}`,
+                `Peak VRAM (MB): ${getMetricValue(rec, ['peak_vram_mb', 'Peak_VRAM_MB']) || 'N/A'}`,
                 `Download URL: ${item?.downloadUrl || item?.embedUrl || 'N/A'}`
             ].join('\n');
         }
@@ -3111,7 +3456,190 @@
             });
             return scored[0];
         }
+        const HIDDEN_METRIC_KEYS = new Set([
+            'engine_version', 'v5_profile', 'v5_base_tracker', 'v5_two_pass_stitch',
+            'commit_sha', 'timestamp_iso',
+            'mota', 'mota_score', 'deta', 'deta_score', 'hota', 'hota_score',
+            'idf1', 'idf1_score', 'assa', 'assa_score', 'id_switches',
+            'mAP@0.5', 'mAP@0.5:0.95', 'Precision', 'Recall', 'F1_Score',
+            'Occlusion_Robustness_%', 'Fast_Motion_Accuracy_%',
+            'Illumination_Robustness_%', 'Background_Clutter_Accuracy_%',
+            'LocA_Proxy', 'Fragmentation_Proxy', 'MT_Proxy_%', 'ML_Proxy_%',
+            'Energy_Efficiency_Score', 'Small_Object_Sensitivity',
+            'Min_Pipeline_FPS', 'Max_Pipeline_FPS',
+            'id_fragmentation_ratio', 'Actual_Bitrate_Mbps', 'Output_Video_Mbps'
+        ].map(normalizeMetricKey));
+
+        const METRIC_LABELS = {
+            [normalizeMetricKey('video_title')]: 'Video Title',
+            [normalizeMetricKey('Engine_Version')]: 'Engine Ver.',
+            [normalizeMetricKey('V5_Profile')]: 'v5 Profile',
+            [normalizeMetricKey('commit_sha')]: 'Commit SHA',
+            [normalizeMetricKey('timestamp')]: 'Timestamp (IST)',
+            [normalizeMetricKey('vmaf')]: 'VMAF',
+            [normalizeMetricKey('vmaf_neg')]: 'VMAF NEG',
+            [normalizeMetricKey('ssim')]: 'SSIM',
+            [normalizeMetricKey('psnr')]: 'PSNR (dB)',
+            [normalizeMetricKey('vmaf_harmonic_mean')]: 'VMAF Harmonic',
+            [normalizeMetricKey('vmaf_min')]: 'VMAF Min',
+            [normalizeMetricKey('vmaf_max')]: 'VMAF Max',
+            [normalizeMetricKey('orig_file_size_mb')]: 'Input Size (MB)',
+            [normalizeMetricKey('Original_Size_MB')]: 'Input Size (MB)',
+            [normalizeMetricKey('proc_file_size_mb')]: 'Output Size (MB)',
+            [normalizeMetricKey('Output_Size_MB')]: 'Output Size (MB)',
+            [normalizeMetricKey('size_difference_mb')]: 'Size Delta (MB)',
+            [normalizeMetricKey('compression_ratio')]: 'Comp. Ratio',
+            [normalizeMetricKey('orig_bitrate_mbps')]: 'Input Bitrate (Mbps)',
+            [normalizeMetricKey('proc_bitrate_mbps')]: 'Output Bitrate (Mbps)',
+            [normalizeMetricKey('bitrate_ratio')]: 'Bitrate Ratio',
+            [normalizeMetricKey('orig_audio_codec')]: 'Input Audio Codec',
+            [normalizeMetricKey('proc_audio_codec')]: 'Output Audio Codec',
+            [normalizeMetricKey('orig_audio_bitrate_kbps')]: 'Input Audio (kbps)',
+            [normalizeMetricKey('proc_audio_bitrate_kbps')]: 'Output Audio (kbps)',
+            [normalizeMetricKey('orig_audio_channels')]: 'Input Audio Ch.',
+            [normalizeMetricKey('proc_audio_channels')]: 'Output Audio Ch.',
+            [normalizeMetricKey('orig_audio_sample_rate')]: 'Input Audio Hz',
+            [normalizeMetricKey('proc_audio_sample_rate')]: 'Output Audio Hz',
+            [normalizeMetricKey('orig_resolution')]: 'Input Res',
+            [normalizeMetricKey('proc_resolution')]: 'Output Res',
+            [normalizeMetricKey('orig_width')]: 'Input Width',
+            [normalizeMetricKey('proc_width')]: 'Output Width',
+            [normalizeMetricKey('orig_height')]: 'Input Height',
+            [normalizeMetricKey('proc_height')]: 'Output Height',
+            [normalizeMetricKey('orig_codec')]: 'Input Video Codec',
+            [normalizeMetricKey('proc_codec')]: 'Output Video Codec',
+            [normalizeMetricKey('orig_pixel_format')]: 'Input Pix Fmt',
+            [normalizeMetricKey('proc_pixel_format')]: 'Output Pix Fmt',
+            [normalizeMetricKey('orig_fps')]: 'Input FPS',
+            [normalizeMetricKey('proc_fps')]: 'Output FPS',
+            [normalizeMetricKey('orig_duration_s')]: 'Input Duration (s)',
+            [normalizeMetricKey('proc_duration_s')]: 'Output Duration (s)',
+            [normalizeMetricKey('duration_difference_s')]: 'Duration Delta (s)',
+            [normalizeMetricKey('orig_frame_count')]: 'Input Frames',
+            [normalizeMetricKey('proc_frame_count')]: 'Output Frames',
+            [normalizeMetricKey('frame_count_difference')]: 'Frame Delta',
+            [normalizeMetricKey('avg_fps')]: 'Pipeline FPS',
+            [normalizeMetricKey('Avg_Pipeline_FPS')]: 'Pipeline FPS',
+            [normalizeMetricKey('pass1_tracking_fps')]: 'Pass 1 Track FPS',
+            [normalizeMetricKey('pass2_render_fps')]: 'Pass 2 Render FPS',
+            [normalizeMetricKey('processing_time_s')]: 'Process Time (s)',
+            [normalizeMetricKey('encode_time_s')]: 'Process Time (s)',
+            [normalizeMetricKey('avg_inference_latency_ms')]: 'YOLO Latency (ms)',
+            [normalizeMetricKey('avg_association_latency_ms')]: 'Tracker Latency (ms)',
+            [normalizeMetricKey('min_latency_ms')]: 'Min Latency (ms)',
+            [normalizeMetricKey('avg_latency_ms')]: 'Avg Latency (ms)',
+            [normalizeMetricKey('Avg_Latency_ms')]: 'Avg Latency (ms)',
+            [normalizeMetricKey('max_latency_ms')]: 'Max Latency (ms)',
+            [normalizeMetricKey('latency_jitter_ms')]: 'Latency Jitter (ms)',
+            [normalizeMetricKey('total_detections')]: 'Total Detections',
+            [normalizeMetricKey('Total_Detections')]: 'Total Detections',
+            [normalizeMetricKey('avg_confidence')]: 'Avg YOLO Conf',
+            [normalizeMetricKey('avg_detections_per_frame')]: 'Avg Objs / Frame',
+            [normalizeMetricKey('max_concurrent_objects')]: 'Max Concurrent Objs',
+            [normalizeMetricKey('observed_id_switches')]: 'Obs. ID Switches',
+            [normalizeMetricKey('unique_ids_count')]: 'Unique IDs',
+            [normalizeMetricKey('unique_ids_online')]: 'Unique IDs Online',
+            [normalizeMetricKey('unique_ids_final')]: 'Unique IDs Final',
+            [normalizeMetricKey('ids_consolidated')]: 'IDs Consolidated',
+            [normalizeMetricKey('id_consolidation_rate_pct')]: 'ID Consol. %',
+            [normalizeMetricKey('mean_track_length_frames')]: 'Mean Track Len (f)',
+            [normalizeMetricKey('median_track_length_frames')]: 'Median Track Len (f)',
+            [normalizeMetricKey('long_tracks_pct')]: 'Persistent IDs %',
+            [normalizeMetricKey('single_frame_tracks_count')]: '1f Ephemeral IDs',
+            [normalizeMetricKey('track_continuity_ratio_pct')]: 'Track / Clip %',
+            [normalizeMetricKey('mean_box_area_px')]: 'Mean Box Area (px²)',
+            [normalizeMetricKey('peak_vram_mb')]: 'Peak VRAM (MB)',
+            [normalizeMetricKey('peak_vram_allocated_mb')]: 'PyTorch Alloc (MB)',
+            [normalizeMetricKey('peak_vram_reserved_mb')]: 'PyTorch Reserved (MB)',
+            [normalizeMetricKey('peak_ram_mb')]: 'Peak RAM (MB)',
+            [normalizeMetricKey('peak_cpu_percent')]: 'Peak CPU %',
+            [normalizeMetricKey('peak_gpu_util_percent')]: 'Peak GPU %',
+            [normalizeMetricKey('reid_scene_cuts')]: 'Scene Cuts',
+            [normalizeMetricKey('reid_matches')]: 'ReID Matches',
+            [normalizeMetricKey('reid_unmatched')]: 'ReID Unmatched',
+            [normalizeMetricKey('constellation_cut_rescues')]: 'Cut Rescues',
+            [normalizeMetricKey('tai_suppressed_spawns')]: 'TAI Suppressed',
+            [normalizeMetricKey('qubo_solve_count')]: 'QUBO Solves',
+            [normalizeMetricKey('qubo_match_count')]: 'QUBO Matches',
+            [normalizeMetricKey('qubo_gated_skips')]: 'QUBO Gated Skips',
+            [normalizeMetricKey('tracklet_stitches_intra')]: 'Intra Stitches',
+            [normalizeMetricKey('tracklet_stitches_cross')]: 'Cross Stitches',
+            [normalizeMetricKey('tracklet_stitch_total_ms')]: 'Stitch Time (ms)',
+            [normalizeMetricKey('intra_shot_reentry_matches')]: 'Re-Entry Matches',
+            [normalizeMetricKey('lowe_margin_rejects')]: 'Lowe Rejects',
+            [normalizeMetricKey('witness_vouches_cast')]: 'Witness Vouches',
+            [normalizeMetricKey('witness_multi_agree_accepts')]: 'Witness Accepts',
+            [normalizeMetricKey('witness_cannot_link_blocks')]: 'Witness Blocks',
+            [normalizeMetricKey('ffmpeg_preset')]: 'FFmpeg Preset',
+            [normalizeMetricKey('gpu_name')]: 'GPU Device',
+            [normalizeMetricKey('google_drive_url')]: 'Drive URL'
+        };
+
+        // Side-by-side paired ordering across both Aggregate Stats and Records tables
+        // Main quality + real ID-switch/continuity metrics first, paired I/O metrics next, Drive link last
+        const PAIRED_METRIC_ORDER = [
+            'video_title', 'timestamp',
+            // Main Quality & Throughput
+            'vmaf', 'vmaf_neg', 'ssim', 'psnr',
+            'avg_fps', 'Avg_Pipeline_FPS', 'avg_inference_latency_ms',
+            // Track Identity Continuity, ID Consolidation & v5.0 Surgical Signals (right beside VMAF)
+            'observed_id_switches', 'ids_consolidated', 'id_consolidation_rate_pct',
+            'unique_ids_online', 'unique_ids_final', 'unique_ids_count',
+            'mean_track_length_frames', 'median_track_length_frames', 'long_tracks_pct',
+            'single_frame_tracks_count', 'track_continuity_ratio_pct',
+            'reid_scene_cuts', 'reid_matches', 'reid_unmatched',
+            'tracklet_stitches_intra', 'tracklet_stitches_cross', 'tai_suppressed_spawns', 'constellation_cut_rescues',
+            'qubo_solve_count', 'qubo_match_count', 'qubo_gated_skips',
+            'intra_shot_reentry_matches', 'lowe_margin_rejects',
+            'witness_vouches_cast', 'witness_multi_agree_accepts', 'witness_cannot_link_blocks',
+            'witness_direct_edges', 'witness_gossip_edges', 'witness_bidirectional_qubo_hits', 'tracklet_stitch_total_ms',
+            // File Size paired
+            'orig_file_size_mb', 'Original_Size_MB', 'proc_file_size_mb', 'Output_Size_MB',
+            'size_difference_mb', 'compression_ratio',
+            // Video Bitrate paired
+            'orig_bitrate_mbps', 'proc_bitrate_mbps', 'bitrate_ratio',
+            // Audio paired
+            'orig_audio_codec', 'proc_audio_codec',
+            'orig_audio_bitrate_kbps', 'proc_audio_bitrate_kbps', 'audio_retained',
+            // Resolution & dimensions paired
+            'orig_resolution', 'proc_resolution',
+            'orig_width', 'proc_width',
+            'orig_height', 'proc_height',
+            'orig_codec', 'proc_codec',
+            'orig_pixel_format', 'proc_pixel_format',
+            // FPS, Duration & Frames paired
+            'orig_fps', 'proc_fps',
+            'orig_duration_s', 'proc_duration_s', 'duration_difference_s',
+            'orig_frame_count', 'proc_frame_count', 'frame_count_difference',
+            // Per-Pass Speed & Latency paired
+            'pass1_tracking_fps', 'pass2_render_fps', 'processing_time_s', 'encode_time_s',
+            'avg_association_latency_ms',
+            'min_latency_ms', 'avg_latency_ms', 'Avg_Latency_ms', 'max_latency_ms', 'latency_jitter_ms', 'benchmark_duration_s',
+            // Resource & PyTorch VRAM paired
+            'peak_vram_mb', 'Peak_VRAM_MB', 'peak_vram_allocated_mb', 'peak_vram_reserved_mb',
+            'peak_ram_mb', 'Peak_RAM_MB', 'peak_cpu_percent', 'Peak_CPU_%', 'peak_gpu_util_percent', 'Peak_GPU_Util_%',
+            // Detections & Motion
+            'total_detections', 'Total_Detections', 'avg_confidence', 'avg_detections_per_frame', 'max_concurrent_objects',
+            'mean_box_area_px', 'avg_motion_vector_px', 'spatial_complexity',
+            // Adaptive HFDR & Mode telemetry
+            'mode_a_frames', 'mode_b_frames', 'mode_a_pct', 'mode_b_pct',
+            'hfdr_fresh_count', 'hfdr_cached_count', 'hfdr_gated_count',
+            'final_pid_alpha', 'final_filter_strength', 'ffmpeg_unsharp_amount',
+            'controller_adjustments', 'mode_switches',
+            // Encoder & System
+            'ffmpeg_encoder', 'ffmpeg_preset', 'ffmpeg_crf', 'adaptive_profile'
+        ].map(normalizeMetricKey);
+
+        const DRIVE_URL_CANONICAL = normalizeMetricKey('google_drive_url');
+        function getPairedMetricOrderIndex(canonical) {
+            if (canonical === DRIVE_URL_CANONICAL) return Number.MAX_SAFE_INTEGER;
+            const idx = PAIRED_METRIC_ORDER.indexOf(canonical);
+            return idx !== -1 ? idx : (Number.MAX_SAFE_INTEGER - 1);
+        }
+
         function formatMetricLabel(k) {
+            const canonical = normalizeMetricKey(k);
+            if (METRIC_LABELS[canonical]) return METRIC_LABELS[canonical];
             const source = String(k || '').replace(/_/g, ' ').trim();
             if (!source) return 'Unknown Metric';
             return source.split(/\s+/).map(token => {
@@ -3154,26 +3682,21 @@
         function buildUnifiedAggregates(aggregates = {}) {
             const grouped = new Map();
             const keyMetricOrder = [
-                normalizeMetricKey('vmaf'),
-                normalizeMetricKey('MOTA_Score'),
-                normalizeMetricKey('mota_score'),
-                normalizeMetricKey('MOTA'),
-                normalizeMetricKey('mota'),
-                normalizeMetricKey('DetA_Score'),
-                normalizeMetricKey('deta_score'),
-                normalizeMetricKey('DetA'),
-                normalizeMetricKey('deta'),
-                normalizeMetricKey('ssim'),
-                normalizeMetricKey('psnr'),
-                normalizeMetricKey('Total_Detections'),
-                normalizeMetricKey('Avg_Pipeline_FPS'),
-                normalizeMetricKey('Avg_Latency_ms'),
-                normalizeMetricKey('encode_time_s'),
-                normalizeMetricKey('Output_Size_MB')
-            ];
+                'vmaf', 'ssim', 'psnr',
+                'orig_file_size_mb', 'proc_file_size_mb', 'compression_ratio',
+                'orig_bitrate_mbps', 'proc_bitrate_mbps',
+                'avg_fps', 'pass1_tracking_fps', 'pass2_render_fps', 'encode_time_s',
+                'avg_inference_latency_ms', 'avg_association_latency_ms',
+                'min_latency_ms', 'avg_latency_ms', 'max_latency_ms', 'latency_jitter_ms',
+                'peak_vram_mb', 'peak_vram_allocated_mb', 'peak_vram_reserved_mb',
+                'total_detections', 'observed_id_switches', 'ids_consolidated', 'id_consolidation_rate_pct',
+                'unique_ids_online', 'unique_ids_final', 'long_tracks_pct', 'track_continuity_ratio_pct',
+                'reid_scene_cuts', 'tracklet_stitches_intra', 'tracklet_stitches_cross',
+                'tai_suppressed_spawns', 'constellation_cut_rescues'
+            ].map(normalizeMetricKey);
             Object.entries(aggregates || {}).forEach(([rawKey, metric]) => {
                 const canonical = normalizeMetricKey(rawKey);
-                if (!canonical) return;
+                if (!canonical || HIDDEN_METRIC_KEYS.has(canonical)) return;
                 if (!grouped.has(canonical)) grouped.set(canonical, []);
                 grouped.get(canonical).push({ rawKey, ...(metric || {}) });
             });
@@ -3186,7 +3709,8 @@
                     canonical,
                     metricName: formatMetricLabel(preferredKey || aliases[0] || canonical),
                     aliases,
-                    priorityIndex: keyMetricOrder.includes(canonical) ? keyMetricOrder.indexOf(canonical) : Number.POSITIVE_INFINITY,
+                    isKeyMetric: keyMetricOrder.includes(canonical),
+                    priorityIndex: getPairedMetricOrderIndex(canonical),
                     ...mergedStats
                 };
             }).sort((a, b) => {
@@ -3194,9 +3718,9 @@
                 return a.metricName.localeCompare(b.metricName);
             });
 
-            const totalRawMetrics = Object.keys(aggregates || {}).length;
+            const totalRawMetrics = Object.entries(aggregates || {}).filter(([k]) => !HIDDEN_METRIC_KEYS.has(normalizeMetricKey(k))).length;
             const mergedDuplicates = Math.max(0, totalRawMetrics - unified.length);
-            const keyMetricCount = unified.filter(x => Number.isFinite(x.priorityIndex)).length;
+            const keyMetricCount = unified.filter(x => x.isKeyMetric).length;
             return { unified, totalRawMetrics, mergedDuplicates, keyMetricCount };
         }
         function buildUnifiedRecordColumns(records = []) {
@@ -3204,35 +3728,26 @@
             (records || []).forEach(row => {
                 Object.keys(row || {}).forEach(rawKey => {
                     const canonical = normalizeMetricKey(rawKey);
-                    if (!canonical) return;
+                    if (!canonical || HIDDEN_METRIC_KEYS.has(canonical)) return;
                     if (!grouped.has(canonical)) grouped.set(canonical, []);
                     const bucket = grouped.get(canonical);
                     if (!bucket.includes(rawKey)) bucket.push(rawKey);
                 });
             });
 
-            const pref = ['video_title', 'commit_sha', 'timestamp', 'vmaf', 'MOTA_Score', 'mota_score', 'MOTA', 'mota', 'DetA_Score', 'deta_score', 'DetA', 'deta', 'ssim', 'psnr', 'Total_Detections', 'Avg_Pipeline_FPS', 'avg_fps', 'Avg_Latency_ms', 'avg_latency_ms', 'google_drive_url'];
-            const prefCanonical = pref.map(normalizeMetricKey);
             const columns = [...grouped.entries()].map(([canonical, aliases]) => {
                 const preferredKey = pickPreferredKey(aliases);
                 return {
                     canonical,
                     aliases,
                     preferredKey,
-                    label: (canonical === normalizeMetricKey('timestamp') || canonical === normalizeMetricKey('timestamp_iso'))
-                        ? 'Timestamp (IST)'
-                        : formatMetricLabel(preferredKey || aliases[0] || canonical)
+                    priorityIndex: getPairedMetricOrderIndex(canonical),
+                    label: formatMetricLabel(preferredKey || aliases[0] || canonical)
                 };
             });
 
             columns.sort((a, b) => {
-                const ai = prefCanonical.indexOf(a.canonical);
-                const bi = prefCanonical.indexOf(b.canonical);
-                if (ai !== -1 || bi !== -1) {
-                    if (ai === -1) return 1;
-                    if (bi === -1) return -1;
-                    return ai - bi;
-                }
+                if (a.priorityIndex !== b.priorityIndex) return a.priorityIndex - b.priorityIndex;
                 return a.label.localeCompare(b.label);
             });
             return columns;
@@ -3656,60 +4171,197 @@
         }
 
         const METRIC_DESCRIPTIONS = {
+            'video_title': 'Name or filename of the benchmarked source video clip.',
+            'timestamp': 'Date and time when the benchmark run finished, formatted in Indian Standard Time (IST).',
+            'timestamp_iso': 'ISO-8601 UTC/local timestamp recorded when the benchmark entry was saved.',
             'Engine_Version': 'Automatically detected GlyphMotion engine release tag (v5.0, v4.5, or v4.0).',
             'engine_version': 'Automatically detected GlyphMotion engine release tag (v5.0, v4.5, or v4.0).',
             'V5_Profile': 'GlyphMotion v5.0 tracking profile (flagship, fast, online, or legacy_v45).',
             'v5_profile': 'GlyphMotion v5.0 tracking profile (flagship, fast, online, or legacy_v45).',
-            'vmaf': 'Video Multimethod Assessment Fusion — perceptual video quality (0-100). Higher is better.',
-            'VMAF': 'Video Multimethod Assessment Fusion — perceptual video quality (0-100). Higher is better.',
-            'mota': 'Multi-Object Tracking Accuracy — percentage of ground truth objects tracked (0-100). Higher is better.',
-            'MOTA': 'Multi-Object Tracking Accuracy — percentage of ground truth objects tracked (0-100). Higher is better.',
-            'MOTA_Score': 'Multi-Object Tracking Accuracy — percentage of ground truth objects tracked (0-100). Higher is better.',
-            'mota_score': 'Multi-Object Tracking Accuracy — percentage of ground truth objects tracked (0-100). Higher is better.',
-            'deta': 'Detection Accuracy — precision of detected bounding boxes (0-100). Higher is better.',
-            'DetA': 'Detection Accuracy — precision of detected bounding boxes (0-100). Higher is better.',
-            'DetA_Score': 'Detection Accuracy — precision of detected bounding boxes (0-100). Higher is better.',
-            'deta_score': 'Detection Accuracy — precision of detected bounding boxes (0-100). Higher is better.',
-            'hota': 'Higher-Order Tracking Accuracy — combined DetA and AssA score (0-100). Higher is better.',
-            'HOTA': 'Higher-Order Tracking Accuracy — combined DetA and AssA score (0-100). Higher is better.',
-            'HOTA_Score': 'Higher-Order Tracking Accuracy — combined DetA and AssA score (0-100). Higher is better.',
-            'hota_score': 'Higher-Order Tracking Accuracy — combined DetA and AssA score (0-100). Higher is better.',
-            'idf1': 'ID F1 Score — identity consistency over time (0-100). Higher is better.',
-            'IDF1': 'ID F1 Score — identity consistency over time (0-100). Higher is better.',
-            'IDF1_Score': 'ID F1 Score — identity consistency over time (0-100). Higher is better.',
-            'idf1_score': 'ID F1 Score — identity consistency over time (0-100). Higher is better.',
-            'ssim': 'Structural Similarity Index — local image structure preservation (0-1 or 0-100). Higher is better.',
-            'SSIM': 'Structural Similarity Index — local image structure preservation (0-1 or 0-100). Higher is better.',
-            'psnr': 'Peak Signal-to-Noise Ratio — pixel-level fidelity in dB. Higher is better.',
-            'PSNR': 'Peak Signal-to-Noise Ratio — pixel-level fidelity in dB. Higher is better.',
-            'Total_Detections': 'Total number of unique detection instances across all video frames.',
-            'total_detections': 'Total number of unique detection instances across all video frames.',
-            'YOLO_Count': 'Total number of unique detection instances across all video frames.',
-            'Avg_Pipeline_FPS': 'Average frames per second processed by the full pipeline (encoding + tracking + effects).',
-            'avg_fps': 'Average frames per second processed by the full pipeline (encoding + tracking + effects).',
-            'Avg_Latency_ms': 'Average latency in milliseconds per frame (time from input to output).',
-            'avg_latency_ms': 'Average latency in milliseconds per frame (time from input to output).',
-            'ID_Switches': 'Number of tracking identity switches — lower is better (0 is ideal).',
-            'id_switches': 'Number of tracking identity switches — lower is better (0 is ideal).'
+            'v5_base_tracker': 'Base online association tracker configured under the v5.0 engine (e.g. botsort).',
+            'v5_two_pass_stitch': 'Whether two-pass offline surgical tracklet stitching ran after Pass 1 tracking.',
+            'commit_sha': 'Git commit SHA of the repository state linked to this benchmark run.',
+            'google_drive_url': 'Direct link to view or download the rendered output video on Google Drive.',
+            // Perceptual Video Quality
+            'vmaf': 'Video Multimethod Assessment Fusion — FFmpeg libvmaf perceptual quality score (0-100). Higher is better.',
+            'vmaf_neg': 'VMAF No-Enhancement Gain (vmaf_v0.6.1neg) — perceptual quality score immune to sharpening/HFDR/unsharp boost (0-100).',
+            'VMAF': 'Video Multimethod Assessment Fusion — FFmpeg libvmaf perceptual quality score (0-100). Higher is better.',
+            'ssim': 'Structural Similarity Index — FFmpeg SSIM structural image fidelity (0-1). Higher is better.',
+            'SSIM': 'Structural Similarity Index — FFmpeg SSIM structural image fidelity (0-1). Higher is better.',
+            'psnr': 'Peak Signal-to-Noise Ratio — FFmpeg PSNR pixel-level signal fidelity in dB. Higher is better.',
+            'PSNR': 'Peak Signal-to-Noise Ratio — FFmpeg PSNR pixel-level signal fidelity in dB. Higher is better.',
+            // Throughput & Latency
+            'Avg_Pipeline_FPS': 'Measured end-to-end throughput: total frames divided by combined Pass 1 + Pass 2 elapsed wall time.',
+            'avg_fps': 'Measured end-to-end throughput: total frames divided by combined Pass 1 + Pass 2 elapsed wall time.',
+            'pass1_tracking_fps': 'Pass 1 tracking stage speed (decode + YOLO inference + tracker association) in frames per second.',
+            'pass2_render_fps': 'Pass 2 rendering and hardware/software FFmpeg video encoding speed in frames per second.',
+            'processing_time_s': 'Total wall-clock time in seconds spent tracking and encoding the video.',
+            'encode_time_s': 'Total wall-clock time in seconds spent processing and encoding the video.',
+            'benchmark_duration_s': 'Total duration in seconds of the benchmark evaluation stage (FFprobe + libvmaf/SSIM/PSNR).',
+            'avg_inference_latency_ms': 'Mean per-frame GPU detection + tracking latency measured in Pass 1 (milliseconds).',
+            'Avg_Latency_ms': 'Mean per-frame inference + tracking latency (milliseconds).',
+            'avg_latency_ms': 'Mean per-frame inference + tracking latency (milliseconds).',
+            'avg_association_latency_ms': 'Mean per-frame tracker data-association CPU/CPU+GPU overhead (milliseconds).',
+            'min_latency_ms': 'Minimum observed per-frame processing latency in milliseconds.',
+            'max_latency_ms': 'Maximum observed per-frame processing latency (worst spike) in milliseconds.',
+            'latency_jitter_ms': 'Frame latency spread in milliseconds (Max Latency minus Min Latency). Lower is steadier.',
+            // Identity & v5.0 Surgical Tracking
+            'observed_id_switches': 'Real GT-free in-shot ID break count: tracks ending at frame t replaced within 1–3 frames by a new overlapping ID (IoU >= 0.35). Lower is better.',
+            'ids_consolidated': 'Real online ID breaks/fragments merged back together by v5.0 offline stitching (Online IDs minus Final IDs). Higher indicates active repair.',
+            'id_consolidation_rate_pct': 'Percentage of Pass-1 online track fragmentations fused into unified final tracks by v5.0 offline stitching.',
+            'unique_ids_online': 'Raw unique track IDs created during Pass 1 online tracking before offline consolidation.',
+            'unique_ids_final': 'Final unique persistent track IDs remaining after offline tracklet stitching.',
+            'unique_ids_count': 'Total distinct object track IDs present in the final tracked output.',
+            'mean_track_length_frames': 'Average track lifespan measured in frames across all final unique track IDs. Longer means steadier lock.',
+            'median_track_length_frames': 'Median track lifespan in frames across final tracks (resistant to short noisy detections).',
+            'long_tracks_pct': 'Percentage of final track IDs surviving at least 30 frames (>= ~1s continuous lock). Higher means fewer short fragments.',
+            'single_frame_tracks_count': 'Count of ephemeral track IDs that appeared on only 1 single frame (noise/flicker gauge). Lower is cleaner.',
+            'track_continuity_ratio_pct': 'Mean track lifespan expressed as a percentage of total video frames. Higher indicates long persistent locks.',
+            'reid_scene_cuts': 'Hard camera scene cuts detected by the histogram and optical-flow cut detector.',
+            'reid_matches': 'Objects successfully re-matched via ReID / constellation cues across camera transitions.',
+            'reid_unmatched': 'Dormant identities remaining unmatched after ReID transition checks.',
+            'tracklet_stitches_intra': 'Tracklet fragments merged across short gaps/occlusions within the same camera shot.',
+            'tracklet_stitches_cross': 'Tracklet identities linked across hard camera cuts via constellation/appearance matching.',
+            'tai_suppressed_spawns': 'Spurious duplicate track ID spawns blocked at creation by Track-Aware Initialization (TAI).',
+            'constellation_cut_rescues': 'Identities recovered across camera cuts using spatial constellation + appearance structure.',
+            'qubo_solve_count': 'Collision islands solved by the QUBO quadratic combinatorial solver.',
+            'qubo_match_count': 'Track-to-detection assignments accepted by QUBO optimization inside collision islands.',
+            'qubo_gated_skips': 'Islands skipped past heavy QUBO solving when motion/confidence gating deemed them trivial.',
+            'intra_shot_reentry_matches': 'Re-entered tracks matched back to dormant tracks within the same shot.',
+            'lowe_margin_rejects': 'Ambiguous re-entry candidates rejected by Lowe ratio margin filtering.',
+            'witness_vouches_cast': 'Co-occurring relational witness votes cast between nearby tracks.',
+            'witness_multi_agree_accepts': 'Candidate links accepted after multi-witness neighborhood consensus.',
+            'witness_cannot_link_blocks': 'Invalid merges blocked by hard spatiotemporal cannot-link constraints.',
+            'witness_direct_edges': 'Direct co-visibility edges recorded in the witness graph.',
+            'witness_gossip_edges': '2-hop transitive co-visibility edges propagated in the witness graph.',
+            'witness_bidirectional_qubo_hits': 'Symmetric bidirectional witness matches confirmed during QUBO assignment.',
+            'tracklet_stitch_total_ms': 'Total wall time in milliseconds spent running Pass 2 surgical tracklet stitching.',
+            // File Size & Bitrate Paired
+            'orig_file_size_mb': 'Measured file size of the original input video in megabytes (MB).',
+            'proc_file_size_mb': 'Measured file size of the processed output video in megabytes (MB).',
+            'size_difference_mb': 'File size change in MB (Output Size minus Input Size; negative means smaller output).',
+            'compression_ratio': 'Measured Output / Input file size ratio (values under 1.0x mean smaller output than source).',
+            'Compression_Ratio': 'Measured Output / Input file size ratio (values under 1.0x mean smaller output than source).',
+            'orig_bitrate_mbps': 'Measured video bitrate of the original input file from FFprobe in Mbps.',
+            'proc_bitrate_mbps': 'Measured video bitrate of the processed output file from FFprobe in Mbps.',
+            'bitrate_ratio': 'Ratio of Output Bitrate to Input Bitrate (proc_bitrate_mbps / orig_bitrate_mbps).',
+            // Audio Paired
+            'orig_audio_codec': 'Audio stream codec detected in the original input video (e.g. aac, opus).',
+            'proc_audio_codec': 'Audio stream codec written into the processed output video.',
+            'orig_audio_bitrate_kbps': 'Audio stream bitrate of the original input video in kbps.',
+            'proc_audio_bitrate_kbps': 'Audio stream bitrate of the processed output video in kbps.',
+            'audio_retained': 'Whether the output video retained a valid audio stream from the source.',
+            // Geometry, Codec, PixFmt, Timing Paired
+            'orig_resolution': 'Pixel dimensions (Width x Height) of the original input video.',
+            'proc_resolution': 'Pixel dimensions (Width x Height) of the processed output video.',
+            'orig_width': 'Horizontal frame width in pixels of the original input video.',
+            'proc_width': 'Horizontal frame width in pixels of the processed output video.',
+            'orig_height': 'Vertical frame height in pixels of the original input video.',
+            'proc_height': 'Vertical frame height in pixels of the processed output video.',
+            'orig_codec': 'Video compression codec of the original input file (e.g. h264, hevc, vp9).',
+            'proc_codec': 'Video compression codec of the processed output file (e.g. hevc, h264).',
+            'orig_pixel_format': 'Pixel chroma/bit-depth format of the original input video (e.g. yuv420p).',
+            'proc_pixel_format': 'Pixel chroma/bit-depth format of the processed output video (e.g. yuv420p).',
+            'orig_fps': 'Frame rate (frames per second) of the original input video.',
+            'proc_fps': 'Frame rate (frames per second) of the encoded output video.',
+            'orig_duration_s': 'Total playback duration of the original input video in seconds.',
+            'proc_duration_s': 'Total playback duration of the processed output video in seconds.',
+            'duration_difference_s': 'Playback duration delta in seconds (Output Duration minus Input Duration).',
+            'orig_frame_count': 'Total decoded video frames present in the original input video.',
+            'proc_frame_count': 'Total video frames written into the processed output video.',
+            'frame_count_difference': 'Frame count difference between output and input videos (should be 0).',
+            // Resource & PyTorch Memory
+            'peak_vram_mb': 'Peak system-wide GPU VRAM utilization in MB observed via NVML during processing.',
+            'Peak_VRAM_MB': 'Peak system-wide GPU VRAM utilization in MB observed via NVML during processing.',
+            'peak_vram_allocated_mb': 'Peak live PyTorch tensor memory allocated on GPU (torch.cuda.max_memory_allocated) in MB.',
+            'peak_vram_reserved_mb': 'Peak PyTorch CUDA allocator reserved footprint (torch.cuda.max_memory_reserved) in MB.',
+            'peak_ram_mb': 'Peak host system RAM consumed during processing in MB.',
+            'peak_cpu_percent': 'Peak host CPU utilization percentage observed during processing.',
+            'peak_gpu_util_percent': 'Peak GPU compute core utilization percentage observed via NVML.',
+            // Detections & Motion
+            'Total_Detections': 'Total YOLOv8 bounding-box detections counted across all video frames.',
+            'total_detections': 'Total YOLOv8 bounding-box detections counted across all video frames.',
+            'YOLO_Count': 'Total YOLOv8 bounding-box detections counted across all video frames.',
+            'avg_confidence': 'Mean YOLOv8 detection confidence score across all detected bounding boxes (0-1).',
+            'avg_detections_per_frame': 'Average number of detected objects per video frame.',
+            'max_concurrent_objects': 'Highest number of objects detected simultaneously in any single frame.',
+            'mean_box_area_px': 'Mean bounding-box pixel area (width * height) across all detections.',
+            'avg_motion_vector_px': 'Average frame-to-frame optical flow motion magnitude measured in pixels.',
+            'spatial_complexity': 'Measured spatial texture/edge variance complexity across frames.',
+            'unique_classes_count': 'Number of distinct COCO/object classes detected across the video.',
+            'most_common_class': 'Most frequently detected object class label in the video.',
+            'most_common_class_count': 'Total detection count for the most frequently detected object class.',
+            'least_common_class': 'Least frequently detected object class label in the video.',
+            'least_common_class_count': 'Total detection count for the least frequently detected object class.',
+            'class_distribution': 'JSON breakdown of total detections grouped by object class name.',
+            // Adaptive HFDR & Mode Controller
+            'mode_a_frames': 'Frames processed using Adaptive Mode A (lightweight temporal detail reuse).',
+            'mode_b_frames': 'Frames processed using Adaptive Mode B (ROI-guided HFDR sharpening).',
+            'mode_a_pct': 'Percentage of total frames handled in Adaptive Mode A.',
+            'mode_b_pct': 'Percentage of total frames handled in Adaptive Mode B.',
+            'hfdr_fresh_count': 'High-frequency detail maps freshly extracted from frames during HFDR.',
+            'hfdr_cached_count': 'High-frequency detail maps reused from cache on low-motion frames.',
+            'hfdr_gated_count': 'Frames where HFDR sharpening was skipped/gated to preserve quality or speed.',
+            'final_pid_alpha': 'Final PID controller sharpening blend factor (alpha) at the end of the run.',
+            'final_filter_strength': 'Final adaptive FFmpeg unsharp filter strength selected by the controller.',
+            'ffmpeg_unsharp_amount': 'FFmpeg unsharp mask intensity configured for output encoding.',
+            'controller_adjustments': 'Total parameter tuning steps executed by the adaptive PID controller.',
+            'mode_switches': 'Number of transitions between Adaptive Mode A and Adaptive Mode B.',
+            // Encoder Config
+            'ffmpeg_encoder': 'FFmpeg video encoder binary/codec used (e.g. hevc_nvenc or libx264).',
+            'ffmpeg_preset': 'Encoder speed/quality preset actually applied (e.g. p4 for NVENC, ultrafast/medium for x264).',
+            'ffmpeg_crf': 'Constant Rate Factor / Constant Quality parameter used for FFmpeg encoding.',
+            'adaptive_profile': 'Active pipeline adaptive processing mode profile for this run.'
         };
 
+        const METRIC_DESCRIPTIONS_CANONICAL = Object.fromEntries(
+            Object.entries(METRIC_DESCRIPTIONS).map(([k, v]) => [normalizeMetricKey(k), v])
+        );
+
+        function getMetricDescription(metricKey = '', label = '', canonicalHint = '') {
+            const rawKey = String(metricKey || '').trim();
+            const canonical = canonicalHint || normalizeMetricKey(rawKey || label);
+            if (rawKey && METRIC_DESCRIPTIONS[rawKey]) return METRIC_DESCRIPTIONS[rawKey];
+            if (canonical && METRIC_DESCRIPTIONS_CANONICAL[canonical]) return METRIC_DESCRIPTIONS_CANONICAL[canonical];
+            const readable = String(label || formatMetricLabel(rawKey || canonical) || 'Metric').trim();
+            return `${readable} — directly measured pipeline telemetry from processing stats or FFprobe.`;
+        }
+
         const SUMMARY_CARD_DEFS = [
-            { label: 'VMAF Score', sub: 'Quality Metric', desc: METRIC_DESCRIPTIONS.vmaf },
-            { label: 'MOTA', sub: 'Tracking Quality', desc: METRIC_DESCRIPTIONS.MOTA },
-            { label: 'SSIM', sub: 'Structural Sim.', desc: METRIC_DESCRIPTIONS.SSIM },
-            { label: 'PSNR', sub: 'dB Peak Sig.', desc: METRIC_DESCRIPTIONS.PSNR },
-            { label: 'DetA Score', sub: 'Detection Accuracy', desc: METRIC_DESCRIPTIONS.DetA },
-            { label: 'Total Det.', sub: 'Across runs', desc: METRIC_DESCRIPTIONS.Total_Detections },
-            { label: 'FPS', sub: 'Pipeline Speed', desc: METRIC_DESCRIPTIONS.Avg_Pipeline_FPS },
-            { label: 'Avg Latency', sub: 'ms per frame', desc: METRIC_DESCRIPTIONS.Avg_Latency_ms }
+            { label: 'VMAF Score', sub: 'LibVMAF Perceptual', why: 'Full-reference perceptual fidelity against the original video (0–100 scale via FFmpeg libvmaf). Higher means minimal compression loss.', desc: METRIC_DESCRIPTIONS.vmaf },
+            { label: 'SSIM', sub: 'Structural Sim.', why: 'Measures local pixel luminance, contrast & edge structure preservation (0–1 scale). Values above 0.96 stay visually sharp.', desc: METRIC_DESCRIPTIONS.SSIM },
+            { label: 'PSNR', sub: 'Peak Signal dB', why: 'Pixel-level signal-to-noise ratio in decibels relative to the source video. Higher dB means lower quantization distortion.', desc: METRIC_DESCRIPTIONS.PSNR },
+            { label: 'Pipeline FPS', sub: 'Pass 1+2 End-to-End', why: 'True combined speed: total video frames divided by Pass 1 tracking + Pass 2 NVENC rendering wall-clock time.', desc: METRIC_DESCRIPTIONS.avg_fps },
+            { label: 'Infer Latency', sub: 'GPU ms / frame', why: 'Mean per-frame YOLOv8 detection + association latency measured on GPU during Pass 1 tracking. Lower enables real-time throughput.', desc: METRIC_DESCRIPTIONS.avg_inference_latency_ms },
+            { label: 'Comp. Ratio', sub: 'Output / Input Size', why: 'Processed file size divided by input size via FFprobe. Ratios below 1.00× compress storage while retaining annotated tracking visuals.', desc: METRIC_DESCRIPTIONS.compression_ratio },
+            { label: 'Total Det.', sub: 'Observed YOLO Boxes', why: 'Cumulative count of real YOLOv8 bounding-box detections processed across every video frame in the selected scope.', desc: METRIC_DESCRIPTIONS.Total_Detections },
+            { label: 'Peak VRAM', sub: 'NVML / PyTorch MB', why: 'Peak GPU memory footprint recorded during processing. Tracks FP16 Batch-8 inference + NVENC memory efficiency.', desc: METRIC_DESCRIPTIONS.peak_vram_mb }
+        ];
+
+        const V5_SUMMARY_CARD_DEFS = [
+            { label: 'Scene Cuts', sub: 'Hard Cut Triggers', why: 'Camera cuts detected via histogram & motion deltas; clears stale motion state so cross-cut ReID & constellation rescue fire cleanly.', desc: METRIC_DESCRIPTIONS.reid_scene_cuts },
+            { label: 'Intra Stitches', sub: 'Same-Shot Occlusions', why: 'Fragmented tracklets fused across temporary occlusions inside a single shot via cubic spline motion & frozen banks.', desc: METRIC_DESCRIPTIONS.tracklet_stitches_intra },
+            { label: 'Cross Stitches', sub: 'Across-Cut Identity', why: 'Objects re-linked across hard camera cuts using cross-shot visual embeddings & topological constellation cues.', desc: METRIC_DESCRIPTIONS.tracklet_stitches_cross },
+            { label: 'TAI Suppressed', sub: 'Duplicate Birth Blocks', why: 'Track-Aware Initialization blocks duplicate new ID spawns on top of already-tracked targets before clutter accumulates.', desc: METRIC_DESCRIPTIONS.tai_suppressed_spawns },
+            { label: 'Cut Rescues', sub: 'Constellation Recovery', why: 'Identities recovered immediately after camera cuts using relative neighbor geometry even without ReID neural weights.', desc: METRIC_DESCRIPTIONS.constellation_cut_rescues },
+            { label: 'IDs Consolidated', sub: 'Pass-2 Repaired Splits', why: 'Exact count of online ID breaks fused back into unified identities (Online IDs minus Final IDs, plus Avg Consolidation %).', desc: METRIC_DESCRIPTIONS.ids_consolidated },
+            { label: 'QUBO Solves', sub: 'Island Optimization', why: 'Dense multi-track collision islands resolved via quadratic Gromov-Wasserstein + bipartite QUBO optimization.', desc: METRIC_DESCRIPTIONS.qubo_solve_count },
+            { label: 'Obs. ID Switches', sub: 'In-Shot Handoff Breaks', why: 'Observable zero-GT in-shot handoffs (track disappears, overlapping new ID spawns <=3 frames later), paired with track lifespan.', desc: METRIC_DESCRIPTIONS.observed_id_switches }
         ];
 
         function renderSummarySkeletonCards() {
             const host = document.getElementById('summaryCards');
-            if (!host) return;
-            host.innerHTML = SUMMARY_CARD_DEFS.map(card => {
-                return `<div class="stat-card stat-card-skeleton"><span class="stat-value-skeleton" aria-hidden="true"></span><div class="stat-label">${card.label}</div><span class="stat-sub-skeleton" aria-hidden="true"></span></div>`;
-            }).join('');
+            if (host) {
+                host.innerHTML = SUMMARY_CARD_DEFS.map(card => {
+                    return `<div class="stat-card stat-card-skeleton"><span class="stat-value-skeleton" aria-hidden="true"></span><div class="stat-label">${card.label}</div><span class="stat-sub-skeleton" aria-hidden="true"></span></div>`;
+                }).join('');
+            }
+            const v5Host = document.getElementById('v5SummaryCards');
+            if (v5Host) {
+                v5Host.innerHTML = V5_SUMMARY_CARD_DEFS.map(card => {
+                    return `<div class="stat-card stat-card-v5 stat-card-skeleton"><span class="stat-value-skeleton" aria-hidden="true"></span><div class="stat-label">${card.label}</div><span class="stat-sub-skeleton" aria-hidden="true"></span></div>`;
+                }).join('');
+            }
         }
 
         function setSummaryLoadingState(isLoading) {
@@ -3752,33 +4404,90 @@
                 return;
             }
             const r = payload.records || [];
-            const summary = payload.views?.summary || summarizeBenchmarkRecords(r);
+            const summary = (payload.views?.summary && payload.views.summary.compRatio && payload.views.summary.sceneCuts)
+                ? payload.views.summary
+                : summarizeBenchmarkRecords(r);
             const vmafAvg = summary.vmaf.count ? summary.vmaf.sum / summary.vmaf.count : 0;
-            const motaAvg = summary.mota.count ? summary.mota.sum / summary.mota.count : 0;
-            const detaAvg = summary.deta.count ? summary.deta.sum / summary.deta.count : 0;
             const ssimAvg = summary.ssim.count ? summary.ssim.sum / summary.ssim.count : 0;
             const psnrAvg = summary.psnr.count ? summary.psnr.sum / summary.psnr.count : 0;
             const fpsAvg = summary.fps.count ? summary.fps.sum / summary.fps.count : 0;
             const latAvg = summary.latency.count ? summary.latency.sum / summary.latency.count : 0;
+            const compAvg = summary.compRatio.count ? summary.compRatio.sum / summary.compRatio.count : 0;
+            const vramAvg = summary.peakVram.count ? summary.peakVram.sum / summary.peakVram.count : 0;
             const det = summary.detections.sum;
             const cards = [
                 { label: SUMMARY_CARD_DEFS[0].label, value: num(vmafAvg, 2), sub: SUMMARY_CARD_DEFS[0].sub, color: 'from-emerald-400 to-emerald-600' },
-                { label: SUMMARY_CARD_DEFS[1].label, value: num(motaAvg, 2), sub: SUMMARY_CARD_DEFS[1].sub, color: 'from-cyan-400 to-cyan-600' },
-                { label: SUMMARY_CARD_DEFS[2].label, value: num(ssimAvg, 4), sub: SUMMARY_CARD_DEFS[2].sub, color: 'from-indigo-400 to-indigo-600' },
-                { label: SUMMARY_CARD_DEFS[3].label, value: num(psnrAvg, 2), sub: SUMMARY_CARD_DEFS[3].sub, color: 'from-violet-400 to-purple-600' },
-                { label: SUMMARY_CARD_DEFS[4].label, value: num(detaAvg, 2), sub: SUMMARY_CARD_DEFS[4].sub, color: 'from-fuchsia-400 to-pink-600' },
-                { label: SUMMARY_CARD_DEFS[5].label, value: compactNumber(det, 1), sub: `Across ${r.length} runs`, color: 'from-amber-400 to-amber-600' },
-                { label: SUMMARY_CARD_DEFS[6].label, value: num(fpsAvg, 1), sub: SUMMARY_CARD_DEFS[6].sub, color: 'from-orange-400 to-orange-600' },
-                { label: SUMMARY_CARD_DEFS[7].label, value: num(latAvg, 1), sub: SUMMARY_CARD_DEFS[7].sub, color: 'from-rose-400 to-rose-600' }
+                { label: SUMMARY_CARD_DEFS[1].label, value: num(ssimAvg, 4), sub: SUMMARY_CARD_DEFS[1].sub, color: 'from-indigo-400 to-indigo-600' },
+                { label: SUMMARY_CARD_DEFS[2].label, value: num(psnrAvg, 2), sub: SUMMARY_CARD_DEFS[2].sub, color: 'from-violet-400 to-purple-600' },
+                { label: SUMMARY_CARD_DEFS[3].label, value: num(fpsAvg, 1), sub: SUMMARY_CARD_DEFS[3].sub, color: 'from-cyan-400 to-cyan-600' },
+                { label: SUMMARY_CARD_DEFS[4].label, value: `${num(latAvg, 1)}ms`, sub: SUMMARY_CARD_DEFS[4].sub, color: 'from-rose-400 to-rose-600' },
+                { label: SUMMARY_CARD_DEFS[5].label, value: `${num(compAvg, 2)}×`, sub: SUMMARY_CARD_DEFS[5].sub, color: 'from-fuchsia-400 to-pink-600' },
+                { label: SUMMARY_CARD_DEFS[6].label, value: compactNumber(det, 1), sub: `Across ${r.length} runs`, color: 'from-amber-400 to-amber-600' },
+                { label: SUMMARY_CARD_DEFS[7].label, value: `${num(vramAvg, 0)} MB`, sub: SUMMARY_CARD_DEFS[7].sub, color: 'from-orange-400 to-orange-600' }
             ];
             const cmap = { 'emerald-400': '#34d399', 'emerald-600': '#059669', 'cyan-400': '#22d3ee', 'cyan-600': '#0891b2', 'indigo-400': '#818cf8', 'indigo-600': '#4f46e5', 'violet-400': '#a78bfa', 'purple-600': '#9333ea', 'amber-400': '#fbbf24', 'amber-600': '#d97706', 'orange-400': '#fb923c', 'orange-600': '#ea580c', 'rose-400': '#fb7185', 'rose-600': '#e11d48', 'fuchsia-400': '#e879f9', 'pink-600': '#db2777' };
             document.getElementById('summaryCards').innerHTML = cards.map((c, idx) => {
                 const [fromToken, toToken] = c.color.split(' ');
                 const fromHex = cmap[fromToken.replace('from-', '')] || '#f59e0b';
                 const toHex = cmap[toToken.replace('to-', '')] || '#ea580c';
-                const metricDesc = (SUMMARY_CARD_DEFS[idx] || {}).desc || '';
-                return `<div class="stat-card group relative" title="${metricDesc}"><div class="stat-value" style="background:linear-gradient(135deg, ${fromHex}, ${toHex});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.value}</div><div class="stat-label">${c.label}</div><div class="text-[10px] text-zinc-500 mt-1 mono uppercase tracking-widest">${c.sub}</div><div class="absolute left-0 top-full mt-1 pointer-events-none group-hover:pointer-events-auto hidden group-hover:block z-50 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-300 whitespace-normal max-w-xs bottom-auto">${metricDesc}</div></div>`;
+                const def = SUMMARY_CARD_DEFS[idx] || {};
+                const fullHover = `${def.why || ''} ${def.desc || ''}`.trim();
+                const escBody = fullHover.replace(/"/g, '&quot;');
+                const escTitle = String(c.label || '').replace(/"/g, '&quot;');
+                return `<div class="stat-card relative" data-tile-title="${escTitle}" data-tile-body="${escBody}" data-tile-accent="amber" tabindex="0"><div class="stat-value" style="background:linear-gradient(135deg, ${fromHex}, ${toHex});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.value}</div><div class="stat-label">${c.label}</div><div class="stat-sub-line">${c.sub}</div></div>`;
             }).join('');
+
+            const v5Section = document.getElementById('v5SummarySection');
+            const v5Host = document.getElementById('v5SummaryCards');
+            if (v5Section && v5Host) {
+                const hideForLegacyOnly = (activeVersionTab === 'v45' || activeVersionTab === 'v40');
+                v5Section.classList.toggle('hidden', hideForLegacyOnly);
+                if (!hideForLegacyOnly) {
+                    const fmtBucket = (b, fallbackText = '--') => {
+                        if (!b || b.count <= 0) return fallbackText;
+                        const val = Number(b.sum || 0);
+                        return val < 10000 ? Math.round(val).toLocaleString() : compactNumber(val, 1);
+                    };
+                    const consolVal = summary.idsConsolidated.count > 0
+                        ? fmtBucket(summary.idsConsolidated)
+                        : '--';
+                    const consolSub = summary.idConsolRate.count > 0
+                        ? `Avg ${num(summary.idConsolRate.sum / summary.idConsolRate.count, 1)}% merged`
+                        : (summary.v5Count > 0 ? 'Next v5.0 run' : 'Pass-2 Splits');
+                    const obsSwitchVal = summary.observedIdSwitches.count > 0
+                        ? fmtBucket(summary.observedIdSwitches)
+                        : '--';
+                    const obsSwitchSub = summary.meanTrackLen.count > 0
+                        ? `Avg ${num(summary.meanTrackLen.sum / summary.meanTrackLen.count, 1)}f lock`
+                        : (summary.witnessVouches.count > 0 ? `${fmtBucket(summary.witnessVouches)} vouches` : 'Next v5.0 run');
+                    const quboVal = summary.quboSolves.count > 0
+                        ? fmtBucket(summary.quboSolves)
+                        : '--';
+                    const quboSub = summary.quboSkips.count > 0
+                        ? `${fmtBucket(summary.quboSkips)} gated skips`
+                        : 'Next v5.0 run';
+                    const v5Cards = [
+                        { value: fmtBucket(summary.sceneCuts, '0'), sub: `${summary.sceneCuts.count} logged runs`, color: 'from-rose-400 to-rose-600' },
+                        { value: fmtBucket(summary.intraStitches, '0'), sub: `${summary.intraStitches.count} v5.0 runs`, color: 'from-cyan-400 to-cyan-600' },
+                        { value: fmtBucket(summary.crossStitches, '0'), sub: `${summary.crossStitches.count} v5.0 runs`, color: 'from-emerald-400 to-emerald-600' },
+                        { value: fmtBucket(summary.taiSuppressed, '0'), sub: `${summary.taiSuppressed.count} v5.0 runs`, color: 'from-violet-400 to-purple-600' },
+                        { value: fmtBucket(summary.cutRescues, '0'), sub: `${summary.cutRescues.count} v5.0 runs`, color: 'from-amber-400 to-amber-600' },
+                        { value: consolVal, sub: consolSub, color: 'from-emerald-400 to-emerald-600' },
+                        { value: quboVal, sub: quboSub, color: 'from-fuchsia-400 to-pink-600' },
+                        { value: obsSwitchVal, sub: obsSwitchSub, color: 'from-orange-400 to-orange-600' }
+                    ];
+                    v5Host.innerHTML = v5Cards.map((c, idx) => {
+                        const [fromToken, toToken] = c.color.split(' ');
+                        const fromHex = cmap[fromToken.replace('from-', '')] || '#10b981';
+                        const toHex = cmap[toToken.replace('to-', '')] || '#059669';
+                        const def = V5_SUMMARY_CARD_DEFS[idx] || {};
+                        const fullHover = `${def.why || ''} ${def.desc || ''}`.trim();
+                        const escBody = fullHover.replace(/"/g, '&quot;');
+                        const escTitle = String(def.label || '').replace(/"/g, '&quot;');
+                        return `<div class="stat-card stat-card-v5 relative" data-tile-title="${escTitle}" data-tile-body="${escBody}" data-tile-accent="emerald" tabindex="0"><div class="stat-value" style="background:linear-gradient(135deg, ${fromHex}, ${toHex});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${c.value}</div><div class="stat-label text-emerald-300">${def.label || ''}</div><div class="stat-sub-line">${c.sub}</div></div>`;
+                    }).join('');
+                }
+            }
             setSummaryLoadingState(false);
         }
 
@@ -3793,7 +4502,9 @@
             const rows = filtered.map(metric => {
                 const aliasInfo = metric.aliases.length > 1 ? `Merged aliases: ${metric.aliases.join(', ')}` : `Source key: ${metric.aliases[0] || metric.metricName}`;
                 const countValue = Number(metric.count || 0);
-                return `<tr><td><div class="metric-name"><span>${metric.metricName}</span><span class="metric-alias">${aliasInfo}</span></div></td><td>${num(metric.min, 4)}</td><td>${num(metric.avg, 4)}</td><td>${num(metric.max, 4)}</td><td>${num(metric.stddev, 4)}</td><td title="${countValue.toLocaleString()}">${compactNumber(countValue, 1)}</td></tr>`;
+                const metricDesc = getMetricDescription(metric.aliases[0] || metric.canonical, metric.metricName, metric.canonical);
+                const escDesc = String(metricDesc).replace(/"/g, '&quot;');
+                return `<tr title="${escDesc}"><td class="cursor-help" title="${escDesc}"><div class="metric-name"><span>${metric.metricName}</span><span class="metric-alias">${aliasInfo}</span></div></td><td>${num(metric.min, 4)}</td><td>${num(metric.avg, 4)}</td><td>${num(metric.max, 4)}</td><td>${num(metric.stddev, 4)}</td><td title="${countValue.toLocaleString()} runs">${compactNumber(countValue, 1)}</td></tr>`;
             }).join('');
             document.getElementById('aggregateTableBody').innerHTML = rows || '<tr><td colspan="6" class="text-center text-zinc-400 py-6 mono">No aggregated metrics yet. Run benchmarks to summon statistics.</td></tr>';
             document.getElementById('aggTotalMetrics').textContent = String(totalRawMetrics);
@@ -3880,14 +4591,25 @@
 
                 const rowVerClass = nowVer === 'v5.0' ? 'row-v50' : (nowVer === 'v4.5' ? 'row-v45' : 'row-v40');
                 rowsHtml += `<tr class="${rowVerClass}">${unifiedColumns.map((col, colIdx) => {
-                    const v = formatRecordFieldValue(row, col);
-                    const cell = v && typeof v === 'object' ? JSON.stringify(v) : (v === null || v === undefined ? '' : String(v));
                     const canonical = String(col.canonical || '').toLowerCase();
                     const metricKey = col.preferredKey || col.aliases[0] || col.canonical;
-                    const metricDesc = METRIC_DESCRIPTIONS[metricKey] || '';
-                    const fullDetectionValue = getMetricValue(row, col.aliases);
-                    const titleAttr = metricDesc || (canonical.includes('detection') || canonical.includes('count') ? String(fullDetectionValue || '') : '');
-                    const finalTitle = titleAttr ? ` title="${String(titleAttr).replace(/"/g, '&quot;')}"` : '';
+                    const metricDesc = getMetricDescription(metricKey, col.label, col.canonical);
+                    if (canonical === DRIVE_URL_CANONICAL) {
+                        const rawUrl = String(getMetricValue(row, col.aliases) || '').trim();
+                        if (!/^https?:\/\//i.test(rawUrl)) {
+                            return `<td class="text-zinc-500 mono text-xs" title="${metricDesc.replace(/"/g, '&quot;')}">--</td>`;
+                        }
+                        const safeUrl = rawUrl.replace(/"/g, '&quot;');
+                        return `<td><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="control-pill drive-open-pill !h-7 !px-2.5 text-amber-300 hover:text-amber-200 inline-flex items-center gap-1 whitespace-nowrap" title="Open video in Google Drive"><span>Open</span><svg class="ui-icon !w-3 !h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></td>`;
+                    }
+                    const v = formatRecordFieldValue(row, col);
+                    const cell = v && typeof v === 'object' ? JSON.stringify(v) : (v === null || v === undefined ? '' : String(v));
+                    const rawVal = getMetricValue(row, col.aliases);
+                    const valPrefix = (canonical.includes('detection') || canonical.includes('count')) && isMeaningfulValue(rawVal)
+                        ? `${String(rawVal)} — `
+                        : '';
+                    const titleAttr = `${valPrefix}${metricDesc}`;
+                    const finalTitle = ` title="${String(titleAttr).replace(/"/g, '&quot;')}"`;
                     if (colIdx === 0) {
                         return `<td${finalTitle}><div class="flex items-center justify-between gap-2"><span class="truncate">${cell}</span>${getVersionBadgeHtml(row)}</div></td>`;
                     }
@@ -3897,25 +4619,76 @@
 
             table.innerHTML = `<thead><tr>${unifiedColumns.map(col => {
                 const metricKey = col.preferredKey || col.aliases[0] || col.canonical;
-                const metricDesc = METRIC_DESCRIPTIONS[metricKey] || '';
-                const titleAttr = metricDesc ? ` title="${metricDesc.replace(/"/g, '&quot;')}"` : '';
+                const metricDesc = getMetricDescription(metricKey, col.label, col.canonical);
+                const titleAttr = ` title="${metricDesc.replace(/"/g, '&quot;')}"`;
                 return `<th${titleAttr} class="cursor-help">${col.label}</th>`;
             }).join('')}${recordSelectionModeEnabled ? '<th class="record-select-col"><input id="recordsSelectAll" type="checkbox" aria-label="Select all visible benchmark records" /></th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody>`;
 
             if (paginationBar) {
-                const remainingRows = Math.max(0, filtered.length - displayRows.length);
-                if (remainingRows > 0) {
+                const totalFiltered = filtered.length;
+                const shownCount = displayRows.length;
+                const remainingRows = Math.max(0, totalFiltered - shownCount);
+                const nextBatch = Math.min(RECORDS_PAGE_BATCH, remainingRows);
+                const pctLoaded = totalFiltered > 0 ? Math.min(100, Math.round((shownCount / totalFiltered) * 100)) : 100;
+
+                if (totalFiltered > RECORDS_INITIAL_BATCH) {
                     paginationBar.classList.remove('hidden');
-                    paginationBar.innerHTML = `
-                        <span>Showing ${displayRows.length} of ${filtered.length} records (low-memory mode)</span>
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="recordsLoadMoreBtn" class="control-pill">Load ${Math.min(RECORDS_PAGE_BATCH, remainingRows)} More (${remainingRows} left)</button>
-                            <button type="button" id="recordsShowAllBtn" class="control-pill">Show All</button>
-                        </div>`;
-                    const moreBtn = document.getElementById('recordsLoadMoreBtn');
-                    const allBtn = document.getElementById('recordsShowAllBtn');
-                    if (moreBtn) moreBtn.addEventListener('click', () => { recordsRenderLimit += RECORDS_PAGE_BATCH; renderRecordsTable(records, filter, true); });
-                    if (allBtn) allBtn.addEventListener('click', () => { recordsRenderLimit = filtered.length; renderRecordsTable(records, filter, true); });
+                    if (remainingRows > 0) {
+                        paginationBar.innerHTML = `
+                            <div class="pagination-meta-group">
+                                <div class="pagination-meta-top">
+                                    <span>Showing <span class="pagination-count-strong">${shownCount}</span> of <span class="text-white font-semibold">${totalFiltered}</span> records</span>
+                                    <span class="pagination-mode-tag"><span class="pagination-mode-dot"></span>Low-Memory · ${pctLoaded}%</span>
+                                    <span class="text-zinc-500">${remainingRows} remaining</span>
+                                </div>
+                                <div class="pagination-progress-track" aria-hidden="true">
+                                    <div class="pagination-progress-fill" style="width:${pctLoaded}%"></div>
+                                </div>
+                            </div>
+                            <div class="pagination-actions-group">
+                                <button type="button" id="recordsLoadMoreBtn" class="control-pill pagination-btn-primary">
+                                    <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9" />
+                                    </svg>
+                                    <span>Load ${nextBatch} More</span>
+                                    <span class="pagination-btn-badge">+${nextBatch}</span>
+                                </button>
+                                <button type="button" id="recordsShowAllBtn" class="control-pill">
+                                    <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="4" rx="1" />
+                                        <rect x="3" y="10" width="18" height="4" rx="1" />
+                                        <rect x="3" y="16" width="18" height="4" rx="1" />
+                                    </svg>
+                                    <span>Show All</span>
+                                    <span class="pagination-btn-badge">${totalFiltered}</span>
+                                </button>
+                            </div>`;
+                        const moreBtn = document.getElementById('recordsLoadMoreBtn');
+                        const allBtn = document.getElementById('recordsShowAllBtn');
+                        if (moreBtn) moreBtn.addEventListener('click', () => { recordsRenderLimit += RECORDS_PAGE_BATCH; renderRecordsTable(records, filter, true); });
+                        if (allBtn) allBtn.addEventListener('click', () => { recordsRenderLimit = filtered.length; renderRecordsTable(records, filter, true); });
+                    } else {
+                        paginationBar.innerHTML = `
+                            <div class="pagination-meta-group">
+                                <div class="pagination-meta-top">
+                                    <span>Showing all <span class="pagination-count-strong">${totalFiltered}</span> records</span>
+                                    <span class="pagination-mode-tag"><span class="pagination-mode-dot"></span>100% Loaded</span>
+                                </div>
+                                <div class="pagination-progress-track" aria-hidden="true">
+                                    <div class="pagination-progress-fill" style="width:100%"></div>
+                                </div>
+                            </div>
+                            <div class="pagination-actions-group">
+                                <button type="button" id="recordsCollapseBtn" class="control-pill">
+                                    <svg class="ui-icon !w-3.5 !h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="18 15 12 9 6 15" />
+                                    </svg>
+                                    <span>Collapse to ${RECORDS_INITIAL_BATCH}</span>
+                                </button>
+                            </div>`;
+                        const collapseBtn = document.getElementById('recordsCollapseBtn');
+                        if (collapseBtn) collapseBtn.addEventListener('click', () => { recordsRenderLimit = RECORDS_INITIAL_BATCH; renderRecordsTable(records, filter, true); });
+                    }
                 } else {
                     paginationBar.innerHTML = '';
                     paginationBar.classList.add('hidden');
@@ -4232,8 +5005,8 @@
                 data: {
                     labels,
                     datasets: [
-                        areaSeries('Pipeline FPS', records.map(r => metricNumOrNull(r, ['Avg_Pipeline_FPS', 'avg_fps'])), '#22d3ee', { yAxisID: 'yFps' }),
-                        areaSeries('Avg Latency (ms)', records.map(r => metricNumOrNull(r, ['Avg_Latency_ms', 'avg_latency_ms'])), '#f97316', { yAxisID: 'yLat' })
+                        areaSeries('Pipeline FPS', records.map(r => metricNumOrNull(r, ['avg_fps', 'Avg_Pipeline_FPS'])), '#22d3ee', { yAxisID: 'yFps' }),
+                        areaSeries('YOLO Latency (ms)', records.map(r => metricNumOrNull(r, ['avg_inference_latency_ms', 'avg_latency_ms', 'Avg_Latency_ms'])), '#f97316', { yAxisID: 'yLat' })
                     ]
                 },
                 options: chartOpts('Throughput Speed & Latency', {
@@ -4243,38 +5016,16 @@
                 })
             }));
 
-            // 3. VMAF vs MOTA Tracking Curve
-            const motaSeries = records.map(r => metricNumOrNull(r, ['MOTA_Score', 'mota_score', 'MOTA', 'mota']));
-            const idf1Series = records.map(r => metricNumOrNull(r, ['IDF1_Score', 'idf1_score', 'IDF1', 'idf1']));
-            const vmafSeries = records.map(r => metricNumOrNull(r, ['vmaf', 'VMAF']));
-            chartRefs.push(new Chart(document.getElementById('motaVmafChart'), {
-                type: 'line',
-                plugins: [versionEpochOverlayPlugin],
-                data: {
-                    labels,
-                    datasets: [
-                        areaSeries('VMAF', vmafSeries, '#f59e0b', { yAxisID: 'yQuality' }),
-                        areaSeries('MOTA', motaSeries, '#22d3ee', { yAxisID: 'yTracking', fill: false }),
-                        areaSeries('IDF1', idf1Series, '#a78bfa', { yAxisID: 'yTracking', fill: false, borderDash: [5, 4] })
-                    ]
-                },
-                options: chartOpts('VMAF vs MOTA Tracking Curve', {
-                    y: undefined,
-                    yQuality: commonYScale({ position: 'left', min: 50, max: 100 }),
-                    yTracking: commonYScale({ position: 'right', min: 50, max: 100, grid: { drawOnChartArea: false } })
-                })
-            }));
-
-            // 4. Quality Fingerprint Radar (Compares v5.0 vs v4.5 vs v4.0 overlaid when All Results is active!)
+            // 3. Quality & Speed Fingerprint Radar (Compares v5.0 vs v4.5 vs v4.0 overlaid when All Results is active)
             const ssimSeries = records.map(r => metricNumOrNull(r, ['ssim', 'SSIM'])).filter(Number.isFinite);
             const psnrSeries = records.map(r => metricNumOrNull(r, ['psnr', 'PSNR'])).filter(Number.isFinite);
             const radarProfile = (subset) => {
                 const vm = avgList(subset.map(r => metricNumOrNull(r, ['vmaf', 'VMAF'])).filter(Number.isFinite));
-                const mt = avgList(subset.map(r => metricNumOrNull(r, ['MOTA_Score', 'mota_score', 'MOTA', 'mota'])).filter(Number.isFinite));
-                const idf = avgList(subset.map(r => metricNumOrNull(r, ['IDF1_Score', 'idf1_score', 'IDF1', 'idf1'])).filter(Number.isFinite));
                 const ss = avgList(subset.map(r => metricNumOrNull(r, ['ssim', 'SSIM'])).filter(Number.isFinite)) * 100;
                 const ps = Math.min(100, avgList(subset.map(r => metricNumOrNull(r, ['psnr', 'PSNR'])).filter(Number.isFinite)) * 2.5);
-                return [vm, mt, idf, ss, ps];
+                const cf = avgList(subset.map(r => metricNumOrNull(r, ['avg_confidence', 'YOLO_Confidence_Avg'])).filter(Number.isFinite).map(v => v <= 1.0 ? v * 100 : v));
+                const fp = Math.min(100, avgList(subset.map(r => metricNumOrNull(r, ['avg_fps', 'Avg_Pipeline_FPS'])).filter(Number.isFinite)));
+                return [vm, ss, ps, cf, fp];
             };
             const v50Sub = records.filter(isV50Record);
             const v45Sub = records.filter(isV45Record);
@@ -4290,16 +5041,16 @@
                     : { border: '#f59e0b', bg: 'rgba(245,158,11,0.22)', pt: '#fde68a', lbl: activeVersionTab === 'v45' ? 'v4.5 Quality Profile' : 'Average Quality Profile' });
             const radarDatasets = (activeVersionTab === 'all' && overlayDatasets.length >= 2)
                 ? overlayDatasets
-                : [{ label: singleRadarColor.lbl, data: [avgList(vmafSeries.filter(Number.isFinite)), avgList(motaSeries.filter(Number.isFinite)), avgList(idf1Series.filter(Number.isFinite)), avgList(ssimSeries) * 100, Math.min(100, avgList(psnrSeries) * 2.5)], borderColor: singleRadarColor.border, backgroundColor: singleRadarColor.bg, borderWidth: 2.2, pointBackgroundColor: singleRadarColor.pt, pointRadius: 3.5 }];
+                : [{ label: singleRadarColor.lbl, data: radarProfile(records), borderColor: singleRadarColor.border, backgroundColor: singleRadarColor.bg, borderWidth: 2.2, pointBackgroundColor: singleRadarColor.pt, pointRadius: 3.5 }];
 
             chartRefs.push(new Chart(document.getElementById('qualityRadarChart'), {
                 type: 'radar',
-                data: { labels: ['VMAF', 'MOTA', 'IDF1', 'SSIM ×100', 'PSNR ×2.5'], datasets: radarDatasets },
+                data: { labels: ['VMAF', 'SSIM ×100', 'PSNR ×2.5', 'Conf %', 'FPS (≤100)'], datasets: radarDatasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        title: { display: true, text: 'Quality Fingerprint Radar', align: 'start', color: '#f4f4f5', font: { family: 'Outfit', size: 14, weight: '600' } },
+                        title: { display: true, text: 'Quality & Throughput Fingerprint Radar', align: 'start', color: '#f4f4f5', font: { family: 'Outfit', size: 14, weight: '600' } },
                         legend: sharedLegend,
                         tooltip: { ...sharedTooltip, callbacks: { title: items => items?.[0]?.label || '' } }
                     },
@@ -4317,26 +5068,7 @@
                 }
             }));
 
-            // 5. Tracking Health Panel
-            chartRefs.push(new Chart(document.getElementById('trackingHealthChart'), {
-                type: 'line',
-                plugins: [versionEpochOverlayPlugin],
-                data: {
-                    labels,
-                    datasets: [
-                        areaSeries('MOTA', records.map(r => metricNumOrNull(r, ['MOTA_Score', 'mota_score', 'MOTA', 'mota'])), '#22d3ee'),
-                        areaSeries('IDF1', records.map(r => metricNumOrNull(r, ['IDF1_Score', 'idf1_score', 'IDF1', 'idf1'])), '#a78bfa', { fill: false }),
-                        areaSeries('HOTA', records.map(r => metricNumOrNull(r, ['HOTA_Score', 'hota_score', 'HOTA', 'hota'])), '#34d399', { fill: false }),
-                        areaSeries('ID Switches', records.map(r => metricNumOrNull(r, ['ID_Switches', 'id_switches'])), '#f87171', { fill: false, yAxisID: 'ySecondary', borderDash: [5, 4] })
-                    ]
-                },
-                options: chartOpts('Tracking Health Panel (MOTA · IDF1 · HOTA)', {
-                    y: commonYScale({ min: 0, max: 100 }),
-                    ySecondary: commonYScale({ position: 'right', min: 0, grid: { drawOnChartArea: false } })
-                })
-            }));
-
-            // 6. Latency Envelope + Jitter
+            // 4. Latency Envelope + Jitter
             chartRefs.push(new Chart(document.getElementById('latencySpreadChart'), {
                 type: 'line',
                 plugins: [versionEpochOverlayPlugin],
@@ -4427,7 +5159,8 @@
                         areaSeries('Peak CPU %', records.map(r => metricNumOrNull(r, ['Peak_CPU_%', 'peak_cpu_percent'])), '#f97316', { yAxisID: 'util' }),
                         areaSeries('Peak GPU %', records.map(r => metricNumOrNull(r, ['Peak_GPU_Util_%', 'peak_gpu_util_percent'])), '#8b5cf6', { yAxisID: 'util' }),
                         areaSeries('Peak RAM MB', records.map(r => metricNumOrNull(r, ['Peak_RAM_MB', 'peak_ram_mb'])), '#22d3ee', { yAxisID: 'mem', fill: false }),
-                        areaSeries('Peak VRAM MB', records.map(r => metricNumOrNull(r, ['Peak_VRAM_MB', 'peak_vram_mb'])), '#10b981', { yAxisID: 'mem', fill: false })
+                        areaSeries('System VRAM MB', records.map(r => metricNumOrNull(r, ['Peak_VRAM_MB', 'peak_vram_mb'])), '#10b981', { yAxisID: 'mem', fill: false }),
+                        areaSeries('PyTorch VRAM MB', records.map(r => metricNumOrNull(r, ['peak_vram_reserved_mb', 'peak_vram_allocated_mb'])), '#fbbf24', { yAxisID: 'mem', fill: false, borderDash: [4, 3] })
                     ]
                 },
                 options: chartOpts('System Resource Stress (CPU · GPU · RAM · VRAM)', {
@@ -4437,19 +5170,19 @@
                 })
             }));
 
-            // 10. Compression Efficiency
+            // 10. Compression Efficiency (Input vs Output Bitrate paired side by side)
             chartRefs.push(new Chart(document.getElementById('compressionEfficiencyChart'), {
                 type: 'bar',
                 plugins: [versionEpochOverlayPlugin],
                 data: {
                     labels,
                     datasets: [
-                        { label: 'Input Mbps', data: records.map(r => metricNumOrNull(r, ['orig_bitrate_mbps', 'Actual_Bitrate_Mbps'])), backgroundColor: vGrad('rgba(34,211,238,0.72)', 'rgba(34,211,238,0.16)'), borderRadius: 5, yAxisID: 'bitrate' },
-                        { label: 'Output Mbps', data: records.map(r => metricNumOrNull(r, ['proc_bitrate_mbps', 'Output_Video_Mbps'])), backgroundColor: vGrad('rgba(244,63,94,0.72)', 'rgba(244,63,94,0.16)'), borderRadius: 5, yAxisID: 'bitrate' },
+                        { label: 'Input Mbps', data: records.map(r => metricNumOrNull(r, ['orig_bitrate_mbps'])), backgroundColor: vGrad('rgba(34,211,238,0.72)', 'rgba(34,211,238,0.16)'), borderRadius: 5, yAxisID: 'bitrate' },
+                        { label: 'Output Mbps', data: records.map(r => metricNumOrNull(r, ['proc_bitrate_mbps'])), backgroundColor: vGrad('rgba(244,63,94,0.72)', 'rgba(244,63,94,0.16)'), borderRadius: 5, yAxisID: 'bitrate' },
                         areaSeries('Compression Ratio', records.map(r => metricNumOrNull(r, ['compression_ratio', 'Compression_Ratio'])), '#fbbf24', { type: 'line', fill: false, yAxisID: 'ratio' })
                     ]
                 },
-                options: chartOpts('Compression Efficiency (Bitrate & Ratio)', {
+                options: chartOpts('Compression Efficiency (Input vs Output Bitrate & Ratio)', {
                     y: undefined,
                     bitrate: commonYScale({ position: 'left', min: 0 }),
                     ratio: commonYScale({ position: 'right', min: 0, grid: { drawOnChartArea: false } })
@@ -4474,7 +5207,7 @@
                 })
             }));
 
-            // 12. Detection Quality + Confidence
+            // 12. Detection Volume, Density & Confidence (Real YOLO telemetry only)
             chartRefs.push(new Chart(document.getElementById('detectionQualityChart'), {
                 type: 'line',
                 plugins: [versionEpochOverlayPlugin],
@@ -4482,33 +5215,36 @@
                     labels,
                     datasets: [
                         areaSeries('YOLO Count', records.map(r => metricNumOrNull(r, ['YOLO_Count', 'total_detections', 'Total_Detections'])), '#38bdf8', { yAxisID: 'count' }),
-                        areaSeries('Avg Conf', records.map(r => metricNumOrNull(r, ['avg_confidence', 'YOLO_Confidence_Avg'])).map(v => Number.isFinite(v) ? v * (v <= 1.0 ? 100 : 1) : null), '#facc15', { yAxisID: 'score', fill: false }),
-                        areaSeries('mAP@0.5', records.map(r => metricNumOrNull(r, ['mAP@0.5'])).map(v => Number.isFinite(v) ? v * (v <= 1.0 ? 100 : 1) : null), '#34d399', { yAxisID: 'score', fill: false }),
-                        areaSeries('mAP@0.5:0.95', records.map(r => metricNumOrNull(r, ['mAP@0.5:0.95'])).map(v => Number.isFinite(v) ? v * (v <= 1.0 ? 100 : 1) : null), '#a78bfa', { yAxisID: 'score', fill: false })
+                        areaSeries('Avg Conf (%)', records.map(r => metricNumOrNull(r, ['avg_confidence', 'YOLO_Confidence_Avg'])).map(v => Number.isFinite(v) ? v * (v <= 1.0 ? 100 : 1) : null), '#facc15', { yAxisID: 'score', fill: false }),
+                        areaSeries('Max Concurrent', records.map(r => metricNumOrNull(r, ['max_concurrent_objects'])), '#34d399', { yAxisID: 'score', fill: false, borderDash: [4, 3] })
                     ]
                 },
-                options: chartOpts('Detection Quality & Confidence', {
+                options: chartOpts('Detection Volume, Concurrency & Confidence', {
                     y: undefined,
                     count: commonYScale({ position: 'left', min: 0 }),
-                    score: commonYScale({ position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false } })
+                    score: commonYScale({ position: 'right', min: 0, grid: { drawOnChartArea: false } })
                 })
             }));
 
-            // 13. Wide Multi-Metric Tracking Timeline (xl:col-span-2)
+            // 13. Wide v5.0 Surgical & Scene-Cut Activity Timeline (xl:col-span-2)
             chartRefs.push(new Chart(document.getElementById('perfScatterChart'), {
                 type: 'line',
                 plugins: [versionEpochOverlayPlugin],
                 data: {
                     labels,
                     datasets: [
-                        areaSeries('DetA', records.map(r => metricNumOrNull(r, ['DetA_Score', 'deta_score', 'DetA', 'deta'])), '#f472b6', { fill: false }),
-                        areaSeries('MOTA', records.map(r => metricNumOrNull(r, ['MOTA_Score', 'mota_score', 'MOTA', 'mota'])), '#22d3ee'),
-                        areaSeries('HOTA', records.map(r => metricNumOrNull(r, ['HOTA_Score', 'hota_score', 'HOTA', 'hota'])), '#34d399', { fill: false }),
-                        areaSeries('IDF1', records.map(r => metricNumOrNull(r, ['IDF1_Score', 'idf1_score', 'IDF1', 'idf1'])), '#a78bfa', { fill: false })
+                        areaSeries('Scene Cuts', records.map(r => metricNumOrNull(r, ['reid_scene_cuts', 'scene_cuts_count'])), '#f43f5e', { fill: false }),
+                        areaSeries('Intra Stitches', records.map(r => metricNumOrNull(r, ['tracklet_stitches_intra', 'reentry_stitches_intra'])), '#22d3ee'),
+                        areaSeries('Cross Stitches', records.map(r => metricNumOrNull(r, ['tracklet_stitches_cross', 'reentry_stitches_cross'])), '#34d399', { fill: false }),
+                        areaSeries('TAI Suppressed', records.map(r => metricNumOrNull(r, ['tai_suppressed_spawns', 'tai_suppressed_count'])), '#a78bfa', { fill: false, borderDash: [4, 3] }),
+                        areaSeries('Cut Rescues', records.map(r => metricNumOrNull(r, ['constellation_cut_rescues'])), '#38bdf8', { fill: false }),
+                        areaSeries('QUBO Solves', records.map(r => metricNumOrNull(r, ['qubo_solve_count', 'qubo_solves_count'])), '#fbbf24', { fill: false }),
+                        areaSeries('Witness Accepts', records.map(r => metricNumOrNull(r, ['witness_multi_agree_accepts'])), '#e879f9', { fill: false }),
+                        areaSeries('Obs. ID Switches', records.map(r => metricNumOrNull(r, ['observed_id_switches'])), '#fb7185', { fill: false, borderDash: [2, 2] })
                     ]
                 },
-                options: chartOpts('Detection + Tracking Quality Trends (Full Chronology)', {
-                    y: commonYScale({ min: 40, max: 100 })
+                options: chartOpts('v5.0 Surgical Core · Scene Cuts & Re-Entry Activity (Full Chronology)', {
+                    y: commonYScale({ min: 0 })
                 })
             }));
 
@@ -4735,8 +5471,9 @@
 
                     const isModernEngine = nowVer === 'v5.0' || nowVer === 'v4.5';
                     const fid = resolveDriveFileId(item.googleDriveFileId, item.embedUrl, item.downloadUrl);
-                    const fpsVal = getMetricNumber(rec, ['Avg_Pipeline_FPS', 'avg_fps']);
-                    const latVal = getMetricNumber(rec, ['Avg_Latency_ms', 'avg_latency_ms']);
+                    const fpsVal = getMetricNumber(rec, ['avg_fps', 'Avg_Pipeline_FPS']);
+                    const latVal = getMetricNumber(rec, ['avg_inference_latency_ms', 'avg_latency_ms', 'Avg_Latency_ms']);
+                    const compVal = getMetricNumber(rec, ['compression_ratio', 'Compression_Ratio']);
                     const card = document.createElement('div');
                     card.className = 'doc-card video-card glass-effect p-4 flex flex-col';
                     card.innerHTML = `
@@ -4776,10 +5513,10 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-3 gap-2">
-                                ${videoMetricPill('FPS', fpsVal !== null ? num(fpsVal, 1) : '--', nowVer === 'v5.0' ? 'text-emerald-300 font-bold' : (nowVer === 'v4.5' ? 'text-amber-300 font-bold' : 'text-zinc-200'), METRIC_DESCRIPTIONS.Avg_Pipeline_FPS)}
+                                ${videoMetricPill('FPS', fpsVal !== null ? num(fpsVal, 1) : '--', nowVer === 'v5.0' ? 'text-emerald-300 font-bold' : (nowVer === 'v4.5' ? 'text-amber-300 font-bold' : 'text-zinc-200'), METRIC_DESCRIPTIONS.avg_fps)}
                                 ${videoMetricPill('VMAF', num(rec.vmaf, 2), 'text-emerald-300', METRIC_DESCRIPTIONS.vmaf)}
-                                ${videoMetricPill('MOTA', num(getMetricNumber(rec, ['MOTA_Score', 'mota_score', 'MOTA', 'mota']) || 0, 2), 'text-cyan-300', METRIC_DESCRIPTIONS.MOTA)}
-                                ${videoMetricPill('Latency', latVal !== null ? `${num(latVal, 1)}ms` : '--', isModernEngine ? 'text-emerald-300' : 'text-zinc-300', METRIC_DESCRIPTIONS.Avg_Latency_ms)}
+                                ${videoMetricPill('Ratio', compVal !== null ? `${num(compVal, 2)}×` : '--', 'text-cyan-300', METRIC_DESCRIPTIONS.compression_ratio)}
+                                ${videoMetricPill('Latency', latVal !== null ? `${num(latVal, 1)}ms` : '--', isModernEngine ? 'text-emerald-300' : 'text-zinc-300', METRIC_DESCRIPTIONS.avg_inference_latency_ms)}
                                 ${videoMetricPill('SSIM', num(rec.ssim, 4), 'text-indigo-300', METRIC_DESCRIPTIONS.SSIM)}
                                 ${videoMetricPill('PSNR', num(rec.psnr, 2), 'text-violet-300', METRIC_DESCRIPTIONS.PSNR)}
                             </div>
@@ -5285,6 +6022,84 @@
 
             bindSlidingRail('desktopNavRail', 'navSlidingPill', '.nav-pill');
             bindSlidingRail('versionTabRail', 'versionSlidingPill', '.version-tab-btn');
+        })();
+
+        // Fixed viewport-level hover tooltip portal (never underlaps sibling sections or tables)
+        (function initFloatingTileTooltip() {
+            const tip = document.createElement('div');
+            tip.id = 'tileHoverTooltip';
+            tip.className = 'tile-hover-tooltip';
+            tip.setAttribute('role', 'tooltip');
+            tip.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(tip);
+
+            let activeTarget = null;
+
+            const showTooltipFor = (el) => {
+                if (!el) return;
+                const title = el.getAttribute('data-tile-title') || '';
+                const body = el.getAttribute('data-tile-body') || '';
+                if (!title && !body) return;
+                const accent = el.getAttribute('data-tile-accent') === 'emerald' ? 'accent-emerald' : 'accent-amber';
+                const headingColor = accent === 'accent-emerald' ? 'text-emerald-300' : 'text-amber-300';
+
+                tip.className = `tile-hover-tooltip ${accent}`;
+                tip.innerHTML = `${title ? `<div class="${headingColor} font-semibold text-xs mb-1"></div>` : ''}<div class="tile-tip-body"></div>`;
+                if (title) tip.firstChild.textContent = title;
+                tip.querySelector('.tile-tip-body').textContent = body;
+
+                const rect = el.getBoundingClientRect();
+                tip.style.left = '0px';
+                tip.style.top = '0px';
+                tip.classList.add('is-visible');
+                tip.setAttribute('aria-hidden', 'false');
+
+                const tipRect = tip.getBoundingClientRect();
+                const margin = 12;
+                let left = rect.left + (rect.width - tipRect.width) / 2;
+                left = Math.max(margin, Math.min(window.innerWidth - tipRect.width - margin, left));
+
+                let top = rect.bottom + 10;
+                if (top + tipRect.height > window.innerHeight - margin && rect.top - tipRect.height - 10 > margin) {
+                    top = rect.top - tipRect.height - 10;
+                }
+                tip.style.left = `${Math.round(left)}px`;
+                tip.style.top = `${Math.round(top)}px`;
+            };
+
+            const hideTooltip = () => {
+                activeTarget = null;
+                tip.classList.remove('is-visible');
+                tip.setAttribute('aria-hidden', 'true');
+            };
+
+            document.addEventListener('pointerover', (e) => {
+                const card = e.target && e.target.closest ? e.target.closest('[data-tile-body]') : null;
+                if (!card) return;
+                if (card === activeTarget) return;
+                activeTarget = card;
+                showTooltipFor(card);
+            });
+
+            document.addEventListener('pointerout', (e) => {
+                if (!activeTarget) return;
+                const rel = e.relatedTarget;
+                if (rel && activeTarget.contains(rel)) return;
+                if (e.target && activeTarget.contains(e.target)) hideTooltip();
+            });
+
+            document.addEventListener('focusin', (e) => {
+                const card = e.target && e.target.closest ? e.target.closest('[data-tile-body]') : null;
+                if (card) { activeTarget = card; showTooltipFor(card); }
+            });
+
+            document.addEventListener('focusout', (e) => {
+                if (activeTarget && (!e.relatedTarget || !activeTarget.contains(e.relatedTarget))) hideTooltip();
+            });
+
+            window.addEventListener('scroll', () => {
+                if (activeTarget) showTooltipFor(activeTarget);
+            }, { passive: true });
         })();
 
         window.addEventListener('beforeunload', () => {

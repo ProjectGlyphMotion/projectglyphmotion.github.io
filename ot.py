@@ -5062,6 +5062,7 @@ V5_PROFILES: Dict[str, V5ProfileConfig] = {
         shared_gmc=True,
         collision_iou_thresh=0.45,
         tracklet_stitch=True,
+        intra_shot_reentry=False,
     ),
     "fast": V5ProfileConfig(
         name="fast",
@@ -5134,12 +5135,12 @@ def build_tracker_instance(tracker_path: str, device_to_use: str, frame_rate: fl
     cfg_path = check_yaml(tracker_path)
     cfg = IterableSimpleNamespace(**YAML.load(cfg_path))
     cfg.device = device_to_use
-    tracker_cls = TRACKER_MAP[cfg.tracker_type]
+    tracker_cls: Any = TRACKER_MAP[cfg.tracker_type]
     sig_params = inspect.signature(tracker_cls.__init__).parameters
+    tracker_kwargs: Dict[str, Any] = {"args": cfg}
     if "frame_rate" in sig_params:
-        tracker_inst = tracker_cls(args=cfg, frame_rate=int(round(frame_rate)))
-    else:
-        tracker_inst = tracker_cls(args=cfg)
+        tracker_kwargs["frame_rate"] = int(round(frame_rate))
+    tracker_inst: Any = tracker_cls(**tracker_kwargs)
 
     use_gmc_img = str(getattr(cfg, "gmc_method", "none")).lower() != "none"
     tracker_inst._last_gmc_warp = None
@@ -6336,7 +6337,7 @@ RENDER_QUEUE_SIZE = max(16, INFER_BATCH_SIZE * 2)
 OUTPUT_QUEUE_SIZE = 12
 ENCODER_STALL_TIMEOUT = 120.0  # Seconds without a completed frame write when the queue is full.
 UTILIZATION_UPDATE_INTERVAL = 1.0
-MAX_RAM_USAGE_PERCENT = 100
+MAX_RAM_USAGE_PERCENT = 88
 
 ENABLE_PREVIEW_IN_SCRIPT = False
 USE_GPU_IN_SCRIPT = True
@@ -6363,8 +6364,10 @@ DEFAULT_ROI_SHOW_OVERLAY = True
 DEFAULT_ROI_OVERLAY_OPACITY = 30
 ROI_OVERLAY_COLOR = (20, 20, 30)  # Dark gray-blue BGR
 
-# Adaptive HFDR Production Defaults
-ADAPTIVE_HFDR_ENABLED = True
+# Adaptive HFDR Production Defaults (disabled by default in v5.0 native-resolution path:
+# 2x2 VMAF NEG audit proved clean native NVENC yields +1.9..+7.9 VMAF NEG, +3.4..+3.9 dB PSNR,
+# -17%..-29% smaller files, and faster 4K encoding without sharpening inflation)
+ADAPTIVE_HFDR_ENABLED = False
 ADAPTIVE_TARGET_FPS = 20.0
 ADAPTIVE_INITIAL_ALPHA = 0.30
 ADAPTIVE_HFDR_SIGMA = 2.0
@@ -6381,7 +6384,7 @@ ADAPTIVE_ROI_MIN_CACHE = 1
 ADAPTIVE_ROI_MAX_CACHE = 8
 ADAPTIVE_ROI_MOTION_HIGH = 0.025
 ADAPTIVE_ROI_MOTION_LOW = 0.005
-ADAPTIVE_FFMPEG_UNSHARP_ENABLED = True
+ADAPTIVE_FFMPEG_UNSHARP_ENABLED = False
 ADAPTIVE_FFMPEG_UNSHARP_AMOUNT = 1.5
 ADAPTIVE_FFMPEG_UNSHARP_MSIZE = 5
 ADAPTIVE_PROFILE_NAME = "Adaptive_Temporal"
@@ -6438,7 +6441,7 @@ def _build_tracker_instance(tracker_path: str, device_to_use: str):
     cfg_path = check_yaml(tracker_path)
     cfg = IterableSimpleNamespace(**YAML.load(cfg_path))
     cfg.device = device_to_use
-    tracker_inst = TRACKER_MAP[cfg.tracker_type](args=cfg)
+    tracker_inst: Any = TRACKER_MAP[cfg.tracker_type](args=cfg)
     use_gmc_img = str(getattr(cfg, "gmc_method", "none")).lower() != "none"
     return tracker_inst, use_gmc_img
 
@@ -7101,16 +7104,23 @@ def get_semantic_priority(class_name, priority_map=None):
         priority_map = ADAPTIVE_SEMANTIC_MAP
     return priority_map.get(class_name, 0)
 
-def has_audio_stream(video_path: str) -> bool:
-    """Fast ffprobe check for whether an input media file contains an audio stream."""
+def get_audio_codec_name(video_path: str) -> str:
+    """Fast ffprobe check returning the first audio stream codec name (or '' if none)."""
     try:
         res = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=index", "-of", "csv=p=0", video_path],
+            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", video_path],
             capture_output=True, text=True, timeout=8,
         )
-        return res.returncode == 0 and bool((res.stdout or "").strip())
+        if res.returncode == 0:
+            return (res.stdout or "").strip().splitlines()[0].strip().lower() if (res.stdout or "").strip() else ""
+        return ""
     except Exception:
-        return False
+        return ""
+
+
+def has_audio_stream(video_path: str) -> bool:
+    """Fast ffprobe check for whether an input media file contains an audio stream."""
+    return bool(get_audio_codec_name(video_path))
 
 
 def start_ffmpeg_video_encoder(output_path, width, height, fps, vf_filter_string="", audio_source_path=None, pipe_pix_fmt="bgr24", engine_tag=None, v5_profile=None):
@@ -7126,6 +7136,7 @@ def start_ffmpeg_video_encoder(output_path, width, height, fps, vf_filter_string
         "-hide_banner",
         "-loglevel", "error",
         "-nostats",
+        "-thread_queue_size", "4",
         "-f", "rawvideo",
         "-pix_fmt", in_pix_fmt,
         "-s", f"{width}x{height}",
@@ -7133,9 +7144,10 @@ def start_ffmpeg_video_encoder(output_path, width, height, fps, vf_filter_string
         "-i", "-",
     ]
 
-    mux_audio_inline = bool(audio_source_path and has_audio_stream(audio_source_path))
+    audio_codec_in = get_audio_codec_name(audio_source_path) if audio_source_path else ""
+    mux_audio_inline = bool(audio_source_path and audio_codec_in)
     if mux_audio_inline:
-        ffmpeg_cmd.extend(["-i", audio_source_path])
+        ffmpeg_cmd.extend(["-vn", "-i", audio_source_path])
 
     filter_threads = str(max(2, min(8, os.cpu_count() or 4)))
     if vf_filter_string:
@@ -7167,7 +7179,12 @@ def start_ffmpeg_video_encoder(output_path, width, height, fps, vf_filter_string
         ])
 
     if mux_audio_inline:
-        ffmpeg_cmd.extend(["-c:a", "aac", "-af", "apad", "-b:a", "192k", "-shortest"])
+        # Copy MP4-compatible audio directly (avoids FFmpeg 7/8 -c:a aac + -shortest 12MB/frame
+        # mux-queue memory leak on 4K rawvideo pipes). For non-MP4 audio, cap shortest buffer to 1s.
+        if audio_codec_in in ("aac", "mp3", "ac3", "eac3", "alac"):
+            ffmpeg_cmd.extend(["-c:a", "copy", "-shortest"])
+        else:
+            ffmpeg_cmd.extend(["-c:a", "aac", "-b:a", "192k", "-shortest", "-shortest_buf_duration", "1"])
 
     ffmpeg_cmd.extend([
         "-metadata", "major_brand=mp42",
@@ -7293,11 +7310,16 @@ def main():
         "sum_confidence": 0.0,
         "unique_ids": set(),
         "id_appearances": {},
+        "track_first_seen": {},
+        "track_last_seen": {},
         "motion_vectors": [],
         "frame_latencies": [],
         "objects_per_frame": [],
         "spatial_complexities": [],
+        "box_areas": [],
     }
+    pass1_elapsed_s = 0.0
+    pass2_elapsed_s = 0.0
     prev_centers_for_motion = {}  # track_id -> (cx, cy) for motion vector calculation
     peak_cpu = 0.0
     peak_ram_mb = 0.0
@@ -7642,7 +7664,7 @@ def main():
             peak_vram_mb = util_stats['gpu_mem_mb']
         return util_stats
 
-    def _accumulate_track_stats(frame_tracks, prev_centers_map, motion_val):
+    def _accumulate_track_stats(frame_tracks, prev_centers_map, motion_val, frame_idx: int = 0):
         nonlocal total_detections, sum_confidence
         curr_centers = {}
         frame_dets_render = []
@@ -7657,6 +7679,11 @@ def main():
             tracking_stats["sum_confidence"] += conf_f
             tracking_stats["unique_ids"].add(tid)
             tracking_stats["id_appearances"][tid] = tracking_stats["id_appearances"].get(tid, 0) + 1
+            if frame_idx > 0:
+                if tid not in tracking_stats["track_first_seen"]:
+                    tracking_stats["track_first_seen"][tid] = (frame_idx, (x1i, y1i, x2i, y2i))
+                tracking_stats["track_last_seen"][tid] = (frame_idx, (x1i, y1i, x2i, y2i))
+            tracking_stats["box_areas"].append(max(0, x2i - x1i) * max(0, y2i - y1i))
             class_counts[cname] += 1
             frame_dets_render.append((x1i, y1i, x2i, y2i, tid, cname, conf_f))
             cx, cy = 0.5 * (x1i + x2i), 0.5 * (y1i + y2i)
@@ -7675,6 +7702,7 @@ def main():
     # ------------------------------------------------------------------
     if use_two_pass_stitch:
         print(f"[INFO] [v5.0 Pass 1/2] Metadata-only tracking pass (0 raw 4K frames buffered)...")
+        p1_start_perf = time.perf_counter()
         p1_stop = threading.Event()
         p1_q_depth = max(32, batch_infer_size * 4)
         p1_in_q = queue.Queue(maxsize=p1_q_depth)
@@ -7811,6 +7839,17 @@ def main():
             return False
 
         stitched_frames_map, _id_remap, _st_telem = v5_engine.finalize_stitches()
+        # Release Pass 1 tracking structures & YOLO model before Pass 2 (Pass 2 runs zero YOLO)
+        v5_engine._trajectory_buffer.clear()
+        model = None
+        if device_to_use == "cuda" and torch.cuda.is_available():
+            try:
+                torch.cuda.empty_cache()
+            except Exception:
+                pass
+        import gc
+        gc.collect()
+        pass1_elapsed_s = max(0.001, time.perf_counter() - p1_start_perf)
         print(
             f"✅ [v5.0 Pass 1/2] Tracked {p1_frames} frames & finalized tracklet graph "
             f"(intra={_st_telem['tracklet_stitches_intra']}, cross={_st_telem['tracklet_stitches_cross']}, "
@@ -7823,6 +7862,7 @@ def main():
             cleanup_temp_file(recon_normalized_temp_path)
             return False
         prev_loop_time = time.perf_counter()
+    p2_start_perf = time.perf_counter()
 
     # Start FFmpeg subprocess for encoding processed frames at the FINAL output resolution.
     # When FFmpeg is available, mux original audio inline directly to final_output_video_path
@@ -7861,18 +7901,24 @@ def main():
     stderr_thread.start()
 
     # Setup threading queues and events (bounded to cap uncompressed 4K RAM footprint)
+    is_high_res_4k = (original_width * original_height) >= 3_600_000
+    p2_frame_q_size = 4 if is_high_res_4k else FRAME_QUEUE_SIZE
+    p2_render_q_size = 4 if is_high_res_4k else RENDER_QUEUE_SIZE
+    p2_output_q_size = 4 if is_high_res_4k else OUTPUT_QUEUE_SIZE
     stop_event = threading.Event()
-    frame_input_queue = queue.Queue(maxsize=FRAME_QUEUE_SIZE)
-    track_input_queue = queue.Queue(maxsize=RENDER_QUEUE_SIZE)
-    render_input_queue = queue.Queue(maxsize=RENDER_QUEUE_SIZE)
-    frame_output_queue = queue.Queue(maxsize=OUTPUT_QUEUE_SIZE)
+    frame_input_queue = queue.Queue(maxsize=p2_frame_q_size)
+    track_input_queue = queue.Queue(maxsize=p2_render_q_size)
+    render_input_queue = queue.Queue(maxsize=p2_render_q_size)
+    frame_output_queue = queue.Queue(maxsize=p2_output_q_size)
     writer_state = {"written": 0, "last_write": time.monotonic(), "error": None}
     render_state = {"rendered": 0, "error": None}
     tracker_state = {"tracked": 0, "error": None}
 
+    # In Pass 2 (zero YOLO), skip allocating redundant 1080p resized frames in the reader
+    p2_reader_resize_w = None if use_two_pass_stitch else target_width_for_reader
     reader_thread = threading.Thread(
         target=frame_reader_thread_func,
-        args=(cap, frame_input_queue, stop_event, original_width, original_height, target_width_for_reader, True)
+        args=(cap, frame_input_queue, stop_event, original_width, original_height, p2_reader_resize_w, True)
     )
     reader_thread.daemon = True
     reader_thread.start()
@@ -8000,7 +8046,7 @@ def main():
                         )
 
                     frame_detections, prev_centers_local = _accumulate_track_stats(
-                        tracks_out, prev_centers_local, motion_score
+                        tracks_out, prev_centers_local, motion_score, frame_idx=cur_frame_idx
                     )
                     detections_in_frame = len(frame_detections)
 
@@ -8080,7 +8126,9 @@ def main():
                     skip_temporal = False
                     temporal_blended = False
                     should_gate = motion_score >= ADAPTIVE_MOTION_GATE_THRESHOLD
-                    if should_gate:
+                    if not ADAPTIVE_HFDR_ENABLED:
+                        hfdr_state = "OFF"
+                    elif should_gate:
                         telemetry["hfdr_gated_count"] += 1
                         hfdr_state = "GATED"
                     else:
@@ -8152,7 +8200,7 @@ def main():
                     if roi_enabled and roi_coords and roi_show_overlay:
                         annotated_frame_for_output = draw_roi_overlay(annotated_frame_for_output, roi_coords, roi_overlay_opacity)
 
-                    if not should_gate and original_frame is not None and cached_hf_detail is not None:
+                    if ADAPTIVE_HFDR_ENABLED and not should_gate and original_frame is not None and cached_hf_detail is not None:
                         try:
                             if active_mode == "B" and len(scaled_roi_detections) > 0:
                                 roi_refresh_interval = adaptive_controller.compute_roi_refresh_interval(motion_score)
@@ -8166,7 +8214,7 @@ def main():
                             if cur_frame_idx <= 5:
                                 print(f"⚠️ [WARNING] HFDR application failed on frame {cur_frame_idx}: {hfdr_error}")
 
-                    if temporal_blended and prev_output_frame is not None:
+                    if ADAPTIVE_HFDR_ENABLED and temporal_blended and prev_output_frame is not None:
                         try:
                             if prev_output_frame.shape == annotated_frame_for_output.shape:
                                 annotated_frame_for_output = cv2.addWeighted(
@@ -8281,7 +8329,10 @@ def main():
                     tracking_stats["frame_latencies"].append(inference_time_ms)
                 res_obj = results_list[idx_item] if idx_item < len(results_list) else None
                 det_boxes_np = res_obj.boxes.cpu().numpy() if (res_obj is not None and res_obj.boxes is not None) else None
-                frame_h, frame_w = frame_to_process.shape[:2]
+                if use_two_pass_stitch:
+                    frame_w, frame_h = effective_tracking_width, effective_tracking_height
+                else:
+                    frame_h, frame_w = frame_to_process.shape[:2]
                 enqueue_track((True, (
                     frame_count,
                     original_frame,
@@ -8391,6 +8442,7 @@ def main():
             processing_error = f"Only {writer_state['written']} of {frame_count} processed frames were encoded"
 
         if ffmpeg_return_code == 0 and processing_error is None:
+            pass2_elapsed_s = max(0.001, time.perf_counter() - p2_start_perf)
             print(f"✅ [SUCCESS] FFmpeg video encoding completed to '{encoder_output_path}'.")
         else:
             print(f"❌ [ERROR] FFmpeg video encoding failed with exit code {ffmpeg_return_code}.")
@@ -8461,10 +8513,16 @@ def main():
     minutes = int(total_processing_time // 60)
     seconds = int(total_processing_time % 60)
 
-    avg_fps = sum(frame_fps_samples) / max(1, len(frame_fps_samples)) if 'frame_fps_samples' in locals() else 0.0
+    combined_loop_elapsed_s = pass1_elapsed_s + pass2_elapsed_s
+    if combined_loop_elapsed_s > 0.0 and frame_count > 0:
+        avg_fps = frame_count / combined_loop_elapsed_s
+    else:
+        avg_fps = sum(frame_fps_samples) / max(1, len(frame_fps_samples)) if 'frame_fps_samples' in locals() else 0.0
+    pass1_tracking_fps = (frame_count / pass1_elapsed_s) if (use_two_pass_stitch and pass1_elapsed_s > 0.0 and frame_count > 0) else 0.0
+    pass2_render_fps = (frame_count / pass2_elapsed_s) if (pass2_elapsed_s > 0.0 and frame_count > 0) else avg_fps
     avg_conf = (sum_confidence / max(1, total_detections)) if 'total_detections' in locals() and total_detections > 0 else 0.0
 
-    # Write .stats.json (matches ot_benchmark.py format for production_benchmark.py)
+    # Write .stats.json (100% real ground-truth-free measurements for production_benchmark.py)
     stats_file_path = f"{final_output_video_path}.stats.json"
     try:
         avg_stats_conf = tracking_stats["sum_confidence"] / max(1, tracking_stats["total_detections"])
@@ -8475,14 +8533,59 @@ def main():
         max_objs = max(tracking_stats["objects_per_frame"]) if tracking_stats["objects_per_frame"] else 0
         min_lat = min(tracking_stats["frame_latencies"]) if tracking_stats["frame_latencies"] else 0.0
         max_lat = max(tracking_stats["frame_latencies"]) if tracking_stats["frame_latencies"] else 0.0
+        mean_box_area_px = sum(tracking_stats["box_areas"]) / max(1, len(tracking_stats["box_areas"]))
 
         unique_ids_count = len(tracking_stats["unique_ids"])
-        id_fragmentation_ratio = unique_ids_count / max(1, max_objs)
-        # Real ID switches: count IDs that appeared then disappeared then reappeared
-        # For a simple proxy: unique_ids - max_concurrent_objects = extra IDs from identity loss
-        id_switches = max(0, unique_ids_count - max_objs)
+        track_lengths = sorted(tracking_stats["id_appearances"].values())
+        mean_track_len = (sum(track_lengths) / max(1, len(track_lengths))) if track_lengths else 0.0
+        if track_lengths:
+            mid = len(track_lengths) // 2
+            median_track_len = float(track_lengths[mid]) if len(track_lengths) % 2 == 1 else (track_lengths[mid - 1] + track_lengths[mid]) / 2.0
+            long_tracks_pct = (sum(1 for l in track_lengths if l >= 30) / len(track_lengths)) * 100.0
+            single_frame_tracks = sum(1 for l in track_lengths if l <= 1)
+        else:
+            median_track_len = 0.0
+            long_tracks_pct = 0.0
+            single_frame_tracks = 0
+        track_continuity_ratio_pct = min(100.0, (mean_track_len / max(1, frame_count)) * 100.0) if frame_count > 0 else 0.0
+
+        # Real GT-free in-shot ID handoff break count: track A ends at t_e and new track B spawns within
+        # 1..3 frames with IoU >= 0.35 (counts observable overlapping replacements, not sequential entrances)
+        observed_id_switches = 0
+        last_seen_items = list(tracking_stats["track_last_seen"].items())
+        first_seen_by_frame: Dict[int, List[Tuple[int, Tuple[int, int, int, int]]]] = {}
+        for tid_new, (f_start, box_new) in tracking_stats["track_first_seen"].items():
+            first_seen_by_frame.setdefault(f_start, []).append((tid_new, box_new))
+        used_new_tids = set()
+        for tid_old, (f_end, box_old) in last_seen_items:
+            matched_handoff = False
+            for gap in (1, 2, 3):
+                for tid_new, box_new in first_seen_by_frame.get(f_end + gap, ()):
+                    if tid_new == tid_old or tid_new in used_new_tids:
+                        continue
+                    ix1 = max(box_old[0], box_new[0])
+                    iy1 = max(box_old[1], box_new[1])
+                    ix2 = min(box_old[2], box_new[2])
+                    iy2 = min(box_old[3], box_new[3])
+                    iw = max(0, ix2 - ix1)
+                    ih = max(0, iy2 - iy1)
+                    if iw <= 0 or ih <= 0:
+                        continue
+                    inter = iw * ih
+                    area_a = max(1, (box_old[2] - box_old[0]) * (box_old[3] - box_old[1]))
+                    area_b = max(1, (box_new[2] - box_new[0]) * (box_new[3] - box_new[1]))
+                    iou = inter / float(area_a + area_b - inter)
+                    if iou >= 0.35:
+                        observed_id_switches += 1
+                        used_new_tids.add(tid_new)
+                        matched_handoff = True
+                        break
+                if matched_handoff:
+                    break
 
         v5_telem = v5_engine.get_telemetry()
+        ids_consolidated = max(0, int(v5_telem["unique_ids_online"]) - unique_ids_count)
+        id_consolidation_rate_pct = (ids_consolidated / max(1, int(v5_telem["unique_ids_online"]))) * 100.0 if v5_telem["unique_ids_online"] else 0.0
         torch_peak_alloc_mb = (
             round(float(torch.cuda.max_memory_allocated() / (1024 ** 2)), 2)
             if (device_to_use == "cuda" and torch.cuda.is_available())
@@ -8493,6 +8596,7 @@ def main():
             if (device_to_use == "cuda" and torch.cuda.is_available())
             else 0.0
         )
+        effective_preset = NVENC_PRESET if NVENC_AVAILABLE else FFMPEG_PRESET
 
         final_stats = {
             "Engine_Version": engine_tag,
@@ -8505,17 +8609,27 @@ def main():
             "avg_motion_vector_magnitude": round(avg_motion, 4),
             "avg_yolo_objects": round(avg_objs, 4),
             "max_yolo_objects": max_objs,
+            "mean_box_area_px": round(mean_box_area_px, 1),
             "spatial_complexity_index": round(avg_complexity, 6),
             "unique_ids_tracked": unique_ids_count,
+            "unique_ids_final": unique_ids_count,
             "unique_ids_online": v5_telem["unique_ids_online"],
-            "id_fragmentation_ratio": round(id_fragmentation_ratio, 4),
-            "ID_Switches": id_switches,
+            "ids_consolidated": ids_consolidated,
+            "id_consolidation_rate_pct": round(id_consolidation_rate_pct, 2),
+            "observed_id_switches": observed_id_switches,
+            "mean_track_length_frames": round(mean_track_len, 2),
+            "median_track_length_frames": round(median_track_len, 2),
+            "long_tracks_pct": round(long_tracks_pct, 2),
+            "single_frame_tracks_count": single_frame_tracks,
+            "track_continuity_ratio_pct": round(track_continuity_ratio_pct, 2),
             "avg_inference_latency_ms": round(avg_latency, 3),
             "avg_association_latency_ms": v5_telem["avg_association_latency_ms"],
             "min_latency_ms": round(min_lat, 3),
             "max_latency_ms": round(max_lat, 3),
             "total_detections": tracking_stats["total_detections"],
             "avg_pipeline_fps": round(avg_fps, 3),
+            "pass1_tracking_fps": round(pass1_tracking_fps, 3),
+            "pass2_render_fps": round(pass2_render_fps, 3),
             "peak_cpu_percent": round(peak_cpu, 2),
             "peak_ram_mb": round(peak_ram_mb, 2),
             "peak_gpu_util_percent": round(peak_gpu_util, 2),
@@ -8523,14 +8637,22 @@ def main():
             "peak_vram_allocated_mb": torch_peak_alloc_mb,
             "peak_vram_reserved_mb": torch_peak_res_mb,
             "ffmpeg_encoder": "hevc_nvenc" if NVENC_AVAILABLE else FFMPEG_VIDEO_CODEC,
+            "ffmpeg_preset": effective_preset,
             "reid_scene_cuts": v5_telem["reid_scene_cuts"],
+            "reid_matches": v5_telem["reid_matches"],
+            "reid_unmatched": v5_telem["reid_unmatched"],
             "constellation_cut_rescues": v5_telem["constellation_cut_rescues"],
             "tai_suppressed_spawns": v5_telem["tai_suppressed_spawns"],
             "lowe_margin_rejects": v5_telem["lowe_margin_rejects"],
             "intra_shot_reentry_matches": v5_telem["intra_shot_reentry_matches"],
             "qubo_solve_count": v5_telem["qubo_solve_count"],
             "qubo_match_count": v5_telem["qubo_match_count"],
+            "qubo_gated_skips": v5_telem["qubo_gated_skips"],
+            "witness_direct_edges": v5_telem["witness_direct_edges"],
+            "witness_gossip_edges": v5_telem["witness_gossip_edges"],
+            "witness_vouches_cast": v5_telem["witness_vouches_cast"],
             "witness_multi_agree_accepts": v5_telem["witness_multi_agree_accepts"],
+            "witness_cannot_link_blocks": v5_telem["witness_cannot_link_blocks"],
             "witness_bidirectional_qubo_hits": v5_telem["witness_bidirectional_qubo_hits"],
             "tracklet_stitches_intra": v5_telem["tracklet_stitches_intra"],
             "tracklet_stitches_cross": v5_telem["tracklet_stitches_cross"],
@@ -8565,6 +8687,8 @@ def main():
         "mode_b_frames": telemetry.get("mode_b_frames", 0),
         "final_pid_alpha": round(adaptive_controller.hfdr_alpha if 'adaptive_controller' in locals() else ADAPTIVE_INITIAL_ALPHA, 4),
         "avg_fps": round(avg_fps, 3),
+        "pass1_tracking_fps": round(pass1_tracking_fps, 3),
+        "pass2_render_fps": round(pass2_render_fps, 3),
         "class_counts": dict(class_counts) if 'class_counts' in locals() else {},
         "total_detections": int(total_detections) if 'total_detections' in locals() else 0,
         "avg_detections_per_frame": round(avg_objs if 'avg_objs' in locals() else 0.0, 3),
@@ -8575,7 +8699,7 @@ def main():
         "processing_time_s": round(total_processing_time, 3),
         "encode_time_s": round(total_processing_time, 3),
         "ffmpeg_unsharp_amount": telemetry.get("ffmpeg_unsharp_amount", 0.0),
-        "ffmpeg_preset": FFMPEG_PRESET,
+        "ffmpeg_preset": NVENC_PRESET if NVENC_AVAILABLE else FFMPEG_PRESET,
         "ffmpeg_crf": str(FFMPEG_CRF_VALUE),
         "final_filter_strength": round(adaptive_controller.filter_strength if 'adaptive_controller' in locals() else ADAPTIVE_FFMPEG_UNSHARP_AMOUNT, 2),
         "controller_adjustments": adaptive_controller.adjustment_count if 'adaptive_controller' in locals() else 0,
@@ -8611,8 +8735,8 @@ def main():
                 video_filename=os.path.basename(args.input_video),
                 normalization_triggered=bool(recon_flags.get("normalization_triggered")),
                 normalization_reasons=recon_flags.get("normalization_reasons", []),
-                vmaf_score=final_stats.get("VMAF", "") if 'final_stats' in locals() else "",
-                mota_score=final_stats.get("MOTA_Score", "") if 'final_stats' in locals() else "",
+                vmaf_score="",
+                mota_score="",
                 gdrive_auto_transcoded=gdrive_auto_transcoded,
             )
             append_recon_index_row(project_root, post_process_row)
