@@ -40,6 +40,8 @@ import signal
 import http.server
 import socketserver
 import json
+import gzip
+import hashlib
 import concurrent.futures
 from email.message import Message as _EmailMessage
 from email.parser import BytesParser as _EmailBytesParser
@@ -2245,12 +2247,52 @@ def mark_uptime_shutdown(reason: str = "shutdown") -> None:
         logger.warning(f"Failed to mark uptime shutdown: {e}")
 
 
-def get_uptime_payload() -> dict:
+def _build_uptime_signature(uptime_data: dict) -> str:
+    """Computes a lightweight deterministic signature for uptime/power state without deep-copying."""
+    if not isinstance(uptime_data, dict):
+        return ""
+    events = uptime_data.get("events", [])
+    sessions = uptime_data.get("sessions", [])
+    power_data = uptime_data.get("powerData", {}) if isinstance(uptime_data.get("powerData"), dict) else {}
+    power_events = power_data.get("events", [])
+    power_samples = power_data.get("samples", [])
+    power_latest = power_data.get("latest", {}) if isinstance(power_data.get("latest"), dict) else {}
+    last_event = events[-1] if isinstance(events, list) and events else {}
+    last_session = sessions[-1] if isinstance(sessions, list) and sessions else {}
+    last_power_event = power_events[-1] if isinstance(power_events, list) and power_events else {}
+    last_power_sample = power_samples[-1] if isinstance(power_samples, list) and power_samples else {}
+    signature_payload = {
+        "currentStatus": uptime_data.get("currentStatus", ""),
+        "eventCount": len(events) if isinstance(events, list) else 0,
+        "sessionCount": len(sessions) if isinstance(sessions, list) else 0,
+        "lastEventTs": last_event.get("ts", 0) if isinstance(last_event, dict) else 0,
+        "lastEventStatus": last_event.get("status", "") if isinstance(last_event, dict) else "",
+        "lastSessionStart": last_session.get("startTs", 0) if isinstance(last_session, dict) else 0,
+        "lastSessionEnd": last_session.get("endTs", None) if isinstance(last_session, dict) else None,
+        "powerCurrentStatus": power_data.get("currentStatus", ""),
+        "powerUpdatedAt": power_data.get("updatedAt", 0),
+        "powerEventCount": len(power_events) if isinstance(power_events, list) else 0,
+        "powerSampleCount": len(power_samples) if isinstance(power_samples, list) else 0,
+        "powerLastEventTs": last_power_event.get("ts", 0) if isinstance(last_power_event, dict) else 0,
+        "powerLastEventStatus": last_power_event.get("status", "") if isinstance(last_power_event, dict) else "",
+        "powerLastSampleTs": last_power_sample.get("ts", 0) if isinstance(last_power_sample, dict) else 0,
+        "powerLastSampleAcOnline": last_power_sample.get("acOnline", None) if isinstance(last_power_sample, dict) else None,
+        "powerLatestAcOnline": power_latest.get("acOnline", None),
+        "powerLatestBatteryStatus": power_latest.get("batteryStatus", ""),
+        "powerLatestBatteryPercent": power_latest.get("batteryPercent", None),
+        "powerLatestUpdatedAt": power_latest.get("updatedAt", 0),
+    }
+    return json.dumps(signature_payload, ensure_ascii=False, sort_keys=True)
+
+
+def get_uptime_payload(include_power_duplicate: bool = True) -> dict:
     with _uptime_data_lock:
         _repair_uptime_data_locked()
         _repair_power_data_locked()
         data = _safe_uptime_snapshot_locked()
-    return {"uptimeData": data, "powerData": data.get("powerData", {})}
+    if include_power_duplicate:
+        return {"uptimeData": data, "powerData": data.get("powerData", {})}
+    return {"uptimeData": data}
 
 
 def migrate_tracking_data_file_if_needed() -> None:
@@ -5825,7 +5867,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
         """Returns the Origin header from the request."""
         return (self.headers.get('Origin') or '').strip()
 
-    def _set_cors_headers(self):
+    def _set_cors_headers(self, extra_vary: str | None = None):
         origin = self._get_request_origin()
         
         # 1. "null" = file:// protocol from browser
@@ -5834,6 +5876,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
         is_file_protocol = origin == "null" or origin == ""
         is_localhost_any_port = _is_localhost_origin(origin)
         is_production = origin in _ALLOWED_ORIGINS
+        vary_header = f"Origin, {extra_vary}" if extra_vary else "Origin"
         
         if is_file_protocol or is_localhost_any_port or is_production:
             # For file:// (origin="null") or localhost, allow access
@@ -5850,12 +5893,12 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
                 self.send_header('Access-Control-Allow-Origin', origin)
                 log_type = 'production'
             
-            self.send_header('Vary', 'Origin')
+            self.send_header('Vary', vary_header)
             logger.debug(f"[CORS] Allowed - Origin: {origin or 'file://'}, Type: {log_type}")
         else:
             # Unknown origin - fall back to primary frontend
             self.send_header('Access-Control-Allow-Origin', 'https://projectglyphmotion.github.io')
-            self.send_header('Vary', 'Origin')
+            self.send_header('Vary', vary_header)
             logger.warning(f"[CORS] Blocked - Unknown origin: {origin}")
         
         self.send_header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS, HEAD')
@@ -5906,18 +5949,30 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         logger.debug("Handled OPTIONS preflight request.")
 
+    def _client_accepts_gzip(self) -> bool:
+        accept_encoding = (self.headers.get('Accept-Encoding') or '').lower()
+        return any(part.split(';')[0].strip() == 'gzip' for part in accept_encoding.split(','))
+
     # Renamed _send_response to send_api_response to avoid conflict and be more explicit
     def send_api_response(self, status_code, data):
-        """Sends a JSON response with appropriate headers."""
+        """Sends a JSON response with appropriate headers and optional gzip compression."""
         try:
-            response_body = json.dumps(data).encode('utf-8')
+            response_body = json.dumps(data, ensure_ascii=False).encode('utf-8')
+            use_gzip = False
+            if len(response_body) >= 512 and self._client_accepts_gzip():
+                compressed = gzip.compress(response_body, compresslevel=5)
+                if len(compressed) < len(response_body):
+                    response_body = compressed
+                    use_gzip = True
             self.send_response(status_code)
             self.send_header('Content-type', 'application/json')
+            if use_gzip:
+                self.send_header('Content-Encoding', 'gzip')
             self.send_header('Content-Length', str(len(response_body)))
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             self.send_header('Pragma', 'no-cache')
             self.send_header('Expires', '0')
-            self._set_cors_headers()  # Set CORS headers for all responses
+            self._set_cors_headers(extra_vary='Accept-Encoding')  # Set CORS headers for all responses
             # Security headers on every response
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('X-Frame-Options', 'DENY')
@@ -6030,6 +6085,9 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
 
     def _stream_admin_tracker_events(self, admin_username: str):
         """Streams realtime admin tracker updates using Server-Sent Events."""
+        query_params = parse_qs(urlparse(self.path).query)
+        skip_initial = query_params.get('skip_initial', ['0'])[0] == '1'
+
         self.close_connection = True
         self.send_response(200)
         self.send_header('Content-type', 'text/event-stream')
@@ -6038,7 +6096,7 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
         self._set_cors_headers()
         self.end_headers()
 
-        logger.debug(f"SSE admin tracker stream connected for admin: {admin_username}")
+        logger.debug(f"SSE admin tracker stream connected for admin: {admin_username} (skip_initial={skip_initial})")
 
         last_signature = None
         last_heartbeat = time.time()
@@ -6046,12 +6104,13 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
         try:
             while True:
                 with _tracking_data_lock:
-                    tracking_data_snapshot = json.loads(json.dumps(_tracking_data, ensure_ascii=False))
+                    raw_tracking_json = json.dumps(_tracking_data, ensure_ascii=False)
+                current_signature = hashlib.sha256(raw_tracking_json.encode('utf-8')).hexdigest()
 
-                payload = {"trackingData": tracking_data_snapshot}
-                current_signature = json.dumps(payload, ensure_ascii=False, sort_keys=True)
-
-                if current_signature != last_signature:
+                if last_signature is None and skip_initial:
+                    last_signature = current_signature
+                elif current_signature != last_signature:
+                    payload = {"trackingData": json.loads(raw_tracking_json)}
                     self._send_sse_event("trackingData", payload)
                     last_signature = current_signature
 
@@ -6068,6 +6127,10 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
 
     def _stream_admin_uptime_events(self, admin_username: str):
         """Streams realtime admin uptime updates using Server-Sent Events."""
+        query_params = parse_qs(urlparse(self.path).query)
+        skip_initial = query_params.get('skip_initial', ['0'])[0] == '1'
+        dedup = query_params.get('dedup', ['0'])[0] == '1'
+
         self.close_connection = True
         self.send_response(200)
         self.send_header('Content-type', 'text/event-stream')
@@ -6076,49 +6139,22 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
         self._set_cors_headers()
         self.end_headers()
 
-        logger.debug(f"SSE admin uptime stream connected for admin: {admin_username}")
+        logger.debug(f"SSE admin uptime stream connected for admin: {admin_username} (skip_initial={skip_initial}, dedup={dedup})")
 
         last_signature = None
         last_heartbeat = time.time()
 
         try:
             while True:
-                payload = get_uptime_payload()
-                uptime_data = payload.get("uptimeData", {}) if isinstance(payload, dict) else {}
-                events = uptime_data.get("events", []) if isinstance(uptime_data, dict) else []
-                sessions = uptime_data.get("sessions", []) if isinstance(uptime_data, dict) else []
-                power_data = uptime_data.get("powerData", {}) if isinstance(uptime_data, dict) else {}
-                power_events = power_data.get("events", []) if isinstance(power_data, dict) else []
-                power_samples = power_data.get("samples", []) if isinstance(power_data, dict) else []
-                power_latest = power_data.get("latest", {}) if isinstance(power_data.get("latest", {}), dict) else {}
-                last_event = events[-1] if isinstance(events, list) and events else {}
-                last_session = sessions[-1] if isinstance(sessions, list) and sessions else {}
-                last_power_event = power_events[-1] if isinstance(power_events, list) and power_events else {}
-                last_power_sample = power_samples[-1] if isinstance(power_samples, list) and power_samples else {}
-                signature_payload = {
-                    "currentStatus": uptime_data.get("currentStatus", ""),
-                    "eventCount": len(events) if isinstance(events, list) else 0,
-                    "sessionCount": len(sessions) if isinstance(sessions, list) else 0,
-                    "lastEventTs": last_event.get("ts", 0) if isinstance(last_event, dict) else 0,
-                    "lastEventStatus": last_event.get("status", "") if isinstance(last_event, dict) else "",
-                    "lastSessionStart": last_session.get("startTs", 0) if isinstance(last_session, dict) else 0,
-                    "lastSessionEnd": last_session.get("endTs", None) if isinstance(last_session, dict) else None,
-                    "powerCurrentStatus": power_data.get("currentStatus", "") if isinstance(power_data, dict) else "",
-                    "powerUpdatedAt": power_data.get("updatedAt", 0) if isinstance(power_data, dict) else 0,
-                    "powerEventCount": len(power_events) if isinstance(power_events, list) else 0,
-                    "powerSampleCount": len(power_samples) if isinstance(power_samples, list) else 0,
-                    "powerLastEventTs": last_power_event.get("ts", 0) if isinstance(last_power_event, dict) else 0,
-                    "powerLastEventStatus": last_power_event.get("status", "") if isinstance(last_power_event, dict) else "",
-                    "powerLastSampleTs": last_power_sample.get("ts", 0) if isinstance(last_power_sample, dict) else 0,
-                    "powerLastSampleAcOnline": last_power_sample.get("acOnline", None) if isinstance(last_power_sample, dict) else None,
-                    "powerLatestAcOnline": power_latest.get("acOnline", None),
-                    "powerLatestBatteryStatus": power_latest.get("batteryStatus", ""),
-                    "powerLatestBatteryPercent": power_latest.get("batteryPercent", None),
-                    "powerLatestUpdatedAt": power_latest.get("updatedAt", 0),
-                }
-                current_signature = json.dumps(signature_payload, ensure_ascii=False, sort_keys=True)
+                with _uptime_data_lock:
+                    _repair_uptime_data_locked()
+                    _repair_power_data_locked()
+                    current_signature = _build_uptime_signature(_uptime_data)
 
-                if current_signature != last_signature:
+                if last_signature is None and skip_initial:
+                    last_signature = current_signature
+                elif current_signature != last_signature:
+                    payload = get_uptime_payload(include_power_duplicate=not dedup)
                     self._send_sse_event("uptimeData", payload)
                     last_signature = current_signature
 
@@ -7665,15 +7701,22 @@ class LocalAPIHandler(http.server.BaseHTTPRequestHandler):
             admin_payload = self._authenticate_request()
             if not admin_payload: return  # _authenticate_request already sent response
 
+            query_params = parse_qs(urlparse(self.path).query)
+            compact = query_params.get('compact', ['0'])[0] == '1'
             with _tracking_data_lock:
                 tracking_snapshot = json.loads(json.dumps(_tracking_data, ensure_ascii=False))
-            uptime_snapshot = get_uptime_payload().get("uptimeData", {})
-            self.send_api_response(200, {"trackingData": tracking_snapshot, "uptimeData": uptime_snapshot})
+            if compact:
+                self.send_api_response(200, {"trackingData": tracking_snapshot})
+            else:
+                uptime_snapshot = get_uptime_payload(include_power_duplicate=False).get("uptimeData", {})
+                self.send_api_response(200, {"trackingData": tracking_snapshot, "uptimeData": uptime_snapshot})
         elif request_path == '/admin_uptime_data':
             admin_payload = self._authenticate_request()
             if not admin_payload:
                 return
-            self.send_api_response(200, get_uptime_payload())
+            query_params = parse_qs(urlparse(self.path).query)
+            dedup = query_params.get('dedup', ['0'])[0] == '1'
+            self.send_api_response(200, get_uptime_payload(include_power_duplicate=not dedup))
         elif request_path == '/benchmark_data':
             admin_payload = self._authenticate_request()
             if not admin_payload:

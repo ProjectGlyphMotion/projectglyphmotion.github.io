@@ -10,8 +10,16 @@ tunnel: e7f0b3fb-5e72-486c-9722-371f0f8a3063
 # The path to your Cloudflare Tunnel credentials file.
 credentials-file: /home/shitij/.cloudflared/e7f0b3fb-5e72-486c-9722-371f0f8a3063.json
 
+# Force HTTP/2 over IPv4 so ISP UDP/QUIC throttling or broken IPv6 paths cannot stall large JSON/SSE streams.
+protocol: http2
+edge-ip-version: "4"
+
 # Ingress rules define how traffic is routed through your tunnel.
 ingress:
+# NEW: Route the secure Vault traffic to the new backend on port 5100
+  - hostname: vault.projectglyphmotion.studio
+    service: http://localhost:5100
+    
   # All traffic for backend.projectglyphmotion.studio goes to local server.
   # The server's LocalAPIHandler implements:
   #   1. Route whitelist — only known API paths are served

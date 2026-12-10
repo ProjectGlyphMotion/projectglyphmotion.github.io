@@ -571,9 +571,7 @@
     </div>
 
 <script>
-// ═══════════════════════════════════════════
 // CONSTANTS & STATE
-// ═══════════════════════════════════════════
 // Auto-detect backend URL: use localhost:5000 if running locally (any protocol/port), otherwise use deployed backend
 function getBackendURL() {
     const protocol = window.location.protocol;
@@ -645,13 +643,43 @@ const UPTIME_TIMELINE_MIN_HOURS = (10 / 60);
 const UPTIME_TIMELINE_MAX_HOURS = 24 * 30;
 const UPTIME_PULL_DEBOUNCE_MS = 4000;
 
-// ═══════════════════════════════════════════
 // AUTH HELPERS
-// ═══════════════════════════════════════════
+let inFlightTrackingFetchPromise = null;
+let inFlightUptimeFetchPromise = null;
+let lastUptimeSyncCompletedAtMs = 0;
+
 async function authenticatedFetch(url, options = {}) {
     const token = localStorage.getItem('adminToken');
     if (!token) { showCentralMessage('Session expired. Please log in again.', true); setTimeout(() => { window.location.href = 'admin.html'; }, 2000); throw new Error('Not authenticated'); }
-    const response = await fetch(url, { ...options, headers: { ...options.headers, 'Authorization': `Bearer ${token}` } });
+    const { timeoutMs = 20000, signal: externalSignal, ...fetchOptions } = options || {};
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    let timedOut = false;
+    let timeoutId = null;
+    if (controller && externalSignal) {
+        if (externalSignal.aborted) controller.abort();
+        else externalSignal.addEventListener('abort', () => controller.abort(), { once: true });
+    }
+    if (controller && Number.isFinite(timeoutMs) && timeoutMs > 0) {
+        timeoutId = setTimeout(() => {
+            timedOut = true;
+            controller.abort();
+        }, timeoutMs);
+    }
+    let response;
+    try {
+        response = await fetch(url, {
+            ...fetchOptions,
+            ...(controller ? { signal: controller.signal } : {}),
+            headers: { ...(fetchOptions.headers || {}), 'Authorization': `Bearer ${token}` }
+        });
+    } catch (error) {
+        if (timedOut || (error && error.name === 'AbortError' && (!externalSignal || !externalSignal.aborted))) {
+            throw new Error(`Request timed out after ${Math.max(1, Math.round(timeoutMs / 1000))}s`);
+        }
+        throw error;
+    } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+    }
     if (response.status === 401) { showCentralMessage('Session expired. Please log in again.', true); clearAdminSession(); setTimeout(() => { window.location.href = 'admin.html'; }, 2000); throw new Error('Auth failed'); }
     return response;
 }
@@ -1081,10 +1109,6 @@ function maybeProcessTrackingData(data, force = false) {
 function applyServerUptimeData(payload) {
     const data = payload && payload.uptimeData ? payload.uptimeData : payload;
     if (!data || typeof data !== 'object') return;
-    latestUptimeSnapshot = JSON.parse(JSON.stringify(data));
-    latestPowerSnapshot = data.powerData && typeof data.powerData === 'object'
-        ? JSON.parse(JSON.stringify(data.powerData))
-        : null;
     const rawEvents = Array.isArray(data.events) ? data.events : [];
     const rawSessions = Array.isArray(data.sessions) ? data.sessions : [];
     const rawPowerEvents = Array.isArray(data.powerData?.events) ? data.powerData.events : [];
@@ -1097,9 +1121,9 @@ function applyServerUptimeData(payload) {
     const incomingStatus = (typeof data.currentStatus === 'string' && data.currentStatus)
         ? data.currentStatus.toLowerCase()
         : '';
-    const powerCurrentStatus = latestPowerSnapshot && typeof latestPowerSnapshot.currentStatus === 'string'
-        ? latestPowerSnapshot.currentStatus.toLowerCase()
-        : (typeof data.powerData?.currentStatus === 'string' ? data.powerData.currentStatus.toLowerCase() : '');
+    const powerCurrentStatus = typeof data.powerData?.currentStatus === 'string'
+        ? data.powerData.currentStatus.toLowerCase()
+        : '';
     const signature = [
         Number(data.lastHeartbeatTs || 0),
         Number(data.updatedAt || 0),
@@ -1124,6 +1148,11 @@ function applyServerUptimeData(payload) {
     ].join('|');
     if (signature === lastUptimeSignature) return;
     lastUptimeSignature = signature;
+
+    latestUptimeSnapshot = JSON.parse(JSON.stringify(data));
+    latestPowerSnapshot = latestUptimeSnapshot.powerData && typeof latestUptimeSnapshot.powerData === 'object'
+        ? latestUptimeSnapshot.powerData
+        : null;
 
     const normalizedEvents = rawEvents
         .filter((e) => e && Number.isFinite(e.ts) && typeof e.status === 'string')
@@ -1154,26 +1183,33 @@ function applyServerUptimeData(payload) {
     if (incomingStatus) {
         currentServerStatus = incomingStatus;
     }
-    if (latestPowerSnapshot && typeof latestPowerSnapshot === 'object') {
-        latestPowerSnapshot = JSON.parse(JSON.stringify(latestPowerSnapshot));
-    }
     refreshServerStatusCharts();
     refreshPowerTelemetryChart();
 }
 
 async function fetchUptimeData() {
-    try {
-        const response = await authenticatedFetch(LOCAL_UPTIME_DATA_ENDPOINT);
-        if (!response.ok) return;
-        const payload = await response.json();
-        applyServerUptimeData(payload);
-        const polledState = String(payload?.uptimeData?.currentStatus || '').toLowerCase();
-        if (polledState === 'on') markFrontendOnline('uptime_poll_sync');
-        else if (polledState === 'off') setServerStatus('offline');
-        const rawUptimeData = payload && payload.uptimeData ? payload.uptimeData : null;
-        persistLiveSnapshot(allTrackingData, rawUptimeData || latestUptimeSnapshot);
-        hideStatusBanner();
-    } catch (_) {}
+    if (inFlightUptimeFetchPromise) return inFlightUptimeFetchPromise;
+    inFlightUptimeFetchPromise = (async () => {
+        try {
+            const response = await authenticatedFetch(`${LOCAL_UPTIME_DATA_ENDPOINT}?dedup=1`, { timeoutMs: 25000 });
+            if (!response.ok) return false;
+            const payload = await response.json();
+            applyServerUptimeData(payload);
+            lastUptimeSyncCompletedAtMs = Date.now();
+            const polledState = String(payload?.uptimeData?.currentStatus || '').toLowerCase();
+            if (polledState === 'on') markFrontendOnline('uptime_poll_sync');
+            else if (polledState === 'off') setServerStatus('offline');
+            const rawUptimeData = payload && payload.uptimeData ? payload.uptimeData : null;
+            persistLiveSnapshot(allTrackingData, rawUptimeData || latestUptimeSnapshot);
+            hideStatusBanner();
+            return true;
+        } catch (_) {
+            return false;
+        } finally {
+            inFlightUptimeFetchPromise = null;
+        }
+    })();
+    return inFlightUptimeFetchPromise;
 }
 
 function disconnectUptimeEvents() {
@@ -1190,12 +1226,14 @@ function connectUptimeEvents() {
     const token = localStorage.getItem('adminToken');
     if (!token || !isAdminLoggedIn) return;
     disconnectUptimeEvents();
-    try { uptimeEventSource = new EventSource(`${LOCAL_UPTIME_EVENTS_ENDPOINT}?token=${encodeURIComponent(token)}`); }
+    try { uptimeEventSource = new EventSource(`${LOCAL_UPTIME_EVENTS_ENDPOINT}?token=${encodeURIComponent(token)}&skip_initial=1&dedup=1`); }
     catch (_) { scheduleUptimeReconnect(); return; }
 
     uptimeEventSource.onopen = () => {
         markFrontendOnline('uptime_sse_connected');
-        requestUptimeSync(true);
+        if (!lastUptimeSyncCompletedAtMs || (Date.now() - lastUptimeSyncCompletedAtMs) > 15000) {
+            requestUptimeSync();
+        }
     };
 
     uptimeEventSource.addEventListener('uptimeData', (event) => {
@@ -1491,38 +1529,56 @@ function getPowerPresenceSecondsInWindowFromEvents(powerEvents, startTs, endTs, 
     return Math.max(0, Math.min(windowLen, online));
 }
 
-function getPowerPresenceSecondsInWindowFromSamples(powerSamples, startTs, endTs, fallbackStatus = 'unknown', snapshot = null) {
-    const windowLen = Math.max(0, endTs - startTs);
-    if (windowLen <= 0) return 0;
-
-    const samples = Array.isArray(powerSamples)
-        ? powerSamples
-            .filter((s) => s && Number.isFinite(Number(s.ts)))
-            .map((s) => ({
+function prepareNormalizedPowerSamples(powerSamples, snapshot = null) {
+    if (!Array.isArray(powerSamples) || !powerSamples.length) return [];
+    const ctx = snapshot || {};
+    return powerSamples
+        .filter((s) => s && Number.isFinite(Number(s.ts)))
+        .map((s) => {
+            const normalized = {
                 ts: Number(s.ts),
                 acOnline: typeof s.acOnline === 'boolean' ? s.acOnline : null,
                 batteryStatus: String(s.batteryStatus || 'unknown'),
-            }))
-            .sort((a, b) => a.ts - b.ts)
-        : [];
+            };
+            normalized.presence = normalizePowerPresence(normalized, ctx);
+            return normalized;
+        })
+        .sort((a, b) => a.ts - b.ts);
+}
+
+function getPowerPresenceSecondsInWindowFromSamples(powerSamples, startTs, endTs, fallbackStatus = 'unknown', snapshot = null, preNormalized = null) {
+    const windowLen = Math.max(0, endTs - startTs);
+    if (windowLen <= 0) return 0;
+
+    const samples = Array.isArray(preNormalized)
+        ? preNormalized
+        : prepareNormalizedPowerSamples(powerSamples, snapshot);
 
     if (!samples.length) {
         return fallbackStatus === 'on' ? windowLen : 0;
     }
 
+    // Binary search for the last sample with ts <= startTs
+    let lo = 0;
+    let hi = samples.length - 1;
+    let lastBeforeIdx = -1;
+    while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (samples[mid].ts <= startTs) {
+            lastBeforeIdx = mid;
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+
     let online = 0;
     let cursor = startTs;
-    let currentStatus = fallbackStatus;
+    let currentStatus = lastBeforeIdx >= 0 ? samples[lastBeforeIdx].presence : fallbackStatus;
 
-    for (let i = 0; i < samples.length; i++) {
+    for (let i = lastBeforeIdx + 1; i < samples.length; i++) {
         const sample = samples[i];
-        const sampleTs = Number(sample.ts || 0);
-        const samplePresence = normalizePowerPresence(sample, snapshot || {});
-
-        if (sampleTs <= startTs) {
-            currentStatus = samplePresence;
-            continue;
-        }
+        const sampleTs = sample.ts;
         if (sampleTs >= endTs) break;
 
         if (currentStatus === 'on') {
@@ -1530,7 +1586,7 @@ function getPowerPresenceSecondsInWindowFromSamples(powerSamples, startTs, endTs
         }
 
         cursor = sampleTs;
-        currentStatus = samplePresence;
+        currentStatus = sample.presence;
     }
 
     if (currentStatus === 'on') {
@@ -1544,6 +1600,7 @@ function buildPowerTelemetrySeries(hoursBack = null) {
     const snapshot = getPowerTelemetrySnapshot();
     const events = Array.isArray(snapshot?.events) ? snapshot.events : [];
     const samples = Array.isArray(snapshot?.samples) ? snapshot.samples : [];
+    const normalizedPowerSamples = prepareNormalizedPowerSamples(samples, snapshot);
     const latest = snapshot?.latest && typeof snapshot.latest === 'object' ? snapshot.latest : {};
     const nowTs = Math.floor(Date.now() / 1000);
     const earliestEventTs = events.length ? Number(events[0].ts || nowTs) : nowTs;
@@ -1586,7 +1643,7 @@ function buildPowerTelemetrySeries(hoursBack = null) {
         const rawSample = activeSample && typeof activeSample === 'object' ? activeSample : null;
         const sampleStatus = normalizePowerPresence(rawSample, snapshot);
         const fallbackStatus = sampleStatus === 'unknown' ? String(snapshot?.currentStatus || 'unknown').toLowerCase() : sampleStatus;
-        const sampleOnlineSeconds = getPowerPresenceSecondsInWindowFromSamples(samples, bucketStart, bucketEnd, fallbackStatus, snapshot);
+        const sampleOnlineSeconds = getPowerPresenceSecondsInWindowFromSamples(samples, bucketStart, bucketEnd, fallbackStatus, snapshot, normalizedPowerSamples);
         const eventOnlineSeconds = getPowerPresenceSecondsInWindowFromEvents(events, bucketStart, bucketEnd, fallbackStatus);
         const onlineSeconds = sampleOnlineSeconds > 0 || !events.length ? sampleOnlineSeconds : eventOnlineSeconds;
         const ratio = onlineSeconds / windowLen;
@@ -2048,9 +2105,7 @@ function refreshServerStatusCharts() {
     }
 }
 
-// ═══════════════════════════════════════════
 // SSE & POLLING
-// ═══════════════════════════════════════════
 function setServerStatus(status) {
     const dot = document.getElementById('serverStatusDot');
     const ping = document.getElementById('serverStatusPing');
@@ -2442,12 +2497,11 @@ function connectTrackerEvents() {
     const token = localStorage.getItem('adminToken');
     if (!token || !isAdminLoggedIn) return;
     disconnectTrackerEvents();
-    try { trackerEventSource = new EventSource(`${LOCAL_TRACKER_EVENTS_ENDPOINT}?token=${encodeURIComponent(token)}`); } catch(e) { startTrackerFallbackPolling(); scheduleTrackerReconnect(); return; }
+    try { trackerEventSource = new EventSource(`${LOCAL_TRACKER_EVENTS_ENDPOINT}?token=${encodeURIComponent(token)}&skip_initial=1`); } catch(e) { startTrackerFallbackPolling(); scheduleTrackerReconnect(); return; }
     trackerEventSource.onopen = () => {
         stopTrackerFallbackPolling();
         markFrontendOnline('tracker_sse_connected');
         document.getElementById('errorArea').classList.add('hidden');
-        requestUptimeSync(true);
     };
     trackerEventSource.addEventListener('trackingData', (event) => {
         try {
@@ -2457,7 +2511,6 @@ function connectTrackerEvents() {
             persistLiveSnapshot(p.trackingData || allTrackingData || [], p.uptimeData || latestUptimeSnapshot || null);
             markFrontendOnline('tracker_sse_payload');
             hideStatusBanner();
-            if (!p.uptimeData) requestUptimeSync();
         } catch(e) {}
     });
     trackerEventSource.addEventListener('heartbeat', () => { markFrontendOnline('tracker_sse_heartbeat'); });
@@ -2478,12 +2531,32 @@ function connectAuthEvents() {
     disconnectAuthEvents();
     try { authEventSource = new EventSource(`${LOCAL_ADMIN_AUTH_EVENTS_ENDPOINT}?token=${encodeURIComponent(token)}`); } catch(e) { scheduleAuthReconnect(); return; }
     authEventSource.addEventListener('authRevoked', () => { showCentralMessage('Master admin invalidated all sessions.', true); clearAdminSession(); setTimeout(() => { window.location.href = 'admin.html'; }, 1200); });
-    authEventSource.onerror = async () => { disconnectAuthEvents(); if (!localStorage.getItem('adminToken')) return; try { await authenticatedFetch(LOCAL_TRACKER_DATA_ENDPOINT, {method:'GET'}); scheduleAuthReconnect(); } catch(e) { if (!String(e?.message||'').toLowerCase().includes('auth')) scheduleAuthReconnect(); } };
+    authEventSource.onerror = async () => {
+        disconnectAuthEvents();
+        const currentToken = localStorage.getItem('adminToken');
+        if (!currentToken) return;
+        try {
+            const res = await authenticatedFetch(`${NGROK_PUBLIC_URL}/verify_token`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: currentToken }),
+                timeoutMs: 10000
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.valid === false) {
+                showCentralMessage('Session expired. Please log in again.', true);
+                clearAdminSession();
+                setTimeout(() => { window.location.href = 'admin.html'; }, 2000);
+                return;
+            }
+            scheduleAuthReconnect();
+        } catch(e) {
+            if (!String(e?.message||'').toLowerCase().includes('auth')) scheduleAuthReconnect();
+        }
+    };
 }
 
-// ═══════════════════════════════════════════
 // DATA FETCHING
-// ═══════════════════════════════════════════
 function showProgress() {
     const bar = document.getElementById('refreshProgressBar');
     bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; bar.style.opacity = '1';
@@ -2497,29 +2570,36 @@ function hideProgress() {
 }
 
 async function fetchTrackingData(showLoading = true) {
-    showProgress();
-    if (showLoading) { document.getElementById('loadingSpinner').classList.remove('hidden'); }
-    try {
-        const response = await authenticatedFetch(LOCAL_TRACKER_DATA_ENDPOINT);
-        if (!response.ok) { const e = await response.json(); throw new Error(e.message || `Error: ${response.status}`); }
-        const data = await response.json();
-        maybeProcessTrackingData(data.trackingData || [], true);
-        if (data.uptimeData) applyServerUptimeData({ uptimeData: data.uptimeData });
-        persistLiveSnapshot(data.trackingData || [], data.uptimeData || latestUptimeSnapshot || null);
-        markFrontendOnline('tracker_poll_success');
-        hideStatusBanner();
-        document.getElementById('errorArea').classList.add('hidden');
-    } catch (error) {
-        setServerStatus('offline');
-        scheduleFrontendOfflineMark('tracker_poll_failed');
-        document.getElementById('errorMessage').textContent = `Failed to load: ${error.message}`;
-        document.getElementById('errorArea').classList.remove('hidden');
-        const restored = restoreSnapshotIfAvailable();
-        if (!restored) showStatusBanner('Live data unavailable and no local snapshot found.');
-    } finally {
-        document.getElementById('loadingSpinner').classList.add('hidden');
-        hideProgress();
-    }
+    if (inFlightTrackingFetchPromise) return inFlightTrackingFetchPromise;
+    inFlightTrackingFetchPromise = (async () => {
+        showProgress();
+        if (showLoading) { document.getElementById('loadingSpinner').classList.remove('hidden'); }
+        try {
+            const response = await authenticatedFetch(`${LOCAL_TRACKER_DATA_ENDPOINT}?compact=1`, { timeoutMs: 25000 });
+            if (!response.ok) { const e = await response.json().catch(() => ({})); throw new Error(e.message || `Error: ${response.status}`); }
+            const data = await response.json();
+            maybeProcessTrackingData(data.trackingData || [], true);
+            if (data.uptimeData) applyServerUptimeData({ uptimeData: data.uptimeData });
+            persistLiveSnapshot(data.trackingData || [], data.uptimeData || latestUptimeSnapshot || null);
+            markFrontendOnline('tracker_poll_success');
+            hideStatusBanner();
+            document.getElementById('errorArea').classList.add('hidden');
+            return true;
+        } catch (error) {
+            setServerStatus('offline');
+            scheduleFrontendOfflineMark('tracker_poll_failed');
+            document.getElementById('errorMessage').textContent = `Failed to load: ${error.message}`;
+            document.getElementById('errorArea').classList.remove('hidden');
+            const restored = restoreSnapshotIfAvailable();
+            if (!restored) showStatusBanner('Live data unavailable and no local snapshot found.');
+            return false;
+        } finally {
+            inFlightTrackingFetchPromise = null;
+            document.getElementById('loadingSpinner').classList.add('hidden');
+            hideProgress();
+        }
+    })();
+    return inFlightTrackingFetchPromise;
 }
 
 async function reportAdminLandingOnce() {
@@ -2659,9 +2739,7 @@ function updateDetailedPowerZoomControls() {
     });
 }
 
-// ═══════════════════════════════════════════
 // DATA PROCESSING & RENDERING
-// ═══════════════════════════════════════════
 function processTrackingData(data) {
     if (!data || data.length === 0) {
         document.getElementById('noDataMessage').classList.remove('hidden');
@@ -2726,9 +2804,7 @@ function updateStats(data) {
     if (offlineEl && !offlineEl.textContent.trim()) offlineEl.textContent = '—';
 }
 
-// ═══════════════════════════════════════════
 // INSIGHTS
-// ═══════════════════════════════════════════
 function updateInsights(data) {
     const nowTs = Math.floor(Date.now() / 1000);
     const last24hThreshold = nowTs - 86400;
@@ -2879,9 +2955,7 @@ function updateInsights(data) {
     refreshServerStatusCharts();
 }
 
-// ═══════════════════════════════════════════
 // CHARTS
-// ═══════════════════════════════════════════
 function vGrad(topColor, bottomColor) {
     return (context) => {
         const chart = context.chart;
@@ -3253,9 +3327,7 @@ function updateTrafficHeatmap(data) {
     totalEl.textContent = `Events mapped: ${totalMapped}`;
 }
 
-// ═══════════════════════════════════════════
 // TABLE
-// ═══════════════════════════════════════════
 function renderTable(data) {
     const tbody = document.getElementById('trackingTableBody');
     tbody.innerHTML = '';
@@ -3303,9 +3375,7 @@ function renderTable(data) {
 
 document.getElementById('tableFilter').addEventListener('input', () => renderTable(allTrackingData));
 
-// ═══════════════════════════════════════════
 // INFO MODAL
-// ═══════════════════════════════════════════
 function showInfoModal(geo) {
     const modal = document.getElementById('infoModal');
     const details = document.getElementById('infoModalDetailsContent');
@@ -3355,9 +3425,7 @@ document.getElementById('infoModalCloseBtn').addEventListener('click', closeInfo
 document.getElementById('infoModal').addEventListener('click', (e) => { if (e.target.id === 'infoModal') closeInfoModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfoModal(); });
 
-// ═══════════════════════════════════════════
 // INIT
-// ═══════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
     initializeServerStatusTracking();
     const token = localStorage.getItem('adminToken');
@@ -3379,12 +3447,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initializeUptimeZoomControls();
     restoreSnapshotIfAvailable();
-    reportAdminLandingOnce();
-    fetchTrackingData();
-    fetchUptimeData();
-    connectTrackerEvents();
-    connectUptimeEvents();
-    connectAuthEvents();
+    Promise.allSettled([fetchTrackingData(), fetchUptimeData()]).finally(() => {
+        if (!isAdminLoggedIn || !localStorage.getItem('adminToken')) return;
+        reportAdminLandingOnce();
+        connectTrackerEvents();
+        connectUptimeEvents();
+        connectAuthEvents();
+    });
 });
 
 document.getElementById('refreshDataBtn').addEventListener('click', () => fetchTrackingData());
@@ -3395,9 +3464,7 @@ window.addEventListener('beforeunload', () => {
     stopTrackerFallbackPolling();
 });
 
-// ═══════════════════════════════════════════
 // APPLE LIQUID GLASS SPECULAR & SLIDING RAIL
-// ═══════════════════════════════════════════
 (function initLiquidGlassUI() {
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
@@ -3468,9 +3535,7 @@ window.addEventListener('beforeunload', () => {
     }
 })();
 
-// ═══════════════════════════════════════════
 // UNIVERSAL SCALING FIX
-// ═══════════════════════════════════════════
 (function(){
     const REF=1920, MIN=0.6, MAX=1.0;
     function apply(){ const w=window.innerWidth, h=window.innerHeight; if(w<=1024){document.documentElement.style.zoom='1';return;} let z=Math.max(MIN,Math.min(MAX,w/REF)); document.documentElement.style.zoom=z; }
